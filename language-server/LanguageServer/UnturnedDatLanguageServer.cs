@@ -484,7 +484,10 @@ internal sealed class UnturnedDatLanguageServer
             }
             else if (result != DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.Success)
             {
-                _logger.LogError("Error registering Windows disk cleanup handler: {0}.", result);
+                if (result == DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.AlreadyRegistered)
+                    _logger.LogInformation("Windows disk cleanup handler is already registered.");
+                else
+                    _logger.LogError("Error registering Windows disk cleanup handler: {0}.", result);
             }
         }
         else

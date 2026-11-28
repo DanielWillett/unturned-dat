@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using UnturnedDat.Data.Diagnostics;
@@ -33,6 +34,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
     /// <summary><c>Master_Bundle_Override</c></summary>
     private readonly string? _masterBundleName;
 
+    // cache limits effective asset version to 5 bits (max 31)
     // [legacy asset bundle][is default bundle][is cached][consolidate shaders][reservedx4][asset versionx12][effective asset versionx12]
     private int _bundleFlags;
 
@@ -68,6 +70,9 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
     public ushort Id { get; }
     public int Category { get; }
 
+    public DateTime EffectiveDate { get; }
+    public DateTime LocalizationEffectiveDate { get; private set; }
+
     /// <summary>
     /// Path to this asset's legacy bundle.
     /// </summary>
@@ -97,6 +102,58 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         return _name ??= Name.ToString();
     }
 
+    internal DiscoveredDatFile(ref SourceDirectoryCache.File fileRef, ref SourceDirectoryCache.LocalFile lclFileRef)
+    {
+        EffectiveDate = fileRef.EffectiveDate;
+        int lastIndex = fileRef.Path.LastIndexOf(Path.DirectorySeparatorChar);
+        if (fileRef.Path.AsSpan(lastIndex + 1).Equals("Asset.dat".AsSpan(), StringComparison.OrdinalIgnoreCase))
+        {
+            int secondToLastFolder = lastIndex <= 1 ? -1 : fileRef.Path.LastIndexOf(Path.DirectorySeparatorChar, lastIndex - 1);
+            _nameIndexStart = secondToLastFolder + 1;
+            _nameLength = lastIndex == -1 ? fileRef.Path.Length - _nameIndexStart : lastIndex - _nameIndexStart;
+        }
+        else
+        {
+            int lastDot = fileRef.Path.LastIndexOf('.');
+            _nameIndexStart = lastIndex + 1;
+            _nameLength = lastDot == -1 ? fileRef.Path.Length - _nameIndexStart : lastDot - _nameIndexStart;
+        }
+
+        FilePath = fileRef.Path;
+        Guid = fileRef.Guid;
+        Id = fileRef.Id;
+        Category = fileRef.Category.Index;
+        Type = fileRef.Type;
+        _bundleFlags = fileRef.GetBundleFlags();
+        Calibers = fileRef.Calibers;
+        BladeIds = fileRef.BladeIds;
+        _masterBundleName = fileRef.MasterBundleOverride;
+
+        if (!Unsafe.IsNullRef(ref lclFileRef))
+        {
+            LocalizationFilePath = lclFileRef.Path;
+            DateTime lclWriteTime = FileHelper.GetLastWriteTimeUTCSafe(LocalizationFilePath, DateTime.MaxValue);
+            if (lclWriteTime != lclFileRef.EffectiveDate)
+            {
+                UpdateLocalizationFile();
+            }
+            else
+            {
+                FriendlyName = lclFileRef.Name;
+                LocalizationEffectiveDate = lclFileRef.EffectiveDate;
+            }
+        }
+        else
+        {
+            Span<char> fullPath = stackalloc char[lastIndex + 12];
+
+            fileRef.Path.AsSpan(0, lastIndex + 1).CopyTo(fullPath);
+            "English.dat".AsSpan().CopyTo(fullPath.Slice(lastIndex + 1));
+
+            LocalizationFilePath = fullPath.ToString();
+        }
+    }
+
     private enum NextValueType { None = -1, Metadata, Asset, Guid, Id, Type, AssetCategory, MasterBundleOverride, BundleOverridePath, BundlePathIncludeFilename, AssetBundleVersion }
     private enum NextCaliberType { None = -1, MagazineCaliber, AttachmentCaliber, MagazineCalibers, AttachmentCalibers, LegacyCaliber }
     private enum NextBladeType { None = -1, Rubble, Interactability, BladeIds, BladeId }
@@ -106,10 +163,11 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         ReadOnlySpan<char> text,
         IAssetSpecDatabase database,
         IDiagnosticSink? diagMessages,
-        Action<string, string>? log)
+        Action<string, string>? log,
+        DateTime effectiveDate)
     {
         FilePath = fileName;
-
+        EffectiveDate = effectiveDate;
         int lastIndex = fileName.LastIndexOf(Path.DirectorySeparatorChar);
         if (fileName.AsSpan(lastIndex + 1).Equals("Asset.dat".AsSpan(), StringComparison.OrdinalIgnoreCase))
         {
@@ -562,7 +620,8 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         }
         else
         {
-            Category = c;
+            // for redirector assets with no ID, c can be -1 here
+            Category = Math.Max(c, 0);
         }
 
         if (masterBundleOverride == null && !excludedFromMasterBundle)
@@ -1513,6 +1572,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
             return;
         }
 
+        LocalizationEffectiveDate = FileHelper.GetLastWriteTimeUTCSafe(localPath, DateTime.MinValue);
         string localizationFileContents;
         using (FileStream fs = new FileStream(localPath, FileMode.Open, FileAccess.Read, FileShare.Read, 256, FileOptions.SequentialScan))
         using (StreamReader sr = new StreamReader(fs, Encoding.UTF8, true, 256, true))
@@ -1589,6 +1649,30 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         return this;
     }
 
+    internal void WriteToCache(ref SourceDirectoryCache.File file)
+    {
+        file.Path = FilePath;
+        file.BladeIds = BladeIds;
+        file.Calibers = Calibers;
+        file.Guid = Guid;
+        file.Id = Id;
+        file.EffectiveDate = EffectiveDate;
+        file.Type = Type;
+        file.MasterBundleOverride = _masterBundleName;
+        file.Flags = (ushort)(
+           ((uint)Category & 0b1111)
+         | ((_bundleFlags & 8) != 0 ? 256u : 0u)
+         | ((_bundleFlags & 1) != 0 ? 1024u : 0u)
+         | (((uint)AssetBundleVersion & 0b11111) << 11)
+       );
+    }
+
+    internal void WriteLocalToCache(ref SourceDirectoryCache.LocalFile file)
+    {
+        file.Path = LocalizationFilePath!;
+        file.EffectiveDate = LocalizationEffectiveDate;
+        file.Name = FriendlyName;
+    }
 
     /// <inheritdoc />
     public bool Equals(DiscoveredDatFile? other) => other != null && string.Equals(other.FilePath, FilePath, StringComparison.Ordinal);

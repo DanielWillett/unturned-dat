@@ -261,15 +261,117 @@ internal class InstallationEnvironmentAssetBundleCache
         return null;
     }
 
-    internal bool TryGetPathToCache(string bundle, [NotNullWhen(true)] out string? cache)
+    internal bool ReadOrUpdateCachedFile(string sourceFile, Action<FileStream> writeStream, Action<FileStream>? readStream)
+    {
+        DateTime sourceFileLastModifiedUtc = FileHelper.GetLastWriteTimeUTCSafe(sourceFile, DateTime.MinValue);
+        return ReadOrUpdateCachedFile(sourceFileLastModifiedUtc, sourceFile, writeStream, readStream);
+    }
+
+    internal bool ReadOrUpdateCachedFile(DateTime sourceFileLastModifiedUtc, string sourceFile, Action<FileStream> writeStream, Action<FileStream>? readStream)
+    {
+        bool needsCaching = false;
+        if (!TryGetPathToCacheNoLock(sourceFile, out string? bundlePath))
+        {
+            bundlePath = sourceFile;
+        }
+        else
+        {
+            DateTime cacheFileModified = FileHelper.GetLastWriteTimeUTCSafe(bundlePath, DateTime.MinValue);
+            if (sourceFileLastModifiedUtc > cacheFileModified)
+            {
+                needsCaching = true;
+            }
+        }
+
+        if (needsCaching)
+        {
+            UpdateCachedFile(bundlePath, writeStream, readStream);
+        }
+
+        return needsCaching;
+    }
+
+    private void UpdateCachedFile(string cacheLocation, Action<FileStream> writeStream, Action<FileStream>? readStream)
+    {
+        string? dir = Path.GetDirectoryName(cacheLocation);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        const int tryCt = 10;
+        for (int i = 0; i < tryCt; ++i)
+        {
+            // if multiple instances are running at once
+            // sharing violations could occur, so keep retrying
+            try
+            {
+                if (i == 0 || !File.Exists(cacheLocation))
+                {
+                    // read comment in CreateBundleCacheFile
+
+                    using FileStream fs = new FileStream(
+                        cacheLocation,
+                        FileMode.Create,
+                        FileAccess.ReadWrite,
+                        FileShare.None,
+                        16384,
+                        FileOptions.SequentialScan
+                    );
+
+                    writeStream(fs);
+                }
+
+                try
+                {
+                    File.SetLastAccessTimeUtc(cacheLocation, DateTime.UtcNow);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogDebug(ex, "Failed to update last access time for {0}.", cacheLocation);
+                }
+
+                if (readStream != null)
+                {
+                    using FileStream readFs = new FileStream(
+                        cacheLocation,
+                        FileMode.Open,
+                        FileAccess.Read,
+                        FileShare.Read,
+                        4096,
+                        FileOptions.RandomAccess
+                    );
+
+                    readStream(readFs);
+                }
+            }
+            catch (IOException ex) when (/* sharing violation: */ ex.HResult is -2147024864 /* Windows */ or 11 /* Unix */)
+            {
+                if (i == tryCt - 1)
+                {
+                    throw;
+                }
+
+#if NET6_0_OR_GREATER
+                Thread.Sleep(Random.Shared.Next(250, 1000));
+#else
+                Thread.Sleep(new Random().Next(250, 1000));
+#endif
+            }
+        }
+
+        // unreachable
+    }
+
+    internal bool TryGetPathToCache(string bundle, [NotNullWhen(true)] out string? cache, string ext = ".unity3d")
     {
         lock (_environment.AssetBundleLock)
         {
-            return TryGetPathToCacheNoLock(bundle, out cache);
+            return TryGetPathToCacheNoLock(bundle, out cache, ext);
         }
     }
 
-    internal bool TryGetPathToCacheNoLock(string bundleFile, [NotNullWhen(true)] out string? cache)
+    internal bool TryGetPathToCacheNoLock(string bundleFile, [NotNullWhen(true)] out string? cache, string ext = ".unity3d")
     {
         if (string.IsNullOrEmpty(_rootDir))
         {
@@ -282,6 +384,7 @@ internal class InstallationEnvironmentAssetBundleCache
 
         s.BundleFile = bundleFile;
         s.CacheFile = manifestFolder;
+        s.Extension = ext;
 
         try
         {
@@ -321,7 +424,7 @@ internal class InstallationEnvironmentAssetBundleCache
                 fs.Seek(0L, SeekOrigin.Begin);
                 fs.Write(indexBytes, 0, 8);
 
-                string newCacheFile = state.CacheFile + "_" + nextIndex.ToString(CultureInfo.InvariantCulture) + ".unity3d";
+                string newCacheFile = state.CacheFile + "_" + nextIndex.ToString(CultureInfo.InvariantCulture) + state.Extension;
 
                 state.CacheFile = newCacheFile;
 
@@ -357,6 +460,7 @@ internal class InstallationEnvironmentAssetBundleCache
     {
         public string BundleFile;
         public string CacheFile;
+        public string Extension;
     }
 
     private string GetManifestFile(string bundleFile, out string manifestFolder)

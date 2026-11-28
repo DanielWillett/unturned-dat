@@ -30,7 +30,7 @@ namespace UnturnedDat.Data.Types;
 ///     <item><c><see cref="int"/> MaximumValueLength</c> - Maximum character count of the value (inclusive).</item>
 ///     <item><c><see cref="bool"/> ValueSupportsRichText</c> - Whether or not rich text is allowed in the localization value.</item>
 ///     <item><c><see cref="bool"/> ValueSupportsNewLines</c> - Whether or not the line break tag is allowed in the localization value (<c>&lt;br&gt;</c>).</item>
-///     <item><c><see cref="int"/> ValueFormatArguments</c> - Maximum number of format arguments allowed in the localization value.</item>
+///     <item><c><see cref="int"/> ValueFormatArguments</c> - Maximum number of format arguments allowed in the localization value, or <c>"FromType"</c> to read from type data.</item>
 ///     <item><c><see cref="Regex"/> ValueExtraTag or <see cref="Regex"/>[] ValueExtraTags</c> - One or more additional rich text tags that can be used in the localization value.</item>
 /// </list>
 /// </para>
@@ -261,7 +261,7 @@ public sealed class LocalizationKeyType : BaseType<string, LocalizationKeyType>,
         if (typeDefinition.TryGetProperty("ValueFormatArguments"u8, out element)
             && element.ValueKind != JsonValueKind.Null)
         {
-            maxFmt = element.GetUInt32();
+            maxFmt = element.ValueKind == JsonValueKind.String && element.ValueEquals("FromType"u8) ? uint.MaxValue : element.GetUInt32();
         }
 
         if (typeDefinition.TryGetProperty("ValueExtraTag"u8, out element)

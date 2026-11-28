@@ -57,7 +57,7 @@ public readonly struct AssetCategoryValue : IEquatable<AssetCategoryValue>, ICom
     public AssetCategoryValue(int index)
     {
         if (index < 0 || index >= AssetCategory.Instance.Values.Length)
-            throw new ArgumentOutOfRangeException(nameof(index));
+            throw new ArgumentOutOfRangeException(nameof(index), index, $"Asset category value {index} should be within the range [0, {AssetCategory.Instance.Values.Length}).");
 
         _index = (byte)index;
     }
@@ -69,7 +69,7 @@ public readonly struct AssetCategoryValue : IEquatable<AssetCategoryValue>, ICom
     public AssetCategoryValue(string str)
     {
         if (!AssetCategory.TryParse(str, out int index))
-            throw new ArgumentOutOfRangeException(nameof(str));
+            throw new ArgumentOutOfRangeException(nameof(str), str, null);
 
         _index = (byte)index;
     }

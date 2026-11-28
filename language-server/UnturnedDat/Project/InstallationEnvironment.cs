@@ -1,3 +1,7 @@
+#if DEBUG
+// #define PROFILE_DISCOVER
+#endif
+
 using AssetsTools.NET.Extra;
 using Microsoft.Extensions.Logging;
 using System;
@@ -5,6 +9,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -1390,26 +1395,82 @@ public class InstallationEnvironment : IDisposable
     {
         lock (_fileSync)
         {
+#if PROFILE_DISCOVER
+            System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+#endif
             DiscoveredFilesCollection c;
             c.AssetFiles = new List<string>(_previousCount + 16);
             c.MasterbundleConfigs = new List<string>(32);
+            List<int> assetFileSourceDirs = new List<int>(c.AssetFiles.Capacity);
             UpdateWatch(false);
             try
             {
-                foreach (SourceDirectory directory in _sourceDirs)
+                SourceDirectoryCache[] caches = new SourceDirectoryCache[_sourceDirs.Count];
+                for (int i = 0; i < _sourceDirs.Count; i++)
                 {
+#if PROFILE_DISCOVER
+                    sw.Restart();
+#endif
+                    SourceDirectory directory = _sourceDirs[i];
+                    int startAssetFileCt = c.AssetFiles.Count;
                     foreach (string datFile in Directory.EnumerateFiles(directory.Path, "*.dat", SearchOption.AllDirectories))
                     {
                         CheckFile(in c, datFile, isDatFile: true);
                     }
 
-                    foreach (string datFile in Directory.EnumerateFiles(directory.Path, "*.asset", SearchOption.AllDirectories))
+                    foreach (string assetFile in Directory.EnumerateFiles(directory.Path, "*.asset", SearchOption.AllDirectories))
                     {
-                        CheckFile(in c, datFile, isDatFile: false);
+                        CheckFile(in c, assetFile, isDatFile: false);
                     }
+                    int fileCount = c.AssetFiles.Count - startAssetFileCt;
+                    for (int j = 0; j < fileCount; ++j)
+                    {
+                        assetFileSourceDirs.Add(i);
+                    }
+
+#if PROFILE_DISCOVER
+                    sw.Stop();
+                    Logger.LogDebug("PERF: Dir {0} discover files: {1:F3}ms. Files: {2}", directory.Path, sw.GetElapsedMilliseconds(), fileCount);
+#endif
+
+                    bool foundCache = false;
+
+#if PROFILE_DISCOVER
+                    sw.Restart();
+#endif
+                    // this file doesn't really exist just acts as a key in BundleCache
+                    if (BundleCache.TryGetPathToCache(GetDirectoryCacheKey(directory.Path), out string? dirCache, ext: ".bin")
+                        && File.Exists(dirCache))
+                    {
+                        try
+                        {
+                            using FileStream fs = new FileStream(dirCache, FileMode.Open, FileAccess.Read, FileShare.Read, 8192, FileOptions.SequentialScan);
+                            using BinaryReader reader = new BinaryReader(fs, Encoding.UTF8, true);
+
+                            SourceDirectoryCache cache = SourceDirectoryCache.Read(reader);
+                            caches[i] = cache;
+                            foundCache = true;
+                            cache.FileCount = fileCount;
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.LogWarning(ex, "Error reading cache file for directory \"{0}\".", directory.Path);
+                        }
+                    }
+
+                    if (!foundCache)
+                    {
+                        caches[i] = new SourceDirectoryCache(fileCount);
+                    }
+#if PROFILE_DISCOVER
+                    sw.Stop();
+                    Logger.LogDebug("PERF: Dir {0} load cache: {1:F3}ms.", directory.Path, sw.GetElapsedMilliseconds());
+#endif
                 }
 
-
+#if PROFILE_DISCOVER
+                sw.Restart();
+#endif
                 /* Parse MasterBundle.dat files */
                 DiscoveredBundle?[] prevBundles = _masterBundles.ToArray();
                 _masterBundles.Clear();
@@ -1475,23 +1536,212 @@ public class InstallationEnvironment : IDisposable
                 {
                     prevBundles[i]?.Dispose();
                 }
+#if PROFILE_DISCOVER
+                sw.Stop();
+                Logger.LogDebug("PERF: Masterbundles: {0:F3}ms.", sw.GetElapsedMilliseconds());
+#endif
 
                 /* Parse other asset files */
                 _previousCount = c.AssetFiles.Count;
 
-                DiscoveredDatFile[] files = new DiscoveredDatFile[c.AssetFiles.Count];
+                DiscoveredDatFile?[] files = new DiscoveredDatFile?[c.AssetFiles.Count];
 
+                int[] workingFileCounts = new int[_sourceDirs.Count];
+
+#if PROFILE_DISCOVER
+                sw.Restart();
+                int readFromCache = 0, readFromFile = 0, notInCacheAtAll = 0, outOfDate = 0, invalidLocalFile = 0;
+#endif
                 List<string> fileList2 = c.AssetFiles;
-                DiscoveredDatFile?[] fileOut2 = files;
                 Parallel.For(
                     0,
                     files.Length,
                     new ParallelOptions { CancellationToken = token },
                     file =>
                     {
-                        fileOut2[file] = ReadFile(fileList2[file]);
+                        string filePath = fileList2[file];
+
+                        int dir = assetFileSourceDirs[file];
+                        SourceDirectoryCache cache = caches[dir];
+                        DateTime writeTime = FileHelper.GetLastWriteTimeUTCSafe(filePath, DateTime.MaxValue);
+                        int fileIndex = cache.FindFile(filePath);
+                        if (fileIndex >= 0)
+                        {
+                            ref SourceDirectoryCache.File fileRef = ref cache.Files![fileIndex];
+                            if (fileRef.EffectiveDate == writeTime)
+                            {
+                                ref SourceDirectoryCache.LocalFile lclFileRef = ref Unsafe.NullRef<SourceDirectoryCache.LocalFile>();
+#if PROFILE_DISCOVER
+                                if (fileRef.LocalizationFileIndex >= cache.LocalFilesLength)
+                                {
+                                    Interlocked.Increment(ref invalidLocalFile);
+                                }
+                                else
+#endif
+                                if (fileRef.LocalizationFileIndex >= 0)
+                                {
+                                    lclFileRef = ref cache.LocalFiles![fileRef.LocalizationFileIndex];
+                                }
+
+                                files[file] = new DiscoveredDatFile(ref fileRef, ref lclFileRef);
+                                Interlocked.Increment(ref workingFileCounts[dir]);
+#if PROFILE_DISCOVER
+                                Interlocked.Increment(ref readFromCache);
+#endif
+                                return;
+                            }
+#if PROFILE_DISCOVER
+                            Interlocked.Increment(ref outOfDate);
+#endif
+                        }
+#if PROFILE_DISCOVER
+                        else
+                        {
+                            Interlocked.Increment(ref notInCacheAtAll);
+                        }
+#endif
+
+                        DiscoveredDatFile? readFile = ReadFile(filePath);
+                        if (readFile == null)
+                            return;
+
+                        files[file] = readFile;
+                        Interlocked.Increment(ref workingFileCounts[dir]);
+#if PROFILE_DISCOVER
+                        Interlocked.Increment(ref readFromFile);
+#endif
                     }
                 );
+#if PROFILE_DISCOVER
+                sw.Stop();
+                Logger.LogDebug("PERF: Read files parallel: {0:F3}ms. Read from cache: {1}, read from file: {2}.", sw.GetElapsedMilliseconds(), readFromCache, readFromFile);
+                Logger.LogDebug("PERF: Read files parallel, errors: Not in cache: {0}, out of date: {1}, invalid lcl index: {2}.", notInCacheAtAll, outOfDate, invalidLocalFile);
+#endif
+
+#if PROFILE_DISCOVER
+                sw.Restart();
+#endif
+                int prevDir = -1;
+                SourceDirectoryCache.File[]? cacheFiles = null;
+                SourceDirectoryCache.LocalFile[]? lclCacheFiles = null;
+                int cacheFilesLength = 0, lclCacheFilesLength = 0;
+                for (int fileIndex = 0; fileIndex < files.Length; ++fileIndex)
+                {
+                    DiscoveredDatFile? readFile = files[fileIndex];
+                    if (readFile == null)
+                        continue;
+
+                    int dir = assetFileSourceDirs[fileIndex];
+                    if (dir != prevDir)
+                    {
+                        MoveToNextDir(prevDir, dir);
+
+                        int fileCount = workingFileCounts[dir];
+                        cacheFiles = new SourceDirectoryCache.File[fileCount];
+                        lclCacheFiles = new SourceDirectoryCache.LocalFile[fileCount];
+                        cacheFilesLength = 0;
+                        lclCacheFilesLength = 0;
+                        prevDir = dir;
+                    }
+
+                    SourceDirectoryCache cache = caches[dir];
+                    ref SourceDirectoryCache.File cacheFile = ref cacheFiles![cacheFilesLength];
+                    readFile.WriteToCache(ref cacheFile);
+                    if (readFile.EffectiveDate > cache.NewEffectiveDate)
+                        cache.NewEffectiveDate = readFile.EffectiveDate;
+#if DEBUG
+                    if (readFile.Category != cacheFile.Category.Index)
+                        throw new Exception("Category mismatch.");
+#endif
+                    ++cacheFilesLength;
+                    if (readFile is { LocalizationFilePath: not null, FriendlyName: not null })
+                    {
+                        cacheFile.LocalizationFileIndex = lclCacheFilesLength;
+
+                        ref SourceDirectoryCache.LocalFile lclFile = ref lclCacheFiles![lclCacheFilesLength];
+                        ++lclCacheFilesLength;
+
+                        readFile.WriteLocalToCache(ref lclFile);
+                        if (lclFile.EffectiveDate > cache.NewEffectiveDate)
+                            cache.NewEffectiveDate = lclFile.EffectiveDate;
+                    }
+                    else
+                    {
+                        cacheFile.LocalizationFileIndex = -1;
+                    }
+                }
+
+                MoveToNextDir(prevDir, _sourceDirs.Count);
+
+                void MoveToNextDir(int prevDir, int dir)
+                {
+                    if (prevDir != -1)
+                    {
+                        SourceDirectoryCache prevCache = caches[prevDir];
+
+                        // invalidate cache if count changed (file could've been deleted)
+                        // any new file would've updated the date so this should work good
+                        if (prevCache.FilesLength != cacheFilesLength || prevCache.LocalFilesLength != lclCacheFilesLength)
+                            prevCache.ReadEffectiveDate = DateTime.MinValue;
+                        
+                        prevCache.Files = cacheFiles;
+                        prevCache.FilesLength = cacheFilesLength;
+                        prevCache.LocalFiles = lclCacheFiles;
+                        prevCache.LocalFilesLength = lclCacheFilesLength;
+                        prevCache.TrimIfMajorDifference();
+                        prevCache.Sort(true);
+#if PROFILE_DISCOVER
+                        Logger.LogDebug("PERF: Serialize caches {0}. Files: {1}, lclFiles: {2}.", _sourceDirs[prevDir].Path, cacheFilesLength, lclCacheFilesLength);
+#endif
+                    }
+
+                    for (int j = prevDir + 1; j < dir; ++j)
+                    {
+                        SourceDirectoryCache skippedCache = caches[j];
+                        if (skippedCache.FilesLength != 0 || skippedCache.LocalFilesLength != 0)
+                            skippedCache.ReadEffectiveDate = DateTime.MinValue;
+                        skippedCache.Files = null;
+                        skippedCache.LocalFiles = null;
+                        skippedCache.FileCount = 0;
+                        skippedCache.LocalFilesLength = 0;
+#if PROFILE_DISCOVER
+                        Logger.LogDebug("PERF: Serialize caches {0}. Files: 0, lclFiles: 0 (skipped).", _sourceDirs[j].Path);
+#endif
+                    }
+                }
+#if PROFILE_DISCOVER
+                sw.Stop();
+                Logger.LogDebug("PERF: Serialize caches: {0:F3}ms.", sw.GetElapsedMilliseconds());
+#endif
+
+#if PROFILE_DISCOVER
+                sw.Restart();
+#endif
+                for (int i = 0; i < caches.Length; ++i)
+                {
+                    if (caches[i].NewEffectiveDate == caches[i].ReadEffectiveDate)
+                    {
+#if PROFILE_DISCOVER
+                        Logger.LogDebug("Skipped writing cache for \"{0}\" since it shouldn't have updated.", _sourceDirs[i].Path);
+#endif
+                        continue;
+                    }
+                    BundleCache.ReadOrUpdateCachedFile(
+                        DateTime.MaxValue,
+                        GetDirectoryCacheKey(_sourceDirs[i].Path),
+                        rw =>
+                        {
+                            using BinaryWriter writer = new BinaryWriter(rw, Encoding.UTF8, leaveOpen: true);
+                            // ReSharper disable once AccessToModifiedClosure
+                            caches[i].Write(writer);
+                        },
+                        null
+                    );
+                }
+#if PROFILE_DISCOVER
+                sw.Stop();
+                Logger.LogDebug("PERF: Write caches: {0:F3}ms.", sw.GetElapsedMilliseconds());
+#endif
 
                 _guidIndex.Clear();
                 for (int i = 0; i < _idIndex.Length; ++i)
@@ -1502,6 +1752,9 @@ public class InstallationEnvironment : IDisposable
                 _head = null;
                 _tail = null;
 
+#if PROFILE_DISCOVER
+                sw.Restart();
+#endif
                 for (int i = 0; i < files.Length; ++i)
                 {
                     DiscoveredDatFile? file = files[i];
@@ -1510,6 +1763,10 @@ public class InstallationEnvironment : IDisposable
 
                     AddFile(file, log: false);
                 }
+#if PROFILE_DISCOVER
+                sw.Stop();
+                Logger.LogDebug("PERF: Index files: {0:F3}ms.", sw.GetElapsedMilliseconds());
+#endif
             }
             catch (Exception ex)
             {
@@ -1522,6 +1779,11 @@ public class InstallationEnvironment : IDisposable
         }
     }
 
+    private static string GetDirectoryCacheKey(string directoryPath)
+    {
+        return Path.Combine(directoryPath, "unturned-dat-cache.bin");
+    }
+
     private DiscoveredDatFile? ReadFile(string fileName)
     {
         const int tryCt = 3;
@@ -1529,10 +1791,13 @@ public class InstallationEnvironment : IDisposable
         {
             try
             {
+                DateTime effectiveDate = FileHelper.GetLastWriteTimeUTCSafe(fileName, DateTime.MinValue);
+
                 using FileStream fs = new FileStream(fileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1024, FileOptions.SequentialScan);
                 using StreamReader sr = new StreamReader(fs, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, 1024, leaveOpen: true);
                 string text = sr.ReadToEnd();
-                return new DiscoveredDatFile(fileName, text.AsSpan(), _database, null, _logAction);
+
+                return new DiscoveredDatFile(fileName, text.AsSpan(), _database, null, _logAction, effectiveDate);
             }
             catch (IOException ioEx)
             {
@@ -1607,8 +1872,7 @@ public class InstallationEnvironment : IDisposable
         }
 
         List<string>? discoveredFiles = collection.AssetFiles;
-        if (discoveredFiles == null)
-            return;
+        if (discoveredFiles == null) return;
 
         if (dirName.Equals(fileName, StringComparison.OrdinalIgnoreCase) || isDatFile && fileName.Equals("Asset".AsSpan(), StringComparison.OrdinalIgnoreCase))
         {
@@ -1644,8 +1908,7 @@ public class InstallationEnvironment : IDisposable
             return;
         }
         
-        if (isDatFile)
-            return;
+        if (isDatFile) return;
 
         // check to make sure there isn't already a file with the same name as this folder that was found.
         dirPath = filePath.AsSpan(0, firstDirIndex);
@@ -1658,8 +1921,7 @@ public class InstallationEnvironment : IDisposable
 
             int existingFirstDirIndex = existingAsset.LastIndexOf(Path.DirectorySeparatorChar);
             ReadOnlySpan<char> existingFileName = existingAsset.AsSpan(existingFirstDirIndex + 1, existingAsset.Length - existingFirstDirIndex - 7);
-            if (existingFileName.Equals(dirName, StringComparison.OrdinalIgnoreCase))
-                return;
+            if (existingFileName.Equals(dirName, StringComparison.OrdinalIgnoreCase)) return;
         }
 
         discoveredFiles.Add(filePath);

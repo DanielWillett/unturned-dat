@@ -1,5 +1,7 @@
 # Unturned Data File LSP + VSCode Extension
 
+![Developed by a Human](https://raw.githubusercontent.com/DanielWillett/unturned-asset-file-vscode/refs/heads/master/Assets/Human_Badge.svg)
+
 This repository contains a work-in-progress Language Server for [Unturned Data Files](https://docs.smartlydressedgames.com/en/stable/assets/data-file-format.html).
 
 When finished, it will support syntax highlighting, auto-complete, diagnostics, code actions, and more.

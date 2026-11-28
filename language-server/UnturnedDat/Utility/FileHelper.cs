@@ -9,6 +9,16 @@ internal static class FileHelper
     // wtf microsoft
     private static readonly DateTime FileNotExistsWriteTimeReturnValue = new DateTime(1601, 01, 01, 00, 00, 00);
 
+    public static DateTime DtMax(DateTime a, DateTime b)
+    {
+        return a > b ? a : b;
+    }
+
+    public static DateTime DtMin(DateTime a, DateTime b)
+    {
+        return a < b ? a : b;
+    }
+
     public static DateTime GetLastWriteTimeUTCSafe(string file, DateTime defaultValue)
     {
         DateTime dt;

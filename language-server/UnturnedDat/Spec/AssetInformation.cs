@@ -419,7 +419,7 @@ public class AssetInformation
             }
         }
 
-        return 0;
+        return category;
     }
 }
 

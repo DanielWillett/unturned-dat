@@ -568,9 +568,18 @@
                         },
                         "FormatArguments":
                         {
-                            "type": "integer",
-                            "minimum": 0,
-                            "description": "Maximum number of formatting args that can be present in the string."
+                            "description": "Maximum number of formatting args that can be present in the string.",
+                            "oneOf":
+                            [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [ "FromType" ]
+                                }
+                            ]
                         },
                         "ExtraTag":
                         {
@@ -662,9 +671,18 @@
                         },
                         "ValueFormatArguments":
                         {
-                            "type": "integer",
-                            "minimum": 0,
-                            "description": "Maximum number of formatting args that can be present in the localization value."
+                            "description": "Maximum number of formatting args that can be present in the localization value.",
+                            "oneOf":
+                            [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [ "FromType" ]
+                                }
+                            ]
                         },
                         "ValueExtraTag":
                         {
@@ -729,9 +747,18 @@
                         },
                         "FormatArguments":
                         {
-                            "type": "integer",
-                            "minimum": 0,
-                            "description": "Maximum number of formatting args that can be present."
+                            "description": "Maximum number of formatting args that can be present.",
+                            "oneOf":
+                            [
+                                {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [ "FromType" ]
+                                }
+                            ]
                         },
                         "ExtraTag":
                         {
@@ -2324,6 +2351,11 @@
                 {
                     "$ref": "#/$defs/ValueAllowConditionals",
                     "description": "Object definition of a resulting value when given a string instead of an object. The '#Value' data-ref can be used to get the original string value."
+                },
+                "FormatArguments":
+                {
+                    "type": [ "integer", "null" ],
+                    "description": "When 'FormatArguments' or 'ValueFormatArguments' is set to 'FromType', this overrides that value when reading the property for an object of this type."
                 },
                 "Properties":
                 {

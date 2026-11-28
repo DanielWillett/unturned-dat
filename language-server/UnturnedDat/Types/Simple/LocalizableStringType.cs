@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using UnturnedDat.Data.Diagnostics;
@@ -32,7 +33,7 @@ namespace UnturnedDat.Data.Types;
 ///     <item><c><see cref="bool"/> SupportsNewLines</c> - Whether or not the line break tag is allowed (<c>&lt;br&gt;</c>).</item>
 ///     <item><c><see cref="bool"/> RequiresValue</c> - Whether or not the non-local property must have a value to not use the one in localization. Basically if TryGetValue is used instead of ContainsKey. Defaults to <see langword="false"/>.</item>
 ///     <item><c><see cref="bool"/> PreferLocalizationValue</c> - Whether or not the localization value will be used first if both exist. Defaults to <see langword="false"/>.</item>
-///     <item><c><see cref="int"/> FormatArguments</c> - Maximum number of format arguments allowed.</item>
+///     <item><c><see cref="int"/> FormatArguments</c> - Maximum number of format arguments allowed, or <c>"FromType"</c> to read from type data.</item>
 ///     <item><c><see cref="Regex"/> ExtraTag or <see cref="Regex"/>[] ExtraTags</c> - One or more additional rich text tags that can be used.</item>
 ///     <item><c><see cref="IValue{TValue}"/> of <see cref="string"/> LocalizationKeyOverride</c> - Expression used to get the localization key instead of just using the same key as the given property.</item>
 /// </list>
@@ -125,7 +126,15 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
             {
                 if (args.DiagnosticSink != null)
                 {
-                    DiagnosticSinkExtensions.CheckStringDiagnostics(ref args, lclValueNode, _minLength, _maxLength, _allowLineBreakTag, _allowRichText, _extraTags, _formattingArgs);
+                    args.CreateSubTypeParserArgs(
+                        out TypeParserArgs<string> lclArgs,
+                        lclValueNode,
+                        propertyNode,
+                        args.Type,
+                        args.KeyFilter
+                    );
+                    Debugger.Launch();
+                    DiagnosticSinkExtensions.CheckStringDiagnostics(ref lclArgs, lclValueNode, _minLength, _maxLength, _allowLineBreakTag, _allowRichText, _extraTags, _formattingArgs);
                 }
 
                 if (args.ReferencedPropertySink != null)
@@ -249,7 +258,7 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
         if (typeDefinition.TryGetProperty("FormatArguments"u8, out element)
             && element.ValueKind != JsonValueKind.Null)
         {
-            maxFmt = element.GetUInt32();
+            maxFmt = element.ValueKind == JsonValueKind.String && element.ValueEquals("FromType"u8) ? uint.MaxValue : element.GetUInt32();
         }
 
         if (typeDefinition.TryGetProperty("ExtraTag"u8, out element)

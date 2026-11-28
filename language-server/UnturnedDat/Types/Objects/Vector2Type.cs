@@ -132,7 +132,7 @@ public sealed class Vector2Type : BaseVectorType<Vector2, Vector2Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
         }
         else
         {
@@ -168,7 +168,7 @@ public sealed class Vector2Type : BaseVectorType<Vector2, Vector2Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
         }
         else
         {

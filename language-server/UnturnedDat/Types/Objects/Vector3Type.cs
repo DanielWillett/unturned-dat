@@ -154,7 +154,7 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
         }
         else
         {
@@ -164,7 +164,7 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (zProperty == null)
         {
             value.Z = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, zKey);
         }
         else
         {
@@ -203,7 +203,7 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
         }
         else
         {
@@ -214,7 +214,7 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (zProperty == null)
         {
             value.Z = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, zKey);
         }
         else
         {

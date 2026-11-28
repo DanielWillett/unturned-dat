@@ -164,7 +164,7 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
         }
         else
         {
@@ -174,7 +174,7 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         if (zProperty == null)
         {
             value.Z = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, zKey);
         }
         else
         {
@@ -184,7 +184,7 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         if (wProperty == null)
         {
             value.W = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, wKey);
         }
         else
         {
@@ -225,7 +225,7 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
         }
         else
         {
@@ -236,7 +236,7 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         if (zProperty == null)
         {
             value.Z = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, zKey);
         }
         else
         {
@@ -247,7 +247,7 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         if (wProperty == null)
         {
             value.W = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, wKey);
         }
         else
         {

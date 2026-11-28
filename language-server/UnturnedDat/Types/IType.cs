@@ -121,7 +121,7 @@ public interface IAssetReferenceType : IType
 }
 
 /// <summary>
-/// A type that provides <see cref="ValueMetadata"/> for its values.
+/// A type that provides <see cref="ValueMetadata{TValue}"/> for its values.
 /// </summary>
 /// <typeparam name="TValue">The types of values that are parsed from this type.</typeparam>
 public interface IValueMetadataProviderType<TValue> : IType<TValue>

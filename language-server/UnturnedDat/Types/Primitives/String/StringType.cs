@@ -24,7 +24,7 @@ namespace UnturnedDat.Data.Types;
 ///     <item><c><see cref="int"/> MaximumLength</c> - Maximum character count (inclusive).</item>
 ///     <item><c><see cref="bool"/> SupportsRichText</c> - Whether or not rich text is allowed.</item>
 ///     <item><c><see cref="bool"/> SupportsNewLines</c> - Whether or not the line break tag is allowed (<c>&lt;br&gt;</c>).</item>
-///     <item><c><see cref="int"/> FormatArguments</c> - Maximum number of format arguments allowed.</item>
+///     <item><c><see cref="int"/> FormatArguments</c> - Maximum number of format arguments allowed, or <c>"FromType"</c> to read from type data.</item>
 ///     <item><c><see cref="Regex"/> ExtraTag or <see cref="Regex"/>[] ExtraTags</c> - One or more additional rich text tags that can be used.</item>
 /// </list>
 /// </para>
@@ -95,7 +95,10 @@ public sealed class StringType : PrimitiveType<string, StringType>, ITypeParser<
         value = valueNode.Value;
         if (args.DiagnosticSink != null)
         {
-            DiagnosticSinkExtensions.CheckStringDiagnostics(ref args, valueNode, _minCount, _maxCount, _allowLineBreakTag, _allowRichText, _extraRichTextTags, _maxFormatArguments);
+            DiagnosticSinkExtensions.CheckStringDiagnostics(
+                ref args, valueNode,
+                _minCount, _maxCount, _allowLineBreakTag, _allowRichText, _extraRichTextTags, _maxFormatArguments
+            );
         }
 
         return true;
@@ -157,7 +160,7 @@ public sealed class StringType : PrimitiveType<string, StringType>, ITypeParser<
         if (typeDefinition.TryGetProperty("FormatArguments"u8, out element)
             && element.ValueKind != JsonValueKind.Null)
         {
-            maxFmt = element.GetUInt32();
+            maxFmt = element.ValueKind == JsonValueKind.String && element.ValueEquals("FromType"u8) ? uint.MaxValue : element.GetUInt32();
         }
 
         if (typeDefinition.TryGetProperty("ExtraTag"u8, out element)

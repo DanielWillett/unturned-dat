@@ -26,6 +26,7 @@ public class MergeAssetSpecTask : Task
     public string[] Blacklist { get; set; }
 
     public int MaxRetries { get; set; } = 10;
+    public bool OnlyIfNewer { get; set; } = true;
     
     [Output]
     public string MergedFile { get; set; }
@@ -54,6 +55,7 @@ public class MergeAssetSpecTask : Task
         }
 
         AssetFileInfo[] fileInfo = new AssetFileInfo[allFiles.Count];
+        DateTime lastModified = DateTime.MinValue;
         int totalFileNameSize = 0, maxFileNameSize = 0;
         for (int i = 0; i < fileInfo.Length; ++i)
         {
@@ -63,11 +65,27 @@ public class MergeAssetSpecTask : Task
             info.FileNameSize = Encoding.UTF8.GetByteCount(info.FileName);
             maxFileNameSize = Math.Max(maxFileNameSize, info.FileName.Length);
             totalFileNameSize += info.FileNameSize;
+            DateTime lastWriteTime = File.GetLastWriteTimeUtc(info.FileName);
+            if (lastWriteTime > lastModified)
+            {
+                lastModified = lastWriteTime;
+            }
         }
 
         Log.LogMessage(MessageImportance.Low, "Found {0} file(s) in asset spec folder \"{1}\".", allFiles.Count, Folder);
 
         string outputFilePath = Path.GetFullPath(OutputFile);
+
+        if (OnlyIfNewer && File.Exists(outputFilePath))
+        {
+            DateTime existing = File.GetLastWriteTimeUtc(outputFilePath);
+            if (existing == lastModified)
+            {
+                Log.LogMessage(MessageImportance.Low, "Merged asset spec is already up to date.", allFiles.Count, Folder);
+                MergedFile = outputFilePath;
+                return true;
+            }
+        }
 
         int headerSize = 17 + 18 * allFiles.Count + totalFileNameSize;
 

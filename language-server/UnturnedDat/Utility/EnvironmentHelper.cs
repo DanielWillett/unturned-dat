@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Globalization;
 
 namespace UnturnedDat.Data.Utility;
@@ -30,5 +31,10 @@ internal static class EnvironmentHelper
             return false;
 
         return defaultValue;
+    }
+
+    public static double GetElapsedMilliseconds(this Stopwatch sw)
+    {
+        return sw.ElapsedTicks / (Stopwatch.Frequency / 1000d);
     }
 }

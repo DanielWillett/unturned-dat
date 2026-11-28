@@ -896,7 +896,8 @@
                     {
                         "Type": "String",
                         "SupportsRichText": true,
-                        "SupportsNewLines": true
+                        "SupportsNewLines": true,
+                        "FormatArguments": "FromType"
                     },
                     "DefaultValue": "#Self.Key",
                     "Description": "Text used for this condition.",
@@ -910,6 +911,7 @@
             "DisplayName": "Experience Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#experience",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -927,6 +929,7 @@
             "DisplayName": "Reputation Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#reputation",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -948,6 +951,7 @@
             "DisplayName": "Boolean Flag Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-bool",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -983,6 +987,7 @@
             "DisplayName": "Flag Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-short",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1018,6 +1023,7 @@
             "DisplayName": "Quest Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#quest",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1093,6 +1099,7 @@
             "DisplayName": "Item Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#item",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 3,
             "Properties":
             [
                 {
@@ -1157,6 +1164,7 @@
             "DisplayName": "Zombie Kills Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1292,6 +1300,7 @@
             "DisplayName": "Horde Beacons Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-horde",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1334,6 +1343,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-animal",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
             "Version": "o:3.21.4.0",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1423,6 +1433,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#time-of-day",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
             "Version": "o:3.22.1.0",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -1448,6 +1459,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-health",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
             "Version": "o:3.23.7.0",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1473,6 +1485,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-food",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
             "Version": "o:3.23.7.0",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1498,6 +1511,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-water",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
             "Version": "o:3.23.7.0",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1523,6 +1537,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-virus",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
             "Version": "o:3.23.7.0",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1577,6 +1592,7 @@
             "DisplayName": "Player Kills Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-player",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1608,6 +1624,7 @@
             "DisplayName": "Object Destructions Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-object",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1660,6 +1677,7 @@
             "DisplayName": "Currency Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#currency",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -1691,6 +1709,7 @@
             "DisplayName": "Resource Destructions Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-tree",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 3,
             "Properties":
             [
                 {
@@ -1864,6 +1883,7 @@
             "DisplayName": "Player Stamina Condition",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-stamina",
             "Parent": "SDG.Unturned.INPCCondition, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -2162,7 +2182,8 @@
                     "Type":
                     {
                         "Type": "String",
-                        "SupportsNewLines": true
+                        "SupportsNewLines": true,
+                        "FormatArguments": "FromType"
                     },
                     "DefaultValue": "#Self.Key",
                     "Description": "Text used for this reward.",
@@ -2176,6 +2197,7 @@
             "DisplayName": "Experience Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#experience",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2194,6 +2216,7 @@
             "DisplayName": "Reputation Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#reputation",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2438,6 +2461,7 @@
             "DisplayName": "Item Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -2628,6 +2652,7 @@
             "DisplayName": "Random Item Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item-random",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2693,6 +2718,7 @@
             "DisplayName": "Vehicle Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#vehicle",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2802,6 +2828,7 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-math",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
             "Version": "o:3.23.0.0",
+            "FormatArguments": 2,
             "Properties":
             [
                 {
@@ -2858,6 +2885,7 @@
             "DisplayName": "Currency Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#currency",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2938,6 +2966,7 @@
             "DisplayName": "Health Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-health",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2958,6 +2987,7 @@
             "DisplayName": "Food Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-food",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2978,6 +3008,7 @@
             "DisplayName": "Water Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-water",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -2998,6 +3029,7 @@
             "DisplayName": "Immunity Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-virus",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {
@@ -3058,6 +3090,7 @@
             "DisplayName": "Stamina Reward",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-stamina",
             "Parent": "SDG.Unturned.INPCReward, Assembly-CSharp",
+            "FormatArguments": 1,
             "Properties":
             [
                 {

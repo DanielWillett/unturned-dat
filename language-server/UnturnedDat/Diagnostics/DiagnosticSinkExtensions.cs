@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using UnturnedDat.Data.Files;
@@ -8,6 +9,7 @@ using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
+using UnturnedDat.Data.Values;
 
 // ReSharper disable InconsistentNaming
 
@@ -82,6 +84,29 @@ public static class DiagnosticSinkExtensions
             args.DiagnosticSink!.CheckUNT1022_UNT106(ref args, valueNode);
         else
             args.DiagnosticSink!.CheckUNT1021(ref args, valueNode);
+
+        if (maxFormatArguments == uint.MaxValue)
+        {
+            // "FromType"
+            foreach (IObjectStackContext context in DatObjectStack.AsEnumerable())
+            {
+                if (context is not ObjectStackObjectContext objContext)
+                    continue;
+
+                if (!objContext.Type.DataRoot.TryGetProperty("FormatArguments"u8, out JsonElement element)
+                    || element.ValueKind != JsonValueKind.Number
+                    || !element.TryGetUInt32(out uint formatArgs))
+                {
+                    continue;
+                }
+
+                maxFormatArguments = formatArgs;
+                break;
+            }
+
+            if (maxFormatArguments == uint.MaxValue)
+                maxFormatArguments = 0;
+        }
 
         args.DiagnosticSink!.CheckUNT2012_UNT102(ref args, valueNode, maxFormatArguments);
 
@@ -232,11 +257,22 @@ public static class DiagnosticSinkExtensions
             ISourceNode node, string requiredPropertyName
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
+            FileRange range;
+            if (node is IPropertySourceNode psn)
+            {
+                range = psn.Range;
+                provider.RegisterFailureDiagnostic();
+            }
+            else
+            {
+                range = provider.GetRangeAndRegisterDiagnostic();
+            }
+
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1007,
                 Message = string.Format(DiagnosticResources.UNT1007, NodePropertyName(node, ref provider), requiredPropertyName),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = range
             });
         }
 

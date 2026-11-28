@@ -133,6 +133,31 @@ public static class OSPathHelper
     }
 
     /// <summary>
+    /// Checks whether two paths are exactly equal. Ignores case on OS's that ignore case in paths.
+    /// </summary>
+    public static bool PathsEqual(ReadOnlySpan<char> path1, ReadOnlySpan<char> path2)
+    {
+        int l = path1.Length;
+        if (l != path2.Length)
+            return false;
+
+        bool allEqual = true;
+        for (int i = l - 1; i >= 0; --i)
+        {
+            if (path1[i] == path2[i])
+                continue;
+
+            allEqual = false;
+            break;
+        }
+
+        if (allEqual)
+            return true;
+
+        return IsCaseInsensitive && path1.Equals(path2, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// Replaces all instances of <see cref="Path.DirectorySeparatorChar"/> with '<c>/</c>'.
     /// </summary>
     /// <remarks>No-op if <see cref="Path.DirectorySeparatorChar"/> is already '<c>/</c>'.</remarks>
