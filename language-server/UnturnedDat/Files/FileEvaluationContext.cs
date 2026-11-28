@@ -220,7 +220,7 @@ public struct FileEvaluationContext
     }
 
     /// <summary>
-    /// Gets the dictionary being targetd for this evaluation context.
+    /// Gets the dictionary being targeted for this evaluation context.
     /// Usually this will be one of the root dictionaries (the root, <c>Asset</c>, or <c>Metadata</c>).
     /// </summary>
     public bool TryGetTargetDictionary(

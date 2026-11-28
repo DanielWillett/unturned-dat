@@ -77,7 +77,7 @@ internal class FileEvaluationContextFactory
         return model.TryGetPropertyFromNode(parentNode, out property);
     }
 
-    private static void GetRelationalNodes(ISourceNode? node, out IAnyValueSourceNode? valueNode, out IPropertySourceNode? propertyNode)
+    internal static void GetRelationalNodes(ISourceNode? node, out IAnyValueSourceNode? valueNode, out IPropertySourceNode? propertyNode)
     {
         switch (node)
         {

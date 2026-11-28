@@ -261,6 +261,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty(nestedProperty, ref ctx, out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern)
@@ -275,7 +276,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config");
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {
@@ -357,6 +358,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty(nestedProperty2, ref ctx, out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern),
@@ -371,7 +373,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config").Combine("NestedConfig");
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1).Combine(sn2);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {
@@ -486,6 +488,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty(nestedProperty3, ref ctx, out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern),
@@ -502,7 +505,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config").Combine("NestedConfig").Combine("List", index: 1).Combine("Entry2");
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1).Combine(sn2).Combine(sn4).Combine(sn5);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {
@@ -588,6 +591,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty(nestedProperty, ref ctx, out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern, 1),
@@ -602,7 +606,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config", index: 1).Combine(index: 1);
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1).Combine(sn2).Combine(sn3!);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {
@@ -693,6 +697,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty(nestedProperty, ref ctx, out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern, 1),
@@ -708,7 +713,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config", index: 1).Combine(index: 0).Combine(index: 0);
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1).Combine(sn2).Combine(sn3).Combine(sn4!);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {
@@ -770,6 +775,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty("A", out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern)
@@ -783,7 +789,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config");
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {
@@ -848,6 +854,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(expectedDictionary.TryGetProperty("B", out IPropertySourceNode? prop));
 
         PropertyBreadcrumbs autoBreadcrumbs = PropertyBreadcrumbs.FromNode(prop!);
+        PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
             new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern, index: 1)
@@ -861,7 +868,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs combinedBreadcrumbsString = PropertyBreadcrumbs.Root.Combine("Config", index: 1);
         PropertyBreadcrumbs combinedBreadcrumbsNode = PropertyBreadcrumbs.Root.Combine(sn1).Combine(expectedDictionary);
 
-        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
+        PropertyBreadcrumbs[] breadcrumbs = [ autoBreadcrumbs, dictBreadcrumbs, manualBreadcrumbs, parsedBreadcrumbs, combinedBreadcrumbsString, combinedBreadcrumbsNode ];
 
         foreach (PropertyBreadcrumbs breadcrumb in breadcrumbs)
         {

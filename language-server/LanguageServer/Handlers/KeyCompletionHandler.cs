@@ -3,264 +3,93 @@ using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
-using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Spec;
+using UnturnedDat.Data;
+using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Parsing;
+using UnturnedDat.LanguageServer.Completions;
 using UnturnedDat.LanguageServer.Files;
+using UnturnedDat.LanguageServer.Utility;
 
 namespace UnturnedDat.LanguageServer.Handlers;
 
 internal class KeyCompletionHandler : ICompletionHandler
 {
-    private static readonly Container<string> CommitKeys = new Container<string>("\t");
-    private static readonly Container<string> FlagCommitKeys = new Container<string>(" ", "\t");
-
     private readonly ILogger<KeyCompletionHandler> _logger;
     private readonly CompletionRegistrationOptions _completionRegistrationOptions;
     private readonly OpenedFileTracker _fileTracker;
+    private readonly IParsingServices _services;
 
-    private readonly IAssetSpecDatabase _specDictionary;
-    private readonly IWorkspaceEnvironment _workspace;
-    private readonly InstallationEnvironment _installationEnvironment;
+    private readonly StartupWaitUtility _startupWait;
 
     public KeyCompletionHandler(
         ILogger<KeyCompletionHandler> logger,
         OpenedFileTracker fileTracker,
-        IAssetSpecDatabase specDictionary,
-        IWorkspaceEnvironment workspace,
-        InstallationEnvironment installationEnvironment)
+        IParsingServices services,
+        StartupWaitUtility startupWait)
     {
         _logger = logger;
         _fileTracker = fileTracker;
-        _specDictionary = specDictionary;
-        _workspace = workspace;
-        _installationEnvironment = installationEnvironment;
+        _services = services;
+        _startupWait = startupWait;
         _completionRegistrationOptions = new CompletionRegistrationOptions
         {
             DocumentSelector = UnturnedDatLanguageServer.AssetFileSelector,
             CompletionItem = new CompletionRegistrationCompletionItemOptions
             {
-                LabelDetailsSupport = false
-            }
-        };
-    }
-
-#if false
-    private void FindSpecProperties(ref KeyCompletionState state, List<CompletionItem> completions)
-    {
-        if (!_specDictionary.Types.TryGetValue(state.TypeHierarchy.Type, out AssetSpecType? info))
-            return;
-
-        state.Alias = null;
-        foreach (SpecProperty property in info.Properties)
-        {
-            if (property.Key == null || property.IsHidden)
-                continue;
-
-            state.Property = property;
-            completions.Add(CreateCompletionItemForKey(in state));
-        }
-
-        foreach (SpecProperty property in info.Properties)
-        {
-            if (property.Aliases.IsNull || property.IsHidden)
-                continue;
-
-            foreach (string a in property.Aliases)
-            {
-                state.Property = property;
-                state.Alias = a;
-                completions.Add(CreateCompletionItemForKey(in state));
-            }
-        }
-    }
-
-    private CompletionItem CreateCompletionItemForKey(in KeyCompletionState state)
-    {
-        TextEditOrInsertReplaceEdit? edit;
-
-        SpecProperty property = state.Property;
-        bool needsQuotes = state.Node is IPropertySourceNode { KeyIsQuoted: true } || property.Key.Any(char.IsWhiteSpace);
-
-        string keyText = needsQuotes ? $"\"{property.Key}\"" : property.Key;
-        FilePosition position = state.Position;
-        if (state is { IsOnNewLine: true, Node: not IListSourceNode })
-        {
-            edit = TextEditOrInsertReplaceEdit.From(new TextEdit
-            {
-                NewText = keyText,
-                Range = new Range(position.Line - 1, position.Character - 1, position.Line - 1, position.Character + keyText.Length - 1)
-            });
-        }
-        else
-        {
-            ReadOnlySpan<char> line = ReadOnlySpan<char>.Empty;// todo: state.File.LineIndex.SliceLine(position.Line);
-            int firstNonWhiteSpace = 0;
-            for (int i = 0; i < line.Length; ++i)
-            {
-                if (char.IsWhiteSpace(line[i]))
-                    continue;
-
-                firstNonWhiteSpace = i;
-                break;
-            }
-
-            edit = TextEditOrInsertReplaceEdit.From(new TextEdit
-            {
-                NewText = keyText + (property.Type.Equals(KnownTypes.Flag) ? string.Empty : " "),
-                Range = new Range(position.Line - 1, firstNonWhiteSpace, position.Line - 1, line.Length)
-            });
-        }
-
-        // todo: needs to work with nested objects and legacy types
-        FileEvaluationContext ctx = new FileEvaluationContext(
-            property,
-            property.Owner,
-            state.File.SourceFile,
-            _workspace,
-            _installationEnvironment,
-            _specDictionary,
-            PropertyResolutionContext.Modern
-        );
-
-        ISpecPropertyType? type = property.Type.GetType(ref ctx);
-
-        string? description = null, markdown = null;
-        property.Description?.TryEvaluateValue(ref ctx, out description, out _);
-        property.Markdown?.TryEvaluateValue(ref ctx, out markdown, out _);
-
-        property.Deprecated.TryEvaluateValue(ref ctx, out bool deprecated, out _);
-
-        CompletionItem item = new CompletionItem
-        {
-            Label = state.Alias ?? property.Key,
-            SortText = property.Key,
-            InsertTextMode = InsertTextMode.AsIs,
-            Kind = CompletionItemKind.Property,
-            LabelDetails = new CompletionItemLabelDetails
-            {
-                Description = description,
-                Detail = type != null ? ": " + type.DisplayName : string.Empty
+                LabelDetailsSupport = true
             },
-            Deprecated = deprecated,
-            Tags = deprecated ? new Container<CompletionItemTag>(CompletionItemTag.Deprecated) : null,
-            Detail = type?.DisplayName,
-            Documentation =
-                !string.IsNullOrEmpty(markdown)
-                ? new StringOrMarkupContent(new MarkupContent
-                {
-                    Kind = MarkupKind.Markdown,
-                    Value = markdown
-                })
-                : !string.IsNullOrEmpty(description) ? new StringOrMarkupContent(description) : null,
-            InsertTextFormat = InsertTextFormat.PlainText,
-            CommitCharacters = property.Type.Equals(KnownTypes.Flag) ? FlagCommitKeys : CommitKeys,
-            TextEdit = edit
+            TriggerCharacters = new Container<string>("_")
         };
-
-        return item;
     }
-#endif
 
     public async Task<CompletionList> Handle(CompletionParams request, CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Received completion: {0} @ {1}.", request.TextDocument.Uri, request.Position);
+        await _startupWait.WaitForStartupAsync();
+        cancellationToken.ThrowIfCancellationRequested();
 
-        #if false
         if (!_fileTracker.Files.TryGetValue(request.TextDocument.Uri, out OpenedFile? file))
         {
-#endif
-            _logger.LogInformation("File not found.");
             return new CompletionList();
         }
-        #if false
-    }
 
         FilePosition position = request.Position.ToFilePosition();
 
-        // todo
-        //FileLineIndex lineIndex = default;// file.LineIndex;
-        //while (position.Character > 1 && char.IsWhiteSpace(lineIndex.GetChar(position.Line, position.Character - 1)))
-        //    --position.Character;
-
-        ReadOnlySpan<char> line = ReadOnlySpan<char>.Empty;// lineIndex.SliceLine(position.Line, endColumn: position.Character - 1);
-        bool isOnNewLine = line.IsWhiteSpace();
+        _logger.LogInformation("Received completion: {0} @ {1} (FP).", request.TextDocument.Uri, position);
         
         ISourceFile sourceFile = file.SourceFile;
 
-        AssetFileType fileType = AssetFileType.FromFile(sourceFile, _specDictionary);
+        AssetFileType fileType = AssetFileType.FromFile(sourceFile, _services.Database);
 
-        ISourceNode? activeNode = sourceFile.GetNodeFromPosition(position);
+        // Typing in a value
+        // Typing in a key: keywords, enums, candidate assets, etc
+        // Typing in a GUID: suggest a random GUID
+        // Typing on a new line (in a key)
 
-        InverseTypeHierarchy hierarchy = _specDictionary.Information.GetParentTypes(fileType.Type);
+        DecideKeyCompletionStrategyVisitor visitor = new DecideKeyCompletionStrategyVisitor(position);
 
-        IPropertySourceNode? propNode = activeNode as IPropertySourceNode;
-        if (propNode == null && activeNode is IValueSourceNode strValue)
+        try
         {
-            propNode = strValue.Parent as IPropertySourceNode;
+            sourceFile.Visit(ref visitor);
         }
-
-        if (propNode != null && _specDictionary.FindPropertyInfo(propNode.Key, fileType, SpecPropertyContext.Property) is { } property && position.Character >= propNode.Range.End.Character)
-        {
-            // todo: needs to work with nested objects and legacy types
-            FileEvaluationContext ctx = new FileEvaluationContext(
-                property,
-                fileType.Information,
-                sourceFile,
-                _workspace,
-                _installationEnvironment,
-                _specDictionary,
-                PropertyResolutionContext.Modern
-            );
-
-            ISpecPropertyType? type = property.Type.GetType(ref ctx);
-            if (type is not IAutoCompleteSpecPropertyType autoComplete)
-                return new CompletionList();
-
-            AutoCompleteParameters p = new AutoCompleteParameters(
-                _specDictionary,
-                sourceFile,
-                position,
-                fileType,
-                property,
-                _workspace,
-                _installationEnvironment,
-                file
-            );
-
-            AutoCompleteResult[] results = await autoComplete.GetAutoCompleteResults(in p, ref ctx);
-            List<CompletionItem> completions = new List<CompletionItem>(results.Length);
-            CompletionItemKind kind = type.GetCompletionItemKind();
-            for (int i = 0; i < results.Length; i++)
-            {
-                ref AutoCompleteResult result = ref results[i];
-
-                CompletionItem item = new CompletionItem
-                {
-                    Label = result.Text,
-                    InsertTextMode = InsertTextMode.AsIs,
-                    InsertText = result.Text,
-                    Detail = result.Description,
-                    Kind = kind
-                };
-                completions.Add(item);
-            }
-
-            return completions;
-        }
+        catch (NodeVisitor.BreakException) { }
         
-        if (activeNode is IPropertySourceNode || isOnNewLine && activeNode is not IListSourceNode)
+        BaseCompletionStrategy? strategy = visitor.Strategy;
+        if (strategy == null)
         {
-            KeyCompletionState state = new KeyCompletionState(activeNode, position, isOnNewLine, hierarchy, null, null!, file);
-
-            List<CompletionItem> completions = new List<CompletionItem>();
-            FindSpecProperties(ref state, completions);
-            return completions;
+            // no completions available
+            return new CompletionList();
         }
 
-        return new CompletionList();
+        _logger.LogInformation("Chose completion type: {0}.", strategy.GetType());
+
+        CompletionStrategyContext strategyContext;
+        strategyContext.FileType = fileType;
+        strategyContext.Services = _services;
+        strategyContext.Position = position;
+
+        return strategy.GetCompletions(in strategyContext);
     }
-    
-#endif
+
     CompletionRegistrationOptions IRegistration<CompletionRegistrationOptions, CompletionCapability>.GetRegistrationOptions(
         CompletionCapability capability, ClientCapabilities clientCapabilities)
     {

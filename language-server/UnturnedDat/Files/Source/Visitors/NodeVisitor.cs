@@ -1,4 +1,5 @@
-﻿using System.Threading;
+﻿using System;
+using System.Threading;
 
 namespace UnturnedDat.Data.Files;
 
@@ -100,6 +101,11 @@ public abstract class NodeVisitor
     {
         AcceptAnyValue(node);
     }
+
+    /// <summary>
+    /// Can be caught by callers to break a visitor early. You can also use cancellation tokens instead.
+    /// </summary>
+    public sealed class BreakException : Exception;
 }
 
 /// <summary>

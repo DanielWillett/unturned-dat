@@ -213,6 +213,7 @@ If you'd like to contribute to the codebase, please read through the entire **Br
 
 #### Formatting and Style
 Code style should follow the existing style in the repo.
+* Contributions containing AI-generated code or content will not be accepted.
 * _camelCase for private fields (except `static readonly`, which are ProperCase)
 * ProperCase for all classes, namespaces, constants, other members, enum fields, and nested functions.
 * camelCase for local variables and `const` local variables.

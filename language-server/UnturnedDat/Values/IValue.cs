@@ -153,7 +153,6 @@ public static class ValueExtensions
         /// Attempts to get the value of the current value without context and convert the result to <typeparamref name="TResult"/> if necessary.
         /// </summary>
         /// <typeparam name="TResult">The destination type.</typeparam>
-        /// <param name="ctx">Workspace context.</param>
         /// <param name="result">Converted value.</param>
         /// <returns>Whether or not the value could be determined without context and converted.</returns>
         public bool TryGetConcreteValueAs<TResult>(out Optional<TResult> result) where TResult : IEquatable<TResult>
@@ -204,6 +203,39 @@ public static class ValueExtensions
 
             result = r.HasValue ? r.Value : null;
             return true;
+        }
+
+        /// <summary>
+        /// Attempts to get the value of the current value without context and convert the result to <typeparamref name="TResult"/> if necessary, returning <paramref name="defaultValue"/> if this process fails.
+        /// </summary>
+        /// <typeparam name="TResult">The destination type.</typeparam>
+        /// <param name="defaultValue">The value to return if the <see cref="IValue"/> couldn't be fetched.</param>
+        /// <returns>The converted value, or <paramref name="defaultValue"/> if getting or conversion fails.</returns>
+        public Optional<TResult> GetConcreteValueOrDefault<TResult>(Optional<TResult> defaultValue) where TResult : IEquatable<TResult>
+        {
+            if (value == null || !value.TryGetConcreteValueAs(out Optional<TResult> optional))
+            {
+                return defaultValue;
+            }
+
+            return optional;
+        }
+
+        /// <summary>
+        /// Attempts to get the value of the current value without context and convert the result to <typeparamref name="TResult"/> if necessary, evaluating with context, returning <paramref name="defaultValue"/> if this process fails.
+        /// </summary>
+        /// <typeparam name="TResult">The destination type.</typeparam>
+        /// <param name="ctx">Workspace context.</param>
+        /// <param name="defaultValue">The value to return if the <see cref="IValue"/> couldn't be fetched.</param>
+        /// <returns>The converted value, or <paramref name="defaultValue"/> if getting or conversion fails.</returns>
+        public Optional<TResult> GetValueOrDefault<TResult>(ref FileEvaluationContext ctx, Optional<TResult> defaultValue) where TResult : IEquatable<TResult>
+        {
+            if (value == null || !value.TryGetValueAs(ref ctx, out Optional<TResult> optional))
+            {
+                return defaultValue;
+            }
+
+            return optional;
         }
     }
 

@@ -140,15 +140,24 @@ public partial class SourceNodeTokenizerTests
     {
         using SourceNodeTokenizer tok = new SourceNodeTokenizer("Key \"Value\" Key2", diagnosticSink: DiagnosticSink);
 
-        string str = tok.ReadQuotedString(out FileRange range, out ReadOnlySpan<char> rangeSpan);
-        Assert.That(range, Is.EqualTo(new FileRange(1, 1, 1, 8)));
-        Assert.That(rangeSpan.ToString(), Is.EqualTo("\"String\""));
+        string str = tok.ReadNonQuotedString(out FileRange keyRange, out ReadOnlySpan<char> keyRangeSpan, isKey: true);
+        Assert.That(keyRange, Is.EqualTo(new FileRange(1, 1, 1, 3)));
+        Assert.That(keyRangeSpan.ToString(), Is.EqualTo("Key"));
+        Assert.That(str, Is.EqualTo("Key"));
 
-        Assert.That(str, Is.EqualTo("String"));
+        str = tok.ReadQuotedString(out FileRange range, out ReadOnlySpan<char> rangeSpan);
+        Assert.That(range, Is.EqualTo(new FileRange(1, 5, 1, 11)));
+        Assert.That(rangeSpan.ToString(), Is.EqualTo("\"Value\""));
+        Assert.That(str, Is.EqualTo("Value"));
+
+        str = tok.ReadNonQuotedString(out FileRange key2Range, out ReadOnlySpan<char> key2RangeSpan, isKey: true);
+        Assert.That(key2Range, Is.EqualTo(new FileRange(1, 13, 1, 16)));
+        Assert.That(key2RangeSpan.ToString(), Is.EqualTo("Key2"));
+        Assert.That(str, Is.EqualTo("Key2"));
 
         DiagnosticSink.AssertNoDiagnostics();
 
-        Assert.That(tok.IsAtEnd, Is.False);
+        Assert.That(tok.IsAtEnd, Is.True);
     }
 
     [Test]

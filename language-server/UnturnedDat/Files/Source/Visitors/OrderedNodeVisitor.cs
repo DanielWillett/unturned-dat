@@ -13,15 +13,25 @@ public abstract class OrderedNodeVisitor : NodeVisitor, ISourceNodeVisitor
     protected virtual void AcceptEndDictionary(IDictionarySourceNode dictionary) { }
     protected virtual void AcceptEndProperty(IPropertySourceNode property) { }
 
-    void ISourceNodeCommentOnlyVisitor.AcceptCommentOnly(ICommentSourceNode node) { }
+    void ISourceNodeCommentOnlyVisitor.AcceptCommentOnly(ICommentSourceNode node)
+    {
+        if (!IgnoreMetadata)
+            AcceptCommentOnly(node);
+    }
 
-    void ISourceNodeWhiteSpaceVisitor.AcceptWhiteSpace(IWhiteSpaceSourceNode node) { }
+    void ISourceNodeWhiteSpaceVisitor.AcceptWhiteSpace(IWhiteSpaceSourceNode node)
+    {
+        if (!IgnoreMetadata)
+            AcceptWhiteSpace(node);
+    }
 
     void ISourceNodeDictionaryVisitor.AcceptDictionary(IDictionarySourceNode node)
     {
         lock (node.File.TreeSync)
         {
+            AcceptDictionary(node);
             StepThroughContainerIntl(node);
+            AcceptEndDictionary(node);
         }
     }
 
@@ -29,16 +39,22 @@ public abstract class OrderedNodeVisitor : NodeVisitor, ISourceNodeVisitor
     {
         lock (node.File.TreeSync)
         {
+            AcceptList(node);
             StepThroughContainerIntl(node);
+            AcceptEndList(node);
         }
     }
 
-    void ISourceNodeValueVisitor.AcceptValue(IValueSourceNode node) { }
+    void ISourceNodeValueVisitor.AcceptValue(IValueSourceNode node)
+    {
+        AcceptValue(node);
+    }
 
     void ISourceNodePropertyVisitor.AcceptProperty(IPropertySourceNode node)
     {
         lock (node.File.TreeSync)
         {
+            AcceptProperty(node);
             switch (node.Value)
             {
                 case IAnyChildrenSourceNode listOrDict:
@@ -51,6 +67,8 @@ public abstract class OrderedNodeVisitor : NodeVisitor, ISourceNodeVisitor
                     AcceptValue(value);
                     break;
             }
+
+            AcceptEndProperty(node);
         }
     }
 
@@ -64,7 +82,7 @@ public abstract class OrderedNodeVisitor : NodeVisitor, ISourceNodeVisitor
         if (children.IsDefaultOrEmpty)
             return;
 
-        for (ISourceNode? node = children[0]; node != null ; node = GetNextNode(node, listOrDict))
+        for (ISourceNode? node = children[0]; node != null; node = GetNextNode(node, listOrDict))
         {
             if (_tokenCanCancel)
                 Token.ThrowIfCancellationRequested();

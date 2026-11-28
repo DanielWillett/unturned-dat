@@ -539,17 +539,18 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <summary>
     /// Create breadcrums from a specific property or list value node.
     /// </summary>
-    /// <exception cref="ArgumentException"><paramref name="node"/> must be either a <see cref="IPropertySourceNode"/> or be the direct child of a list.</exception>
+    /// <exception cref="ArgumentException"><paramref name="node"/> must be either a <see cref="IPropertySourceNode"/>, a <see cref="IDictionarySourceNode"/>, or the direct child of a list.</exception>
     public static PropertyBreadcrumbs FromNode(ISourceNode node)
     {
         // must be a property or value in a list
-        if (node is not IPropertySourceNode && node.Parent is not IListSourceNode)
-            throw new ArgumentException("Expected either a property or element in a list.", nameof(node));
+        if (node is not IPropertySourceNode && node.Parent is not IListSourceNode && node is not IDictionarySourceNode)
+            throw new ArgumentException("Expected either a dictionary, property, or element in a list.", nameof(node));
 
         lock (node.File.TreeSync)
         {
             // property is in root dictionary
-            if (ReferenceEquals(node.Parent, node.File))
+            IParentSourceNode parentNode = node as IDictionarySourceNode ?? node.Parent;
+            if (ReferenceEquals(parentNode, node.File))
             {
                 return Root;
             }
@@ -561,7 +562,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
             {
                 assetData = assetFile.GetAssetDataDictionary();
                 metadata = assetFile.GetMetadataDictionary();
-                if (ReferenceEquals(node.Parent, assetData) || ReferenceEquals(node.Parent, metadata))
+                if (ReferenceEquals(parentNode, assetData) || ReferenceEquals(parentNode, metadata))
                 {
                     return Root;
                 }
@@ -569,7 +570,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
 
             int parentCt = 0;
             int sectionCt = 0;
-            for (ISourceNode? p = node.ParentOrNull; p != null && !ReferenceEquals(p, assetData) && !ReferenceEquals(p, metadata); p = p.ParentOrNull)
+            for (ISourceNode? p = parentNode; p != null && !ReferenceEquals(p, assetData) && !ReferenceEquals(p, metadata); p = p.ParentOrNull)
             {
                 ++parentCt;
                 if (p is IListSourceNode or IDictionarySourceNode { Parent: IPropertySourceNode })
@@ -584,7 +585,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
             PropertyBreadcrumbSection[] sections = new PropertyBreadcrumbSection[sectionCt];
 
             int lastIndex = node.Index;
-            IParentSourceNode parent = node.Parent;
+            IParentSourceNode parent = parentNode;
             for (int i = 0; i < parentCt; ++i)
             {
                 switch (parent)
@@ -632,7 +633,6 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// (or the last property containing the dicitonary, i.e. in the case of a List of Dictionaries).
     /// </param>
     /// <param name="ctx">Evaluation context.</param>
-    /// <param name="context">The type of properties to search for.</param>
     /// <returns>Whether or not the breadcrumbs could be fully traced.</returns>
     /// <exception cref="ArgumentNullException"/>
     /// <exception cref="InvalidEnumArgumentException">Invalid property context. Expected 'Property', 'Localization', or 'BundleAsset'.</exception>

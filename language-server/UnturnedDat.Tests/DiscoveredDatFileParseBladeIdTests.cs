@@ -36,7 +36,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -64,7 +65,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -92,7 +94,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -120,7 +123,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -148,7 +152,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -172,7 +177,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -191,7 +197,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -215,7 +222,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -240,7 +248,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -265,7 +274,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -290,7 +300,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -313,7 +324,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -335,7 +347,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -366,7 +379,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -400,7 +414,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -434,7 +449,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -468,7 +484,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -502,7 +519,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(4));
@@ -532,7 +550,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -557,7 +576,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -587,7 +607,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -618,7 +639,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -649,7 +671,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -680,7 +703,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(2));
@@ -709,7 +733,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -737,7 +762,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -763,7 +789,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -789,7 +816,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -818,7 +846,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -847,7 +876,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -874,7 +904,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -901,7 +932,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -930,7 +962,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -959,7 +992,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -980,7 +1014,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -999,7 +1034,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1026,7 +1062,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1051,7 +1088,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1077,7 +1115,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1103,7 +1142,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1125,7 +1165,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1150,7 +1191,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1175,7 +1217,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1197,7 +1240,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1222,7 +1266,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1247,7 +1292,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1269,7 +1315,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1291,7 +1338,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1320,7 +1368,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1352,7 +1401,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1384,7 +1434,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1413,7 +1464,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1445,7 +1497,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1477,7 +1530,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1508,7 +1562,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.Zero);
@@ -1538,7 +1593,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.Zero);
@@ -1568,7 +1624,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1599,7 +1656,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1630,7 +1688,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1661,7 +1720,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.EqualTo(1));
@@ -1689,7 +1749,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.Zero);
@@ -1716,7 +1777,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.Zero);
@@ -1743,7 +1805,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.Zero);
@@ -1770,7 +1833,8 @@ public class DiscoveredDatFileParseBladeIdTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.BladeIds, Has.Length.Zero);

@@ -369,7 +369,7 @@ public static class SourceNodeExtensions
             {
                 root.Visit(ref visitor);
             }
-            catch (BreakException)
+            catch (NodeVisitor.BreakException)
             {
                 return visitor.BestMatch;
             }
@@ -393,7 +393,7 @@ public static class SourceNodeExtensions
             {
                 root.Visit(ref visitor);
             }
-            catch (BreakException) { }
+            catch (NodeVisitor.BreakException) { }
             finally
             {
                 src.Dispose();
@@ -484,8 +484,6 @@ public static class SourceNodeExtensions
             }
         }
     }
-
-    private sealed class BreakException : Exception;
 }
 
 public enum RootDictionaryPosition

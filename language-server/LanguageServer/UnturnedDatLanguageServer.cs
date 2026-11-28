@@ -141,7 +141,7 @@ internal sealed class UnturnedDatLanguageServer
                 .WithHandler<HoverHandler>()
                 .WithHandler<InlayHintsHandler>()
                 .WithHandler<DocumentSymbolHandler>()
-                // .WithHandler<KeyCompletionHandler>()
+                .WithHandler<KeyCompletionHandler>()
                 .WithHandler<DiscoverAssetPropertiesHandler>()
                 .WithHandler<DiscoverBundleAssetsHandler>()
                 .OnNotification<SendAdminPrivilegesResponseParams>("unturnedDataFile/sendAdminPrivilegesResponse", p =>

@@ -36,7 +36,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -61,7 +62,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -86,7 +88,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -114,7 +117,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -142,7 +146,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -170,7 +175,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -195,7 +201,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -216,7 +223,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(0));
@@ -234,7 +242,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(0));
@@ -262,7 +271,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(0));
@@ -293,7 +303,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -325,7 +336,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -357,7 +369,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -392,7 +405,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -427,7 +441,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -462,7 +477,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -494,7 +510,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -522,7 +539,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(0));
@@ -546,7 +564,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(0));
@@ -573,7 +592,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(0));
@@ -599,7 +619,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.MagazineCalibers, Has.Length.EqualTo(4));
@@ -633,7 +654,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.MagazineCalibers, Has.Length.EqualTo(4));
@@ -663,7 +685,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -688,7 +711,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -716,7 +740,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -744,7 +769,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -772,7 +798,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -797,7 +824,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -818,7 +846,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -837,7 +866,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -866,7 +896,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -898,7 +929,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -930,7 +962,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -962,7 +995,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -997,7 +1031,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -1032,7 +1067,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -1067,7 +1103,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(4));
@@ -1099,7 +1136,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -1127,7 +1165,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -1152,7 +1191,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -1180,7 +1220,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -1201,7 +1242,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
@@ -1225,7 +1267,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(2));
@@ -1250,7 +1293,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(2));
@@ -1273,7 +1317,8 @@ public class DiscoveredDatFileParseCaliberTests
             """.AsSpan(),
             _db,
             null,
-            static (_, str) => Console.WriteLine(str)
+            static (_, str) => Console.WriteLine(str),
+            default
         );
 
         Assert.That(dat.Calibers, Has.Length.EqualTo(1));
