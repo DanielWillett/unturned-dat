@@ -1,0 +1,101 @@
+﻿using System;
+using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Values;
+
+namespace UnturnedDat.Data.Types;
+
+[DebuggerDisplay("{Text}")]
+public sealed class AutoCompleteResult
+{
+    public required string Text { get; init; }
+    public required FileRange InsertRange { get; init; }
+    public required FileRange ReplaceRange { get; init; }
+    public required AutoCompleteResultType Type { get; init; }
+
+    public AutoCompleteFlags Flags { get; set; }
+
+    public IType? ValueType { get; set; }
+    public string? UnformattedLabel { get; set; }
+    public string? Description { get; set; }
+    public bool DescriptionIsMarkdown { get; set; }
+
+    public string? InlineDescription { get; set; }
+    public IValue? Value { get; set; }
+
+    public AutoCompleteResult() { }
+
+    /// <summary>
+    /// Create an auto-complete result that replaces the value of a node, or inserts new text if no node is given.
+    /// </summary>
+    [SetsRequiredMembers]
+    public AutoCompleteResult(
+        string text,
+        AutoCompleteResultType type,
+        ISourceNode? node,
+        in AutoCompleteContext context
+    )
+    {
+        bool isQuoted = node switch
+        {
+            IPropertySourceNode prop => prop.KeyIsQuoted,
+            IValueSourceNode v       => v.IsQuoted,
+            _                        => false
+        };
+
+        Text = text;
+        Type = type;
+        FileRange parentRange;
+        if (node != null)
+        {
+            parentRange = node.Range;
+            if (parentRange.Start.Line == parentRange.End.Line)
+                node = null;
+        }
+        else
+        {
+            Unsafe.SkipInit(out parentRange);
+        }
+
+        ref readonly FilePosition caretPosition = ref context.CaretPosition;
+
+        if (node != null)
+        {
+            int line = parentRange.Start.Line;
+            if (isQuoted)
+            {
+                Text = text;
+                ReplaceRange = new FileRange(line, parentRange.Start.Character, line, Math.Max(parentRange.Start.Character, parentRange.End.Character - 1) + 1);
+                InsertRange = new FileRange(line, parentRange.Start.Character, line, caretPosition.Character - 1);
+            }
+            else
+            {
+                ReplaceRange = parentRange;
+                InsertRange = new FileRange(caretPosition.Line, parentRange.Start.Character, caretPosition.Line, caretPosition.Character - 1);
+            }
+        }
+        else
+        {
+            ReplaceRange = new FileRange(caretPosition.Line, caretPosition.Character, caretPosition.Line, caretPosition.Character - 1);
+            InsertRange = ReplaceRange;
+        }
+    }
+}
+
+public enum AutoCompleteResultType
+{
+    Value,
+    Key,
+    FlagKey
+}
+
+[Flags]
+public enum AutoCompleteFlags
+{
+    None,
+    Experimental = 1,
+    Deprecated = 2
+}

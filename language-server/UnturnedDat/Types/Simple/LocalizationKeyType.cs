@@ -321,7 +321,12 @@ public sealed class LocalizationKeyType : BaseType<string, LocalizationKeyType>,
         if (_valueAllowLineBreakTag)
             writer.WriteBoolean("ValueSupportsNewLines"u8, true);
         if (_valueFormattingArgs != 0)
-            writer.WriteNumber("ValueFormatArguments"u8, _valueFormattingArgs);
+        {
+            if (_valueFormattingArgs == uint.MaxValue)
+                writer.WriteString("ValueFormatArguments"u8, "FromType"u8);
+            else
+                writer.WriteNumber("ValueFormatArguments"u8, _valueFormattingArgs);
+        }
         if (!_valueExtraTags.IsNull)
         {
             if (_valueExtraTags.IsSingle)

@@ -57,7 +57,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Completions\BaseValueCompletionStrategy.cs" />
+    <None Include="Completions\ListValueCompletionStrategy.cs" />
   </ItemGroup>
 
 	<ItemGroup>

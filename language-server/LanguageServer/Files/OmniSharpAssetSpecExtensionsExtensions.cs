@@ -112,4 +112,35 @@ public static class OmniSharpAssetSpecExtensionsExtensions
             }
         }
     }
+
+    public static CompletionItemKind ToCompletionItemKind(this SymbolKind symbolKind)
+    {
+        return symbolKind switch
+        {
+            SymbolKind.String => CompletionItemKind.Value,
+            SymbolKind.Number => CompletionItemKind.Value,
+            SymbolKind.Boolean => CompletionItemKind.Keyword,
+            SymbolKind.Struct => CompletionItemKind.Struct,
+            SymbolKind.Class => CompletionItemKind.Class,
+            SymbolKind.Array => CompletionItemKind.Value,
+            SymbolKind.Enum => CompletionItemKind.EnumMember,
+            SymbolKind.EnumMember => CompletionItemKind.EnumMember,
+            SymbolKind.Object => CompletionItemKind.Class,
+            SymbolKind.File => CompletionItemKind.File,
+            SymbolKind.Module => CompletionItemKind.Module,
+            SymbolKind.Namespace => CompletionItemKind.Module,
+            SymbolKind.Package => CompletionItemKind.Module,
+            SymbolKind.Method => CompletionItemKind.Method,
+            SymbolKind.Property => CompletionItemKind.Property,
+            SymbolKind.Field => CompletionItemKind.Field,
+            SymbolKind.Constructor => CompletionItemKind.Constructor,
+            SymbolKind.Interface => CompletionItemKind.Interface,
+            SymbolKind.Function => CompletionItemKind.Function,
+            SymbolKind.Variable => CompletionItemKind.Variable,
+            SymbolKind.Constant => CompletionItemKind.Constant,
+            SymbolKind.Key => CompletionItemKind.Keyword,
+            SymbolKind.Null => CompletionItemKind.Keyword,
+            _ => CompletionItemKind.Value
+        };
+    }
 }

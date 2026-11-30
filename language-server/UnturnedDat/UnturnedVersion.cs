@@ -105,6 +105,8 @@ public readonly struct UnturnedVersion : IComparable<UnturnedVersion>, IEquatabl
     /// </summary>
     public byte Patch => unchecked ( (byte)PackedVersion );
 
+    public bool IsDefault => PackedVersion == 0;
+
     private bool IsLegacyVersionPrefixNeeded => !IsYearFormat && PackedVersion is >= FirstYearVersion and <= LastLegacyVersion;
 
     /// <summary>

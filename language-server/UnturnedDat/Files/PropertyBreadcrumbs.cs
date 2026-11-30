@@ -542,14 +542,17 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <exception cref="ArgumentException"><paramref name="node"/> must be either a <see cref="IPropertySourceNode"/>, a <see cref="IDictionarySourceNode"/>, or the direct child of a list.</exception>
     public static PropertyBreadcrumbs FromNode(ISourceNode node)
     {
-        // must be a property or value in a list
-        if (node is not IPropertySourceNode && node.Parent is not IListSourceNode && node is not IDictionarySourceNode)
-            throw new ArgumentException("Expected either a dictionary, property, or element in a list.", nameof(node));
-
         lock (node.File.TreeSync)
         {
+            IParentSourceNode parentNode = node switch
+            {
+                IDictionarySourceNode d => d,
+                IListSourceNode l => l,
+                IValueSourceNode { Parent: IPropertySourceNode } v => v.Parent.Parent,
+                _ => node.Parent
+            };
+
             // property is in root dictionary
-            IParentSourceNode parentNode = node as IDictionarySourceNode ?? node.Parent;
             if (ReferenceEquals(parentNode, node.File))
             {
                 return Root;

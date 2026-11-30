@@ -281,6 +281,11 @@ public struct FileEvaluationContext
             _hasAssetDict = a.GetAssetDataDictionary() != null;
             _hasMetadataDict = a.GetMetadataDictionary() != null;
         }
+        else
+        {
+            _hasAssetDict = false;
+            _hasMetadataDict = false;
+        }
 
         _hasDictCache = true;
     }

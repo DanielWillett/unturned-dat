@@ -6,6 +6,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Spec;
 using UnturnedDat.LanguageServer.Completions;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Utility;
@@ -18,6 +19,7 @@ internal class KeyCompletionHandler : ICompletionHandler
     private readonly CompletionRegistrationOptions _completionRegistrationOptions;
     private readonly OpenedFileTracker _fileTracker;
     private readonly IParsingServices _services;
+    private ClientCapabilities? _clientCapabilities;
 
     private readonly StartupWaitUtility _startupWait;
 
@@ -38,7 +40,8 @@ internal class KeyCompletionHandler : ICompletionHandler
             {
                 LabelDetailsSupport = true
             },
-            TriggerCharacters = new Container<string>("_")
+            TriggerCharacters = new Container<string>("\"", " "),
+            AllCommitCharacters = new Container<string>(" ")
         };
     }
 
@@ -55,44 +58,60 @@ internal class KeyCompletionHandler : ICompletionHandler
         FilePosition position = request.Position.ToFilePosition();
 
         _logger.LogInformation("Received completion: {0} @ {1} (FP).", request.TextDocument.Uri, position);
-        
-        ISourceFile sourceFile = file.SourceFile;
 
-        AssetFileType fileType = AssetFileType.FromFile(sourceFile, _services.Database);
-
-        // Typing in a value
-        // Typing in a key: keywords, enums, candidate assets, etc
-        // Typing in a GUID: suggest a random GUID
-        // Typing on a new line (in a key)
-
-        DecideKeyCompletionStrategyVisitor visitor = new DecideKeyCompletionStrategyVisitor(position);
-
-        try
+        lock (file.EditLock)
         {
-            sourceFile.Visit(ref visitor);
+            ISourceFile sourceFile = file.GetSourceFileNoEditLock();
+
+            AssetFileType fileType = AssetFileType.FromFile(sourceFile, _services.Database);
+
+            if (fileType.Information == null)
+            {
+                fileType = AssetFileType.AssetBaseType(_services.Database);
+                if (fileType.Information == null)
+                {
+                    return new CompletionList();
+                }
+            }
+
+            // Typing in a value
+            // Typing in a key: keywords, enums, candidate assets, etc
+            // Typing in a GUID: suggest a random GUID
+            // Typing on a new line (in a key)
+
+            DecideKeyCompletionStrategyVisitor visitor = new DecideKeyCompletionStrategyVisitor(position);
+
+            try
+            {
+                sourceFile.Visit(ref visitor);
+            }
+            catch (NodeVisitor.BreakException) { }
+
+            BaseCompletionStrategy? strategy = visitor.Strategy;
+            if (strategy == null)
+            {
+                // no completions available
+                return new CompletionList();
+            }
+
+            _logger.LogInformation("Chose completion type: {0}.", strategy.GetType());
+
+            CompletionStrategyContext strategyContext;
+            strategyContext.FileType = fileType;
+            strategyContext.Services = _services;
+            strategyContext.Position = position;
+            strategyContext.File = file;
+            strategyContext.Capabilities = _clientCapabilities;
+            strategyContext.Context = request.Context;
+
+            return strategy.GetCompletions(in strategyContext);
         }
-        catch (NodeVisitor.BreakException) { }
-        
-        BaseCompletionStrategy? strategy = visitor.Strategy;
-        if (strategy == null)
-        {
-            // no completions available
-            return new CompletionList();
-        }
-
-        _logger.LogInformation("Chose completion type: {0}.", strategy.GetType());
-
-        CompletionStrategyContext strategyContext;
-        strategyContext.FileType = fileType;
-        strategyContext.Services = _services;
-        strategyContext.Position = position;
-
-        return strategy.GetCompletions(in strategyContext);
     }
 
     CompletionRegistrationOptions IRegistration<CompletionRegistrationOptions, CompletionCapability>.GetRegistrationOptions(
         CompletionCapability capability, ClientCapabilities clientCapabilities)
     {
+        _clientCapabilities = clientCapabilities;
         return _completionRegistrationOptions;
     }
 }

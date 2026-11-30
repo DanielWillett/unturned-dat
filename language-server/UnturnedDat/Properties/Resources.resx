@@ -567,4 +567,7 @@
   <data name="ArgumentException_UnturnedVersion_UnknownFormatArgument" xml:space="preserve">
     <value>Unknown format argument. Expected either 'p' (prefix) or nothing.</value>
   </data>
+  <data name="AutoCompleteViewDocsLink" xml:space="preserve">
+    <value>Open U3 Documentation</value>
+  </data>
 </root>

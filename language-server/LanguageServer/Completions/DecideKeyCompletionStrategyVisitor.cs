@@ -8,16 +8,30 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
 
     private IParentSourceNode? _lastContainer;
 
+    protected override bool IgnoreMetadata => true;
+
     protected override void AcceptNode(ISourceNode node)
     {
         if (_lastContainer == null)
             return;
 
-        FileRange range = node.Range;
-        if (range.End < position)
-            return;
+        IPropertySourceNode? propertyNode = node as IPropertySourceNode;
 
-        if (range.Start < position)
+        // extend range by 1 char so it matches the end of the node
+        FileRange range = node.Range;
+        range = new FileRange(range.Start.Line, range.Start.Character, range.End.Line, range.End.Character + 1);
+
+        if (range.End < position)
+        {
+            if (propertyNode is { HasValue: false } && range.Start.Line == position.Line)
+            {
+                Strategy = new PropertyValueCompletionStrategy(propertyNode);
+                throw new BreakException();
+            }
+            return;
+        }
+
+        if (range.Start <= position)
         {
             switch (node)
             {
@@ -27,23 +41,26 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
                     break;
 
                 case IValueSourceNode value:
-                    Strategy = _lastContainer is IDictionarySourceNode d
-                                   ? new PropertyValueCompletionStrategy()
-                                   : new ListValueCompletionStrategy();
+                    Strategy = _lastContainer switch
+                    {
+                        IDictionarySourceNode => new PropertyValueCompletionStrategy((IPropertySourceNode)value.Parent),
+                        IListSourceNode l => new ListValueCompletionStrategy(l, value, value.Index),
+                        _ => null // shouldn't really happen
+                    };
                     break;
             }
         }
         else
         {
-            int index = node.Index;
+            int index = node.Index + 1;
             switch (_lastContainer)
             {
                 case IDictionarySourceNode dict:
-                    Strategy = new PropertyKeyCompletionStrategy(dict, null, index + 1);
+                    Strategy = new PropertyKeyCompletionStrategy(dict, null, index);
                     break;
 
                 case IListSourceNode list:
-                    Strategy = new ListValueCompletionStrategy();
+                    Strategy = new ListValueCompletionStrategy(list, null, index);
                     break;
             }
         }
@@ -66,6 +83,9 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
     {
         if (_lastContainer != node)
             return;
+
+        Strategy = new ListValueCompletionStrategy(node, null, node.Count);
+        throw new BreakException();
 
         for (IParentSourceNode? parent = node.ParentOrNull; parent != null; parent = parent.ParentOrNull)
         {
@@ -92,6 +112,9 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
     {
         if (_lastContainer != node)
             return;
+
+        Strategy = new PropertyKeyCompletionStrategy(node, null, node.Count);
+        throw new BreakException();
 
         for (IParentSourceNode? parent = node.ParentOrNull; parent != null; parent = parent.ParentOrNull)
         {

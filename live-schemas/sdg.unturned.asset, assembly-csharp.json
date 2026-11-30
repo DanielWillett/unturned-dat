@@ -21,7 +21,8 @@
             {
                 "Type": "TypeReference",
                 "BaseType": "SDG.Unturned.Asset, Assembly-CSharp",
-                "EnumType": "UnturnedDat.Data.Types.AssetTypeAlias, DanielWillett.UnturnedDat"
+                "EnumType": "UnturnedDat.Data.Types.AssetTypeAlias, DanielWillett.UnturnedDat",
+                "EnumPosition": "AssetData"
             },
             "Description": "Type of Asset to create.",
             "Required": true,

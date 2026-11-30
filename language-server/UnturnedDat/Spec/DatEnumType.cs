@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -25,7 +26,9 @@ public class DatEnumType : DatType,
     IDatTypeWithStringParseableType<DatEnumValue>,
     IDisposable,
     ITypeParser<DatEnumValue>,
-    IValueMetadataProviderType<DatEnumValue>
+    IValueMetadataProviderType<DatEnumValue>,
+    IAutoCompleteProviderType,
+    IValueAutoCompleteProvider
 {
     internal readonly IDatSpecificationReadContext Context;
     private bool _hasStringParser;
@@ -433,6 +436,70 @@ public class DatEnumType : DatType,
     {
         TypeConverterFormatArgs args = default;
         WriteJson(writer, value, ref args, options);
+    }
+
+    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => this;
+
+    public void GetValueAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        IValueSourceNode? valueNode,
+        IParentSourceNode parentNode,
+        int insertIndex,
+        in AutoCompleteContext keyContext
+    )
+    {
+        ReadOnlySpan<char> searchSpan = alreadyTypedPortion.Span;
+
+        ITypeConverter<DatEnumValue>? stringParser = StringParser;
+        if (stringParser is IValueAutoCompleteProvider vAutoCompleteProvider)
+        {
+            vAutoCompleteProvider.GetValueAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, valueNode, parentNode, insertIndex, in keyContext);
+            if (_stringParserNoFallback)
+                return;
+        }
+
+        DatFlagEnumValue? ignoreFlags = null;
+        bool needsSpaceBeforeMember = false;
+
+        // context was entered after a comma in a flag enum list (ex. LARGE, MEDIUM, |...)
+
+        // ReSharper disable once InvokeAsExtensionMember
+        if ((keyContext.TriggerKey == ',' || SpanExtensions.EndsWith(searchSpan.TrimEnd(), ','))
+            && this is DatFlagEnumType flagType
+            && flagType.TryParse(searchSpan, out ignoreFlags))
+        {
+            needsSpaceBeforeMember = SpanExtensions.EndsWith(searchSpan, ',');
+        }
+
+        foreach (DatEnumValue value in Values)
+        {
+            if (!searchSpan.IsEmpty && !value.Value.StartsWith(searchSpan, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (ignoreFlags != null && (!value.NumericValue.HasValue || (ignoreFlags.NumericValue & value.NumericValue.Value) == value.NumericValue.Value))
+            {
+                // flag enum, already in the list
+                continue;
+            }
+
+            AutoCompleteResult result = new AutoCompleteResult(
+                needsSpaceBeforeMember ? " " + value.Casing : value.Casing,
+                AutoCompleteResultType.Value,
+                valueNode,
+                in keyContext)
+            {
+                ValueType = this,
+                Description = value.Description,
+                Flags = value.Deprecated ? AutoCompleteFlags.Deprecated : 0,
+                InlineDescription = value.NumericValue?.ToString(),
+                UnformattedLabel = value.Casing,
+                Value = value
+            };
+
+            results.Add(result);
+        }
     }
 }
 

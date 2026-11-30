@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
@@ -132,6 +134,17 @@ public interface IValueMetadataProviderType<TValue> : IType<TValue>
     /// </summary>
     /// <returns>Whether or not the metadata was populated.</returns>
     bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<TValue> metadata);
+}
+
+/// <summary>
+/// A type that provides auto-complete items.
+/// </summary>
+public interface IAutoCompleteProviderType : IType
+{
+    /// <summary>
+    /// Object that provides auto-complete items for this type.
+    /// </summary>
+    IAutoCompleteProvider AutoCompleteProvider { get; }
 }
 
 public interface ITypeVisitor

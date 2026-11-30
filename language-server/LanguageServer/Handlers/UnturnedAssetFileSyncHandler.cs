@@ -155,6 +155,9 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
             });
 
             file.Version = request.TextDocument.Version;
+#if DEBUG
+            file.AssertFileHasValidIndex();
+#endif
         }
         catch
         {

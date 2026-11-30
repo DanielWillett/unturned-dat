@@ -37,6 +37,7 @@ internal class DiagnosticsManager : IDisposable
 
     internal IParsingServices Services;
     private readonly StartupWaitUtility _startupWait;
+    private readonly ILogger<DiagnosticsManager> _logger;
     internal IFileRelationalModelProvider RelationalModelProvider;
 
     public DiagnosticsManager(
@@ -46,7 +47,8 @@ internal class DiagnosticsManager : IDisposable
         IFileRelationalModelProvider relationalModelProvider,
         ILanguageServerFacade languageServer,
         IParsingServices parsingServices,
-        StartupWaitUtility startupWait)
+        StartupWaitUtility startupWait,
+        ILogger<DiagnosticsManager> logger)
     {
         _workQueue = new ConcurrentQueue<DiagnosticsWorkItem>();
         _diagnostics = new ConcurrentDictionary<string, FileDiagnostics>(OSPathHelper.PathComparer);
@@ -59,6 +61,7 @@ internal class DiagnosticsManager : IDisposable
         RelationalModelProvider = relationalModelProvider;
         Services = parsingServices;
         _startupWait = startupWait;
+        _logger = logger;
 
         _workspaceEnvironment.FileCreated += OnFileCreated;
         _workspaceEnvironment.FileDeleted += OnFileDeleted;
@@ -101,7 +104,14 @@ internal class DiagnosticsManager : IDisposable
         
         while (queue.TryDequeue(out FileDiagnostics? diag))
         {
-            diag.Recalculate();
+            try
+            {
+                diag.Recalculate();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diag.FilePath);
+            }
         }
     }
 
@@ -216,7 +226,14 @@ internal class DiagnosticsManager : IDisposable
     {
         if (_startupWait.HasStartedUp)
         {
-            diagnostics.Recalculate();
+            try
+            {
+                diagnostics.Recalculate();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diagnostics.FilePath);
+            }
         }
         else
         {

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
@@ -26,13 +27,25 @@ namespace UnturnedDat.Data.Types;
 ///     Type SDG.Unturned.SurvivalGameMode, Assembly-CSharp
 /// }
 /// </code>
+/// <para>
+/// Supports the following properties:
+/// <list type="bullet">
+///     <item><c><see cref="TypeReferenceKind"/> Mode</c> - Whether to parse the type as a string (default) or an object.</item>
+///     <item><c><see cref="QualifiedType"/> BaseType</c> - Defines a type that all types should be assignable to.</item>
+///     <item><c><see cref="QualifiedType"/>[] BaseTypes</c> - Defines a list of types one of which all types should be assignable to.</item>
+///     <item><c><see cref="QualifiedType"/> EnumType</c> - Optional enum type that can be used to parse types via <see cref="DatEnumValue.CorrespondingType"/>.</item>
+///     <item><c><see cref="AssetDatPropertyPositionExpectation"/> EnumPosition</c> - What position is required for the enum to be parsed. This defaults to the same as the property its defined on.</item>
+/// </list>
+/// </para>
 /// </summary>
 public sealed class TypeReferenceType :
     BaseType<QualifiedType, TypeReferenceType>,
     ITypeParser<QualifiedType>,
     ITypeFactory,
     IReferencingType,
-    IValueMetadataProviderType<QualifiedType>
+    IValueMetadataProviderType<QualifiedType>,
+    IAutoCompleteProviderType,
+    IValueAutoCompleteProvider
 {
     /// <summary>
     /// Gets the default instance for a <see cref="TypeReferenceType"/>.
@@ -47,7 +60,8 @@ public sealed class TypeReferenceType :
 
     private readonly OneOrMore<QualifiedType> _baseTypes;
     private readonly DatEnumType? _enumType;
-    
+    private readonly AssetDatPropertyPositionExpectation? _enumPosition;
+
     /// <summary>
     /// Factory used to create this type.
     /// </summary>
@@ -78,7 +92,7 @@ public sealed class TypeReferenceType :
     public TypeReferenceType() : this(TypeReferenceKind.String, OneOrMore<QualifiedType>.Null) { }
 
     public TypeReferenceType(TypeReferenceKind kind, OneOrMore<QualifiedType> baseTypes) : this(kind, baseTypes, null!, null!, QualifiedType.None) { }
-    public TypeReferenceType(TypeReferenceKind kind, OneOrMore<QualifiedType> baseTypes, DatProperty owner, IDatSpecificationReadContext context, QualifiedType enumType)
+    public TypeReferenceType(TypeReferenceKind kind, OneOrMore<QualifiedType> baseTypes, DatProperty owner, IDatSpecificationReadContext context, QualifiedType enumType, AssetDatPropertyPositionExpectation? enumPosition = null)
     {
         if (kind is < TypeReferenceKind.String or > TypeReferenceKind.Object)
             throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(TypeReferenceKind));
@@ -102,6 +116,7 @@ public sealed class TypeReferenceType :
         if (_enumType != null)
         {
             DisplayName = string.Format(Resources.Type_Name_TypeReference_TypeOrEnum, _enumType.DisplayName, DisplayName);
+            _enumPosition = enumPosition;
         }
     }
 
@@ -155,18 +170,15 @@ public sealed class TypeReferenceType :
                 {
                     default:
                         args.DiagnosticSink?.UNT2004_NoValue(ref typeArgs, typeNode);
-                        args.Result = TypeParserResult.Failed;
-                        return false;
+                        break;
 
                     case IListSourceNode list:
                         args.DiagnosticSink?.UNT2004_ListInsteadOfValue(ref typeArgs, list, this);
-                        args.Result = TypeParserResult.Failed;
-                        return false;
+                        break;
 
                     case IDictionarySourceNode dict:
                         args.DiagnosticSink?.UNT2004_DictionaryInsteadOfValue(ref typeArgs, dict, this);
-                        args.Result = TypeParserResult.Failed;
-                        return false;
+                        break;
 
                     case IValueSourceNode typeValue:
                         if (!TryParseTypeRefValue(ref typeArgs, ref ctx, typeValue.Value, out type))
@@ -180,6 +192,8 @@ public sealed class TypeReferenceType :
                         args.Result = TypeParserResult.Successful;
                         return true;
                 }
+
+                break;
         }
 
         args.Result = TypeParserResult.Failed;
@@ -191,10 +205,10 @@ public sealed class TypeReferenceType :
 #pragma warning disable CS8500
     private bool TryParseTypeRefValue(ref TypeParserArgs<QualifiedType> args, ref FileEvaluationContext ctx, string value, out QualifiedType type)
     {
-        QualifiedType typeValue = QualifiedType.None;
+        QualifiedType typeValue;
         bool couldBeBadEnum = false;
         if (!QualifiedType.ExtractParts(value.AsSpan(), out ReadOnlySpan<char> typeName, out ReadOnlySpan<char> asmName)
-            && _enumType != null)
+            && ShouldParseEnum(ref ctx))
         {
             if (_enumType.TryParse(value.AsSpan(), out DatEnumValue? enumValue))
             {
@@ -258,7 +272,7 @@ public sealed class TypeReferenceType :
             typeValue = new QualifiedType(value, !IsCaseSensitive);
         }
 
-        checkBaseTypes:
+    checkBaseTypes:
         if (args.DiagnosticSink != null && !_baseTypes.IsNull)
         {
             InverseTypeHierarchy parents = ctx.Services.Database.Information.GetParentTypes(typeValue);
@@ -358,7 +372,25 @@ public sealed class TypeReferenceType :
 
         if (!enumType.IsNull)
         {
-            return new TypeReferenceType(mode, baseTypes, owner, spec, enumType);
+            AssetDatPropertyPositionExpectation? enumPosition = null;
+            if (typeDefinition.TryGetProperty("EnumPosition"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                if (!Enum.TryParse(element.GetString(), ignoreCase: true, out AssetDatPropertyPositionExpectation enumPos))
+                {
+                    throw new JsonException(
+                        string.Format(
+                            Resources.JsonException_FailedToParseEnum,
+                            nameof(AssetDatPropertyPositionExpectation),
+                            element.GetString(),
+                            context.Length != 0 ? $"{owner.FullName}.{context}.EnumPosition" : $"{owner.FullName}.EnumPosition"
+                        )
+                    );
+                }
+
+                enumPosition = enumPos;
+            }
+
+            return new TypeReferenceType(mode, baseTypes, owner, spec, enumType, enumPosition);
         }
 
         return baseTypes.IsNull && mode == TypeReferenceKind.String ? Instance : new TypeReferenceType(mode, baseTypes);
@@ -366,7 +398,7 @@ public sealed class TypeReferenceType :
 
     public override void WriteToJson(Utf8JsonWriter writer, JsonSerializerOptions options)
     {
-        if (_enumType == null && _baseTypes.IsNull && Kind == TypeReferenceKind.String)
+        if (_enumType == null && _baseTypes.IsNull && Kind == TypeReferenceKind.String && !_enumPosition.HasValue)
         {
             writer.WriteStringValue(Id);
             return;
@@ -400,6 +432,11 @@ public sealed class TypeReferenceType :
         if (_enumType != null)
         {
             writer.WriteString("EnumType"u8, _enumType.TypeName.Type);
+
+            if (_enumPosition.HasValue)
+            {
+                writer.WriteString("EnumPosition"u8, _enumPosition.Value.ToString());
+            }
         }
 
         writer.WriteEndObject();
@@ -413,7 +450,7 @@ public sealed class TypeReferenceType :
         ValueMetadata<QualifiedType> metadata
     )
     {
-        if (_enumType == null || node is not IValueSourceNode valueNode)
+        if (node is not IValueSourceNode valueNode || !ShouldParseEnum(ref ctx))
             return false;
 
         string val = valueNode.Value;
@@ -444,8 +481,136 @@ public sealed class TypeReferenceType :
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(1167138807, Kind, _enumType, _baseTypes.Value);
+        return HashCode.Combine(1167138807, Kind, _enumType, _baseTypes.Value, _enumPosition.GetValueOrDefault());
     }
+
+    [MemberNotNullWhen(true, nameof(_enumType))]
+    private bool ShouldParseEnum(ref FileEvaluationContext ctx)
+    {
+        if (_enumType == null)
+            return false;
+
+        if (!_enumPosition.HasValue)
+            return true;
+
+        return _enumPosition.Value.IsValidPosition(ctx.RootPosition, ctx.FileHasAssetDictionary, ctx.FileHasMetadataDictionary);
+    }
+
+    public void GetValueAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        IValueSourceNode? valueNode,
+        IParentSourceNode parentNode,
+        int insertIndex,
+        in AutoCompleteContext keyContext)
+    {
+        int startIndex = results.Count;
+
+        HashSet<QualifiedType>? alreadyUsed = null;
+        if (ShouldParseEnum(ref ctx))
+        {
+            _enumType.GetValueAutoCompleteCandidates(
+                ref ctx, results, alreadyTypedPortion, valueNode, parentNode, insertIndex, in keyContext
+            );
+
+            if (startIndex != results.Count)
+            {
+                alreadyUsed = new HashSet<QualifiedType>();
+                for (int i = startIndex; i < results.Count; ++i)
+                {
+                    // don't show types that have already been added as enums.
+                    AutoCompleteResult result = results[i];
+                    if (result.Value is not DatEnumValue { CorrespondingType.Type.Length: > 0 } enumVal)
+                        continue;
+
+                    QualifiedType type = enumVal.CorrespondingType;
+                    if (!type.IsCaseInsensitive)
+                        type = type.CaseInsensitive;
+
+                    alreadyUsed.Add(type);
+
+                    if (ctx.Services.Database.TryFindType(type, out DatType? datType))
+                    {
+                        SetTypeInfo(result, datType, true);
+                    }
+                }
+            }
+        }
+
+        foreach (QualifiedType baseType in _baseTypes)
+        {
+            QualifiedType qt = baseType.IsCaseInsensitive ? baseType : baseType.CaseInsensitive;
+            if (!ctx.Services.Database.Information.Types.TryGetValue(qt, out TypeHierarchy? hierarchy))
+                continue;
+
+            AddAutoCompleteForBaseTypesOf(ref ctx, results, hierarchy, valueNode, in keyContext, alreadyUsed);
+        }
+    }
+
+    private static void SetTypeInfo(AutoCompleteResult result, DatType datType, bool isEnum)
+    {
+        result.UnformattedLabel = datType.DisplayName;
+        result.InlineDescription = isEnum ? result.Text : datType.TypeName.GetTypeName();
+        result.Description = "[" + Resources.AutoCompleteViewDocsLink + "](" + datType.Docs + ")";
+        result.DescriptionIsMarkdown = true;
+    }
+
+    private void AddAutoCompleteForBaseTypesOf(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        TypeHierarchy hierarchy,
+        ISourceNode? node,
+        in AutoCompleteContext keyContext,
+        HashSet<QualifiedType>? alreadyUsed)
+    {
+        if (!hierarchy.IsAbstract && (alreadyUsed == null || !alreadyUsed.Contains(hierarchy.Type)))
+        {
+            results.Add(GetAutoCompleteFor(ref ctx, hierarchy.Type, node, in keyContext));
+        }
+
+        foreach (KeyValuePair<QualifiedType, TypeHierarchy> child in hierarchy.ChildTypes)
+        {
+            AddAutoCompleteForBaseTypesOf(ref ctx, results, child.Value, node, in keyContext, alreadyUsed);
+        }
+    }
+
+    private AutoCompleteResult GetAutoCompleteFor(
+        ref FileEvaluationContext ctx,
+        QualifiedType baseType,
+        ISourceNode? node,
+        in AutoCompleteContext keyContext
+    )
+    {
+        if (ctx.Services.Database.TryFindType(baseType, out DatType? datType))
+        {
+            // type has a data file
+            AutoCompleteResult result = new AutoCompleteResult(baseType.Type, AutoCompleteResultType.Value, node, in keyContext)
+            {
+                UnformattedLabel = datType.DisplayName,
+                ValueType = this
+            };
+            SetTypeInfo(result, datType, false);
+            return result;
+        }
+
+        QualifiedType.ExtractParts(baseType.Type, out ReadOnlySpan<char> fullTypeName, out _);
+        int index = fullTypeName.LastIndexOf('.');
+        ReadOnlySpan<char> @namespace = ReadOnlySpan<char>.Empty;
+        if (index > 0)
+        {
+            @namespace = fullTypeName[..index];
+        }
+
+        return new AutoCompleteResult(baseType.Type, AutoCompleteResultType.Value, node, in keyContext)
+        {
+            UnformattedLabel = baseType.GetTypeName(),
+            InlineDescription = @namespace.IsEmpty ? null : @namespace.ToString(),
+            ValueType = this
+        };
+    }
+
+    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => this;
 }
 
 /// <summary>

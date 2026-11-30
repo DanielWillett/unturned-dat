@@ -334,7 +334,12 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
         if (_preferLocalizationValue)
             writer.WriteBoolean("PreferLocalizationValue"u8, true);
         if (_formattingArgs != 0)
-            writer.WriteNumber("FormatArguments"u8, _formattingArgs);
+        {
+            if (_formattingArgs == uint.MaxValue)
+                writer.WriteString("FormatArguments"u8, "FromType"u8);
+            else
+                writer.WriteNumber("FormatArguments"u8, _formattingArgs);
+        }
         if (!_extraTags.IsNull)
         {
             if (_extraTags.IsSingle)

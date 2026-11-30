@@ -82,12 +82,15 @@ public interface IMutableWorkspaceFile : IWorkspaceFile
     /// <summary>
     /// Gets the number of characters on the given 1-indexed line.
     /// </summary>
+    /// <param name="lineNum">Line number indexed from 1.</param>
+    /// <param name="includeNewLine">Whether or not to include the newline at the end of the line in the returned string.</param>
     int GetLineLength(int lineNum, bool includeNewLine = false);
 
     /// <summary>
     /// Get the content of the entire line, or <see langword="null"/> if the line doesn't exist in the document.
     /// </summary>
     /// <param name="lineNum">Line number indexed from 1.</param>
+    /// <param name="includeNewLine">Whether or not to include the newline at the end of the line in the returned string.</param>
     string? GetLine(int lineNum, bool includeNewLine = false);
 
     /// <summary>

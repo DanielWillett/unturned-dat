@@ -936,5 +936,48 @@ public class OpenedFileTests
         runner.AssertFileHasValidIndex();
     }
 
+    [Test]
+    public void RemoveLineAtEndOfFile([Values("\n", "\r\n")] string newLine)
+    {
+        string file = """
+                      GUID b6e49a61dfb24b8f87f97cf59a27bca4
+                      
+                      Type Barrel
+                      ID 12514
+                      
+                      Size_X 1
+                      Size_Y 1
+                      Size_Z 0.15
+                      
+                      Calibers 1
+                      Caliber_0 31396
+                      
+                      Recoil_X 0.9
+                      Recoil_Y 0.9
+                      
+                      Ballistic_Damage_Multiplier 0.9
+                      
+                      Ballistic_Drop 1.2
+                      
+                      Paintable
+                      
+                      
+                      """;
+
+        file = file.Replace("\r", string.Empty).Replace("\n", newLine);
+
+        using OpenedFile runner = new OpenedFile(DocumentUri.File("C:\\test.dat"), file, _logger, _parsingServices, obsessivelyValidate: true);
+
+        runner.UpdateText(file =>
+        {
+            file.InsertText((22, 1), " ");
+            file.RemoveText(((22, 1), (22, 2)));
+        });
+
+        runner.AssertFileHasValidIndex();
+
+        Console.WriteLine(runner.GetFullText());
+    }
+
 }
 #endif

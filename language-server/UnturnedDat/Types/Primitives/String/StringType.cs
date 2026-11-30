@@ -209,7 +209,12 @@ public sealed class StringType : PrimitiveType<string, StringType>, ITypeParser<
         if (_allowLineBreakTag)
             writer.WriteBoolean("SupportsNewLines"u8, true);
         if (_maxFormatArguments != 0)
-            writer.WriteNumber("FormatArguments"u8, _maxFormatArguments);
+        {
+            if (_maxFormatArguments == uint.MaxValue)
+                writer.WriteString("FormatArguments"u8, "FromType"u8);
+            else
+                writer.WriteNumber("FormatArguments"u8, _maxFormatArguments);
+        }
         if (!_extraRichTextTags.IsNull)
         {
             if (_extraRichTextTags.IsSingle)

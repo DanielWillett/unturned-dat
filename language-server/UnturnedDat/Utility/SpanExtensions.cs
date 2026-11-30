@@ -1,8 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace UnturnedDat.Data.Utility;
 
-internal static class SpanExtensions
+/// <summary>
+/// Extension for span types that don't exist on older targets.
+/// </summary>
+public static class SpanExtensions
 {
 #pragma warning disable CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
     /// <summary>
@@ -310,4 +315,83 @@ internal static class SpanExtensions
         return rangeInd + 1;
 #endif
     }
+
+#if !NET9_0_OR_GREATER
+    [OverloadResolutionPriority(-1)]
+    public static bool EndsWith<T>(this ReadOnlySpan<T> span, T value)
+        where T : IEquatable<T>
+    {
+        if (span.IsEmpty)
+            return false;
+
+        return span[^1].Equals(value);
+    }
+
+    [OverloadResolutionPriority(-1)]
+    public static bool StartsWith<T>(this ReadOnlySpan<T> span, T value)
+        where T : IEquatable<T>
+    {
+        if (span.IsEmpty)
+            return false;
+
+        return span[0].Equals(value);
+    }
+#else
+    /// <inheritdoc cref="MemoryExtensions.EndsWith{T}(ReadOnlySpan{T},T)"/>
+    [OverloadResolutionPriority(-1)]
+    public static bool EndsWith<T>(this ReadOnlySpan<T> span, T value)
+        where T : IEquatable<T>
+    {
+        return MemoryExtensions.EndsWith(span, value);
+    }
+
+    /// <inheritdoc cref="MemoryExtensions.StartsWith{T}(ReadOnlySpan{T},T)"/>
+    [OverloadResolutionPriority(-1)]
+    public static bool StartsWith<T>(this ReadOnlySpan<T> span, T value)
+        where T : IEquatable<T>
+    {
+        if (span.IsEmpty)
+            return false;
+
+        return MemoryExtensions.EndsWith(span, value);
+    }
+#endif
+#if !NET10_0_OR_GREATER
+    [OverloadResolutionPriority(-1)]
+    public static bool EndsWith<T>(this ReadOnlySpan<T> span, T value, IEqualityComparer<T> comparer)
+    {
+        if (span.IsEmpty)
+            return false;
+
+        return comparer.Equals(span[^1], value);
+    }
+
+    [OverloadResolutionPriority(-1)]
+    public static bool StartsWith<T>(this ReadOnlySpan<T> span, T value, IEqualityComparer<T> comparer)
+    {
+        if (span.IsEmpty)
+            return false;
+
+        return comparer.Equals(span[0], value);
+    }
+#else
+    /// <inheritdoc cref="MemoryExtensions.EndsWith{T}(ReadOnlySpan{T},T,IEqualityComparer{T})"/>
+    [OverloadResolutionPriority(-1)]
+    public static bool EndsWith<T>(this ReadOnlySpan<T> span, T value, IEqualityComparer<T> comparer)
+        where T : IEquatable<T>
+    {
+        return MemoryExtensions.EndsWith(span, value, comparer);
+    }
+    
+    /// <inheritdoc cref="MemoryExtensions.StartsWith{T}(ReadOnlySpan{T},T,IEqualityComparer{T})"/>
+    [OverloadResolutionPriority(-1)]
+    public static bool StartsWith<T>(this ReadOnlySpan<T> span, T value, IEqualityComparer<T> comparer)
+        where T : IEquatable<T>
+    {
+        if (span.IsEmpty)
+            return false;
+
+        return MemoryExtensions.EndsWith(span, value, comparer);
+    }
+#endif
 }

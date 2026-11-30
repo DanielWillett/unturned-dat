@@ -79,6 +79,43 @@
             ],
             "description": "An asset category used to sort different categories of short IDs."
         },
+        "AssetDatPropertyPositionExpectation":
+        {
+            "anyOf":
+            [
+                {
+                    "const": "AssetData",
+                    "description": "Property must appear in the 'Asset' section. If there isn't an 'Asset' section, it must be at the root level."
+                },
+                {
+                    "const": "MetadataOnlyIfExistsOtherwiseRoot",
+                    "description": "If the 'Metadata' section is present, this property can only be read from it. If not it must be at the root level."
+                },
+                {
+                    "const": "MetadataOnlyIfExistsOtherwiseAssetData",
+                    "description": "If the 'Metadata' section is present, this property can only be read from it. If not it must be in the 'Asset' section if it exists, otherwise at the root level."
+                },
+                {
+                    "const": "MetadataOrAssetData",
+                    "description": "Prioritizes reading the property from the 'Metadata' section, but if it's not present it will be read from the 'Asset' section instead. If the 'Asset' section is also not present it'll be read at the root level."
+                },
+                {
+                    "const": "Root",
+                    "description": "The property can only exist at the root level, even if an 'Asset' section is present."
+                },
+                {
+                    "const": "Metadata",
+                    "description": "The property can only exist in the 'Metadata' section."
+                },
+                {
+                    "const": "Asset",
+                    "description": "The property can only exist in the 'Asset' section."
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
         "VectorTypeOptions":
         {
             "type": [ "string", "null" ],
@@ -1518,6 +1555,11 @@
                         {
                             "$ref": "#/$defs/QualifiedType",
                             "description": "An optional fully-qualified enum type that can also be used to reference types by an enum value."
+                        },
+                        "EnumPosition":
+                        {
+                            "$ref": "#/$defs/AssetDatPropertyPositionExpectation",
+                            "description": "What position is required for the enum to be parsed. This defaults to the same as the property its defined on."
                         }
                     },
                     "required": [ "Type" ],
@@ -2147,40 +2189,7 @@
                 },
                 "AssetPosition":
                 {
-                    "anyOf":
-                    [
-                        {
-                            "const": "AssetData",
-                            "description": "Property must appear in the 'Asset' section. If there isn't an 'Asset' section, it must be at the root level."
-                        },
-                        {
-                            "const": "MetadataOnlyIfExistsOtherwiseRoot",
-                            "description": "If the 'Metadata' section is present, this property can only be read from it. If not it must be at the root level."
-                        },
-                        {
-                            "const": "MetadataOnlyIfExistsOtherwiseAssetData",
-                            "description": "If the 'Metadata' section is present, this property can only be read from it. If not it must be in the 'Asset' section if it exists, otherwise at the root level."
-                        },
-                        {
-                            "const": "MetadataOrAssetData",
-                            "description": "Prioritizes reading the property from the 'Metadata' section, but if it's not present it will be read from the 'Asset' section instead. If the 'Asset' section is also not present it'll be read at the root level."
-                        },
-                        {
-                            "const": "Root",
-                            "description": "The property can only exist at the root level, even if an 'Asset' section is present."
-                        },
-                        {
-                            "const": "Metadata",
-                            "description": "The property can only exist in the 'Metadata' section."
-                        },
-                        {
-                            "const": "Asset",
-                            "description": "The property can only exist in the 'Asset' section."
-                        },
-                        {
-                            "type": "null"
-                        }
-                    ],
+                    "$ref": "#/$defs/AssetDatPropertyPositionExpectation",
                     "description": "The expected location of this property when it's in an asset."
                 },
                 "DefaultValue":

@@ -2,8 +2,8 @@
 #if DEBUG
 
 // The 'virtual file system' is used to check that files are being synced properly,
-// and just writes the LSP's version of the file to the desktop every time it updates.
-//#define KEEP_VIRTUAL_FILE_SYSTEM
+// and just writes the LSP's version of the file to the debug folder every time it updates.
+#define KEEP_VIRTUAL_FILE_SYSTEM
 
 #endif
 
@@ -96,12 +96,20 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         }
     }
 
+    internal ArraySegment<char> GetFullTextNoEditLock()
+    {
+        return _contentSegment;
+    }
+
     /// <summary>
     /// Performs an operation on the full text of the file.
     /// </summary>
     public void OperateOnFullSpan(SpanAction action)
     {
-        action?.Invoke(_contentSegment.AsSpan());
+        lock (EditLock)
+        {
+            action?.Invoke(_contentSegment.AsSpan());
+        }
     }
 
     /// <summary>
@@ -109,7 +117,10 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
     /// </summary>
     public void OperateOnFullSpan<TState>(ref TState state, SpanAction<TState> action)
     {
-        action?.Invoke(_contentSegment.AsSpan(), ref state);
+        lock (EditLock)
+        {
+            action?.Invoke(_contentSegment.AsSpan(), ref state);
+        }
     }
 
     /// <summary>
@@ -124,7 +135,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         {
             for (int i = 0; i < _lines.Length; ++i)
             {
-                ArraySegment<char> seg = GetLineIntl(i + 1);
+                ArraySegment<char> seg = GetLineNoEditLock(i + 1);
                 lineAction(seg.AsSpan());
             }
         }
@@ -142,7 +153,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         {
             for (int i = 0; i < _lines.Length; ++i)
             {
-                ArraySegment<char> seg = GetLineIntl(i + 1);
+                ArraySegment<char> seg = GetLineNoEditLock(i + 1);
                 lineAction(seg.AsSpan(), ref state);
             }
         }
@@ -165,51 +176,55 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
 
             lock (EditLock)
             {
-                file = _sourceFile;
-                if (file != null)
-                    return file;
+                return GetSourceFileNoEditLock();
+            }
+        }
+    }
 
-                ParseDiagnostics.Clear();
-                using SourceNodeTokenizer tokenizer = new SourceNodeTokenizer(
-                    new ReadOnlyMemory<char>(_content, _contentSegment.Offset, _contentSegment.Count),
-                    ReadFileOptions,
-                    diagnosticSink: this
-                );
+    internal ISourceFile GetSourceFileNoEditLock()
+    {
+        ISourceFile? file = _sourceFile;
+        if (file != null)
+            return file;
 
-                FileTypeInfo typeInfo = TypeInfo;
+        ParseDiagnostics.Clear();
+        using SourceNodeTokenizer tokenizer = new SourceNodeTokenizer(
+            new ReadOnlyMemory<char>(_content, _contentSegment.Offset, _contentSegment.Count),
+            ReadFileOptions,
+            diagnosticSink: this
+        );
 
-                SourceNodeTokenizer.RootInfo info;
-                if (typeInfo.IsAsset)
-                {
-                    info = SourceNodeTokenizer.RootInfo.Asset(this, _services.Database);
-                }
-                else if (typeInfo.IsLocalization)
-                {
-                    if (typeInfo.AssetPath != null && _assetSourceFile == null)
-                    {
-                        _assetSourceFile = _services.Workspace.TemporarilyGetOrLoadFile(typeInfo.AssetPath);
-                        if (_assetSourceFile != null)
-                            _assetSourceFile.OnUpdated += OnAssetFileUpdated;
-                    }
+        FileTypeInfo typeInfo = TypeInfo;
 
-                    info = _assetSourceFile?.SourceFile is not IAssetSourceFile a
-                        ? SourceNodeTokenizer.RootInfo.Other(this, _services.Database)
-                        : SourceNodeTokenizer.RootInfo.Localization(this, _services.Database, a);
-                }
-                else
-                {
-                    info = SourceNodeTokenizer.RootInfo.Other(this, _services.Database);
-                }
-
-                file = tokenizer.ReadRootDictionary(info);
-
-                Thread.MemoryBarrier();
-
-                _sourceFile = file;
+        SourceNodeTokenizer.RootInfo info;
+        if (typeInfo.IsAsset)
+        {
+            info = SourceNodeTokenizer.RootInfo.Asset(this, _services.Database);
+        }
+        else if (typeInfo.IsLocalization)
+        {
+            if (typeInfo.AssetPath != null && _assetSourceFile == null)
+            {
+                _assetSourceFile = _services.Workspace.TemporarilyGetOrLoadFile(typeInfo.AssetPath);
+                if (_assetSourceFile != null)
+                    _assetSourceFile.OnUpdated += OnAssetFileUpdated;
             }
 
-            return file;
+            info = _assetSourceFile?.SourceFile is not IAssetSourceFile a
+                ? SourceNodeTokenizer.RootInfo.Other(this, _services.Database)
+                : SourceNodeTokenizer.RootInfo.Localization(this, _services.Database, a);
         }
+        else
+        {
+            info = SourceNodeTokenizer.RootInfo.Other(this, _services.Database);
+        }
+
+        file = tokenizer.ReadRootDictionary(info);
+
+        Thread.MemoryBarrier();
+
+        _sourceFile = file;
+        return file;
     }
 
     private void OnAssetFileUpdated(IWorkspaceFile arg1, FileRange arg2)
@@ -281,10 +296,12 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         TypeInfo = new FileTypeInfo(File, _services.Database.Information);
 #if KEEP_VIRTUAL_FILE_SYSTEM
         _useVirtualFiles = useVirtualFiles;
-        _virtualFile = Path.Combine(UnturnedDatLanguageServer.DebugPath, Path.GetFileName(path) + ".txt");
-        _editsFile = Path.Combine(UnturnedDatLanguageServer.DebugPath, Path.GetFileName(path) + ".edits.txt");
         if (useVirtualFiles)
+        {
+            _virtualFile = Path.Combine(UnturnedDatLanguageServer.DebugPath, Path.GetFileName(path) + ".txt");
+            _editsFile = Path.Combine(UnturnedDatLanguageServer.DebugPath, Path.GetFileName(path) + ".edits.txt");
             System.IO.File.WriteAllText(_editsFile, ReadOnlySpan<char>.Empty);
+        }
 #endif
 
         SetFullText(text);
@@ -532,11 +549,12 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
     /// Get the content of the entire line, or <see langword="null"/> if the line doesn't exist in the document.
     /// </summary>
     /// <param name="lineNum">Line number indexed from 1.</param>
+    /// <param name="includeNewLine">Whether or not to include the newline at the end of the line in the returned string.</param>
     public string? GetLine(int lineNum, bool includeNewLine = false)
     {
         lock (EditLock)
         {
-            ArraySegment<char> segment = GetLineIntl(lineNum, includeNewLine);
+            ArraySegment<char> segment = GetLineNoEditLock(lineNum, includeNewLine);
             return segment.Array == null ? null : new string(segment.Array, segment.Offset, segment.Count);
         }
     }
@@ -548,17 +566,27 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
     {
         lock (EditLock)
         {
-            --lineNum;
-
-            if (lineNum < 0 || lineNum >= _lineCount)
-                return 0;
-
-            LineInfo line = _lines[lineNum];
-            return includeNewLine ? line.Length : line.ContentLength;
+            return GetLineLengthNoEditLock(lineNum, includeNewLine);
         }
     }
 
-    private ArraySegment<char> GetLineIntl(int lineNum, bool includeNewLine = false)
+    internal int GetLineLengthNoEditLock(int lineNum, bool includeNewLine = false)
+    {
+        --lineNum;
+
+        if (lineNum < 0 || lineNum >= _lineCount)
+            return 0;
+
+#if DEBUG
+        if (_lines == null || lineNum >= _lines.Length)
+            throw new ArgumentOutOfRangeException(nameof(lineNum), $"Line count: {_lines?.Length.ToString() ?? "null"}. Stored line count: {_lineCount}.");
+#endif
+
+        LineInfo line = _lines[lineNum];
+        return includeNewLine ? line.Length : line.ContentLength;
+    }
+
+    internal ArraySegment<char> GetLineNoEditLock(int lineNum, bool includeNewLine = false)
     {
         --lineNum;
 
@@ -570,7 +598,21 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         return new ArraySegment<char>(_content, line.StartIndex, length);
     }
 
-    private int GetIndexIntl(FilePosition position, bool clamp)
+    /// <summary>
+    /// Find the index of a character at the given position.
+    /// </summary>
+    /// <param name="position">The position of the character in a 2D grid (starting at 1).</param>
+    /// <param name="clamp">If <see langword="true"/>, clamps out of range positions to a valid character.</param>
+    /// <returns>The zero-based index of the character in the document, or <c>-1</c> if the character is out of range and <paramref name="clamp"/> is <see langword="false"/> or if the document is empty.</returns>
+    public int GetIndex(FilePosition position, bool clamp = true)
+    {
+        lock (EditLock)
+        {
+            return GetIndexNoEditLock(position, clamp);
+        }
+    }
+
+    internal int GetIndexNoEditLock(FilePosition position, bool clamp)
     {
         int lineNum = position.Line - 1;
 
@@ -615,11 +657,11 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
     {
         lock (EditLock)
         {
-            return GetPositionIntl(index, clampCharacter, clampLine);
+            return GetPositionNoEditLock(index, clampCharacter, clampLine);
         }
     }
 
-    private FilePosition GetPositionIntl(int index, bool clampCharacter = true, bool clampLine = false)
+    internal FilePosition GetPositionNoEditLock(int index, bool clampCharacter = true, bool clampLine = false)
     {
         // binary search
         int low = 0, high = _lineCount - 1;
@@ -710,6 +752,9 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
     {
         lock (EditLock)
         {
+            if (_lines.Length < _lineCount)
+                throw new Exception($"Line array is smaller than stored count ({_lines.Length} < {_lineCount}).");
+
             LineInfo[] index = new ArraySegment<LineInfo>(_lines, 0, _lineCount).ToArray();
             IndexTextIntl();
             LineInfo[] newIndex = new ArraySegment<LineInfo>(_lines, 0, _lineCount).ToArray();
@@ -760,7 +805,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         }
     }
 
-    public void IndexTextIntl()
+    private void IndexTextIntl()
     {
         int lines = _contentSegment.AsSpan().Count('\n');
 
@@ -862,14 +907,17 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         }
 
 #if KEEP_VIRTUAL_FILE_SYSTEM
-        lock (_virtualFile)
+        if (_useVirtualFiles)
         {
-            System.IO.File.Delete(_virtualFile);
-        }
+            lock (_virtualFile)
+            {
+                System.IO.File.Delete(_virtualFile);
+            }
 
-        lock (_editsFile)
-        {
-            System.IO.File.Delete(_editsFile);
+            lock (_editsFile)
+            {
+                System.IO.File.Delete(_editsFile);
+            }
         }
 #endif
     }
@@ -887,6 +935,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
 
 #if DEBUG
         // ReSharper disable once InconsistentNaming
+        // ReSharper disable once NotAccessedField.Local
         [EditorBrowsable(EditorBrowsableState.Never)]
         internal OpenedFile _file;
 #endif
@@ -928,7 +977,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
             _file.WriteEdit($"file.InsertText(({position.Line}, {position.Character}), \"{Escape(text)}\");");
 #endif
             _file.UpdateListener?.RecordInsert(position, text, annotationId);
-            int charIndex = _file.GetIndexIntl(position, clamp: true);
+            int charIndex = _file.GetIndexNoEditLock(position, clamp: true);
             return InsertTextIntl(charIndex, text);
         }
 
@@ -945,7 +994,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
             IFileUpdateListener? ul = _file.UpdateListener;
             if (ul != null)
             {
-                FilePosition position = _file.GetPositionIntl(charIndex, clampCharacter: true, clampLine: true);
+                FilePosition position = _file.GetPositionNoEditLock(charIndex, clampCharacter: true, clampLine: true);
                 ul.RecordInsert(position, text, annotationId);
             }
 
@@ -998,8 +1047,8 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
                 return this;
 
             _file.UpdateListener?.RecordRemove(range, annotationId);
-            int startIndex = _file.GetIndexIntl(range.Start, true);
-            int endIndex = _file.GetIndexIntl(range.End, true);
+            int startIndex = _file.GetIndexNoEditLock(range.Start, true);
+            int endIndex = _file.GetIndexNoEditLock(range.End, true);
             return RemoveTextIntl(startIndex, endIndex);
         }
 
@@ -1016,8 +1065,8 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
             IFileUpdateListener? ul = _file.UpdateListener;
             if (ul != null)
             {
-                FilePosition start = _file.GetPositionIntl(startIndex, clampCharacter: true, clampLine: true);
-                FilePosition end = _file.GetPositionIntl(endIndex, clampCharacter: true, clampLine: true);
+                FilePosition start = _file.GetPositionNoEditLock(startIndex, clampCharacter: true, clampLine: true);
+                FilePosition end = _file.GetPositionNoEditLock(endIndex, clampCharacter: true, clampLine: true);
                 ul.RecordRemove(new FileRange(start, end), annotationId);
             }
 
@@ -1035,10 +1084,10 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
             startIndex += offset;
             fixed (char* ptr = _file._content)
             {
+                IndexTextRemoval(startIndex - offset, new ReadOnlySpan<char>(ptr + startIndex, (int)ct));
                 int leftover = count - endIndex;
                 if (leftover > 0)
                 {
-                    IndexTextRemoval(startIndex - offset, new ReadOnlySpan<char>(ptr + startIndex, (int)ct));
                     Buffer.MemoryCopy(ptr + startIndex + ct, ptr + startIndex, (_file._content.Length - startIndex) * sizeof(char), leftover * sizeof(char));
                     Unsafe.InitBlock(ptr + startIndex + leftover, 0, ct * sizeof(char));
                 }
@@ -1059,7 +1108,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
 #if KEEP_VIRTUAL_FILE_SYSTEM
             _file.WriteEdit($"file.ReplaceText((({range.Start.Line}, {range.Start.Character}), ({range.End.Line}, {range.End.Character})), \"{Escape(text)}\");");
 #endif
-            int startIndex = _file.GetIndexIntl(range.Start, true);
+            int startIndex = _file.GetIndexNoEditLock(range.Start, true);
             if (range.Start == range.End)
             {
                 _file.UpdateListener?.RecordInsert(range.Start, text, annotationId);
@@ -1067,7 +1116,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
             }
 
             _file.UpdateListener?.RecordReplace(range, text, annotationId);
-            int endIndex = _file.GetIndexIntl(range.End, true);
+            int endIndex = _file.GetIndexNoEditLock(range.End, true);
             return ReplaceTextIntl(startIndex, endIndex, text);
         }
 
@@ -1084,8 +1133,8 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
             IFileUpdateListener? ul = _file.UpdateListener;
             if (ul != null)
             {
-                FilePosition start = _file.GetPositionIntl(startIndex, clampCharacter: true, clampLine: true);
-                FilePosition end = _file.GetPositionIntl(endIndex, clampCharacter: true, clampLine: true);
+                FilePosition start = _file.GetPositionNoEditLock(startIndex, clampCharacter: true, clampLine: true);
+                FilePosition end = _file.GetPositionNoEditLock(endIndex, clampCharacter: true, clampLine: true);
                 ul.RecordReplace(new FileRange(start, end), text, annotationId);
             }
             return ReplaceTextIntl(startIndex, endIndex, text);
@@ -1129,7 +1178,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
                         Buffer.MemoryCopy(ptr + startIndex + ct, ptr + moveToIndex, (_file._content.Length - moveToIndex) * sizeof(char), leftover * sizeof(char));
 
                         if (newSize < currentSize)
-                            Unsafe.InitBlock(ptr + moveToIndex + leftover, 0, ct * sizeof(char));
+                            Unsafe.InitBlock(ptr + moveToIndex + leftover, 0, ((uint)currentSize - (uint)newSize) * sizeof(char));
                     }
                 }
 
@@ -1143,6 +1192,10 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
 
         private void GrowString(int dChar)
         {
+#if DEBUG
+            if (dChar < 0)
+                throw new ArgumentOutOfRangeException(nameof(dChar), dChar, null);
+#endif
             int oldSize = _file._contentSegment.Count;
             int fullLength = dChar + oldSize;
 

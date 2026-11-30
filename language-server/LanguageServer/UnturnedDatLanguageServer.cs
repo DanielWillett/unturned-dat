@@ -101,6 +101,7 @@ internal sealed class UnturnedDatLanguageServer
 
 #if DEBUG
         DebugPath = Path.Combine(DataPath, "Debug");
+        Directory.CreateDirectory(DebugPath);
         if (EnvironmentHelper.ParseBooleanEnvironmentVariable("UNTURNED_DAT_DEBUG"))
         {
             Debugger.Launch();

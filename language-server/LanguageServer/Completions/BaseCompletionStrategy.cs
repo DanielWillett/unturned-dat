@@ -1,7 +1,11 @@
-﻿using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+﻿using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
+using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Spec;
+using UnturnedDat.Data.Types;
+using UnturnedDat.LanguageServer.Files;
 
 namespace UnturnedDat.LanguageServer.Completions;
 
@@ -10,12 +14,88 @@ internal struct CompletionStrategyContext
     public AssetFileType FileType;
     public IParsingServices Services;
     public FilePosition Position;
+    public OpenedFile File;
+    public ClientCapabilities? Capabilities;
+    public CompletionContext? Context;
 }
 
 internal abstract class BaseCompletionStrategy
 {
-    protected static readonly Container<string> CommitKeys = new Container<string>("\t", " ");
-    protected static readonly Container<string> FlagCommitKeys = new Container<string>(" ", "\t", "\n");
+    protected static readonly Container<string> CommitKeys = new Container<string>("\t", " ", "\"");
+    protected static readonly Container<string> FlagCommitKeys = new Container<string>(" ", "\t", "\n", "\"");
+    protected static readonly Container<string> ValueCommitKeys = new Container<string>(" ", "\t", "\n", "\"");
+    protected static readonly Container<string> FlagEnumCommitKeys = new Container<string>(" ", ",", "\t", "\n", "\"");
+
+    protected bool SupportsInsertReplace;
+    protected bool SupportsCommitChars;
 
     public abstract CompletionList GetCompletions(in CompletionStrategyContext context);
+
+    protected void ApplyContext(in CompletionStrategyContext context)
+    {
+        SupportsInsertReplace = context.Capabilities?.TextDocument?.Completion.Value?.CompletionItem?.InsertReplaceSupport is true;
+        SupportsCommitChars = context.Capabilities?.TextDocument?.Completion.Value?.CompletionItem?.CommitCharactersSupport is true;
+    }
+
+    protected void CreateCompletionContext(in CompletionStrategyContext context, out AutoCompleteContext keyContext)
+    {
+        if (context.Context is { TriggerCharacter: { Length: 1 } trigger, TriggerKind: CompletionTriggerKind.TriggerCharacter })
+            keyContext.TriggerKey = trigger[0];
+        else
+            keyContext.TriggerKey = '\0';
+
+        keyContext.CaretPosition = context.Position;
+    }
+
+    protected virtual CompletionItem CreateCompletionItem(AutoCompleteResult result)
+    {
+        CompletionItemKind itemKind = result.Type switch
+        {
+            AutoCompleteResultType.Key or AutoCompleteResultType.FlagKey => CompletionItemKind.Property,
+            _ => CompletionItemKind.Constant
+        };
+
+        if (result.ValueType != null)
+        {
+            SymbolKind symbolKind = result.ValueType.GetSymbolKind();
+            itemKind = symbolKind.ToCompletionItemKind();
+        }
+
+        return new CompletionItem
+        {
+            Label = result.UnformattedLabel ?? result.Text,
+            CommitCharacters = !SupportsCommitChars ? null : result.Type switch
+            {
+                AutoCompleteResultType.FlagKey             => FlagCommitKeys,
+                AutoCompleteResultType.Key                 => CommitKeys,
+                _ when result.ValueType is DatFlagEnumType => FlagEnumCommitKeys,
+                _                                          => ValueCommitKeys
+            },
+            TextEdit =
+                SupportsInsertReplace && result.InsertRange != result.ReplaceRange
+                  ? new InsertReplaceEdit
+                    {
+                        Insert = result.InsertRange.ToRange(),
+                        Replace = result.ReplaceRange.ToRange(),
+                        NewText = result.Text
+                    }
+                  : new TextEdit
+                    {
+                        Range = result.InsertRange.ToRange(),
+                        NewText = result.Text
+                    },
+            Kind = itemKind,
+            Deprecated = (result.Flags & AutoCompleteFlags.Deprecated) != 0,
+            Tags = (result.Flags & AutoCompleteFlags.Deprecated) != 0 ? Container.From(CompletionItemTag.Deprecated) : null,
+            Documentation = string.IsNullOrEmpty(result.Description) ? null : result.DescriptionIsMarkdown
+                                ? new MarkupContent { Value = result.Description, Kind = MarkupKind.Markdown }
+                                : result.Description,
+            SortText = result.UnformattedLabel,
+            Detail = result.ValueType?.DisplayName,
+            LabelDetails = string.IsNullOrEmpty(result.InlineDescription) ? null : new CompletionItemLabelDetails
+            {
+                Description = result.InlineDescription
+            }
+        };
+    }
 }

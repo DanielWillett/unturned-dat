@@ -2,8 +2,10 @@
 
   <UsingTask AssemblyFile="../MSBuildTasks/bin/DanielWillett.UnturnedDat.MSBuildTasks.dll" TaskName="UnturnedDat.MSBuildTasks.MergeAssetSpecTask" />
 
-  <Target Name="MergeAssetSpecFiles" BeforeTargets="Build">
+  <Target Name="MergeAssetSpecFiles" BeforeTargets="BeforeBuild;DispatchToInnerBuilds" Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''" Inputs="../../live-schemas/**" Outputs="../../live-schemas/asset-spec.g.bin">
+
     <MergeAssetSpecTask Folder="../../live-schemas" OutputFile="../../live-schemas/asset-spec.g.bin" Blacklist="Asset Spec Schema.json" />
+
   </Target>
 
   <PropertyGroup>

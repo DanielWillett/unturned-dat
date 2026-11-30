@@ -97,6 +97,15 @@ namespace UnturnedDat.Data.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Open U3 Documentation.
+        /// </summary>
+        internal static string AutoCompleteViewDocsLink {
+            get {
+                return ResourceManager.GetString("AutoCompleteViewDocsLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Any animal..
         /// </summary>
         internal static string Description_EAssetType_ANIMAL {
