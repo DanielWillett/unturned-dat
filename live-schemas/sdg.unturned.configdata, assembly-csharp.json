@@ -377,6 +377,13 @@
                     "DefaultValue": 30.0
                 },
                 {
+                    "Key": "Max_Packets_Per_Second",
+                    "Type": "Float32",
+                    "Description": "Maximum number of packets to be accepted every second. No longer implemented.",
+                    "DefaultValue": 0.0,
+                    "Deprecated": true
+                },
+                {
                     "Key": "Join_Rate_Limit_Window_Seconds",
                     "Type": "Float32",
                     "Minimum": 0.0,

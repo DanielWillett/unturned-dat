@@ -165,7 +165,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
             return false;
         }
 
-        if (!anyDidntUseDefaultValue)
+        if (!anyDidntUseDefaultValue && (Context == PropertyResolutionContext.Legacy || _parserArgs.ValueNode is not IDictionarySourceNode))
         {
             switch (_parserArgs.MissingValueBehavior)
             {

@@ -1440,7 +1440,6 @@
                         "Type": "List",
                         "ElementType": "SDG.Unturned.BlueprintOutput, Assembly-CSharp",
                         "Mode": "LegacyList, ModernSingle, ModernList",
-                        "LegacySingularKey": "Supply",
                         "CountType": "UInt8",
                         "LegacyDefaultElementTypeValue":
                         {
