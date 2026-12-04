@@ -28,7 +28,7 @@ namespace UnturnedDat.Data.Types;
 /// </code>
 /// Example: <c>ItemBarricadeAsset.Bypass_Claim</c>
 /// </summary>
-public sealed class BooleanOrFlagType : PrimitiveType<bool, BooleanOrFlagType>
+public sealed class BooleanOrFlagType : PrimitiveType<bool, BooleanOrFlagType>, IAutoCompleteProviderType
 {
     public const string TypeId = "BooleanOrFlag";
 
@@ -39,4 +39,6 @@ public sealed class BooleanOrFlagType : PrimitiveType<bool, BooleanOrFlagType>
     public override ITypeParser<bool> Parser => TypeParsers.BooleanOrFlag;
 
     public override int GetHashCode() => 2025699832;
+
+    public IAutoCompleteProvider AutoCompleteProvider => BooleanType.Instance;
 }

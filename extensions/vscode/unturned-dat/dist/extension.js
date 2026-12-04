@@ -6177,13 +6177,13 @@ var require_protocol = __commonJS({
       ExitNotification2.messageDirection = messages_1.MessageDirection.clientToServer;
       ExitNotification2.type = new messages_1.ProtocolNotificationType0(ExitNotification2.method);
     })(ExitNotification || (exports2.ExitNotification = ExitNotification = {}));
-    var DidChangeConfigurationNotification;
-    (function(DidChangeConfigurationNotification2) {
-      DidChangeConfigurationNotification2.method = "workspace/didChangeConfiguration";
-      DidChangeConfigurationNotification2.messageDirection = messages_1.MessageDirection.clientToServer;
-      DidChangeConfigurationNotification2.type = new messages_1.ProtocolNotificationType(DidChangeConfigurationNotification2.method);
-      DidChangeConfigurationNotification2.capabilities = messages_1.CM.create("workspace.didChangeConfiguration", void 0);
-    })(DidChangeConfigurationNotification || (exports2.DidChangeConfigurationNotification = DidChangeConfigurationNotification = {}));
+    var DidChangeConfigurationNotification2;
+    (function(DidChangeConfigurationNotification3) {
+      DidChangeConfigurationNotification3.method = "workspace/didChangeConfiguration";
+      DidChangeConfigurationNotification3.messageDirection = messages_1.MessageDirection.clientToServer;
+      DidChangeConfigurationNotification3.type = new messages_1.ProtocolNotificationType(DidChangeConfigurationNotification3.method);
+      DidChangeConfigurationNotification3.capabilities = messages_1.CM.create("workspace.didChangeConfiguration", void 0);
+    })(DidChangeConfigurationNotification2 || (exports2.DidChangeConfigurationNotification = DidChangeConfigurationNotification2 = {}));
     var MessageType;
     (function(MessageType2) {
       MessageType2.Error = 1;
@@ -22794,7 +22794,19 @@ async function activate(context) {
     }));
     await client.start();
     registrations.push(client.onRequest(GetDocumentText, handleGetDocumentText));
+    registrations.push(import_vscode5.workspace.onDidChangeConfiguration(onConfigChanged));
   }
+}
+function onConfigChanged(e) {
+  if (!e.affectsConfiguration(configSection)) {
+    return;
+  }
+  output?.info("Config changed: " + JSON.stringify(import_vscode5.workspace.getConfiguration(configSection)));
+  client?.sendNotification("workspace/didChangeConfiguration", {
+    settings: {
+      [configSection]: import_vscode5.workspace.getConfiguration(configSection)
+    }
+  });
 }
 async function deactivate() {
   output?.trace("Deactivating Unturned Data File (Full)...");

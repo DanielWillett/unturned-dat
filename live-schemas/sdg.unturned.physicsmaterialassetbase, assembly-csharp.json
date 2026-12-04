@@ -17,12 +17,14 @@
                     "Type": "MasterBundleReference",
                     "BaseType": "SDG.Unturned.OneShotAudioDefinition, Assembly-CSharp"
                 },
-                "DefaultValue": null
+                "DefaultValue": null,
+                "RequireKeyType": false
             },
             "DefaultValue": [ ],
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
-            "Description": "List of clothing items to be worn in the preview image.",
-            "Variable": "audioDefs"
+            "Description": "Overrides known sounds made by entities on this material. It can be used to override footstep sounds, bullet impacts, jump/land sounds, etc.",
+            "Variable": "audioDefs",
+            "Rarity": 25
         }
     ],
     "Types":

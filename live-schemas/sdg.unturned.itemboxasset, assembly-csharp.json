@@ -13,7 +13,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties",
             "Variable": "generate",
             "DefaultValue": 0,
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         },
         {
             "Key": "Destroy",
@@ -21,7 +22,8 @@
             "Description": "The itemdefid removed by opening this box, which is used to display the correct UI element after an unbox.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties",
             "Variable": "destroy",
-            "DefaultValue": 0
+            "DefaultValue": 0,
+            "Rarity": 1
         },
         {
             "Key": "Drops",
@@ -38,7 +40,8 @@
             "DefaultValue": [ ],
             "Description": "The itemdefid of the items in the box, which are visually displayed as a UI element when showing box contents. A value of -1 for the first index represents a mythical mystery item.",
             "Variable": "drops",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties",
+            "Rarity": 0
         },
         {
             "Key": "Item_Origin",
@@ -46,7 +49,8 @@
             "DefaultValue": "Unbox",
             "Description": "The localization key to use for for the unbox/unwrap menu button.",
             "Variable": "itemOrigin",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties",
+            "Rarity": 1
         },
         {
             "Key": "Probability_Model",
@@ -54,7 +58,8 @@
             "DefaultValue": "Original",
             "Description": "UI elements regarding unbox probability chances are added depending on the specified enumerator.",
             "Variable": "probabilityModel",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties",
+            "Rarity": 1
         },
         {
             "Key": "Contains_Bonus_Items",
@@ -62,7 +67,8 @@
             "DefaultValue": false,
             "Description": "When true, adds a UI element regarding bonus items.",
             "Variable": "containsBonusItems",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/box-asset.html#box-asset-properties",
+            "Rarity": 2
         }
     ],
     "Types":

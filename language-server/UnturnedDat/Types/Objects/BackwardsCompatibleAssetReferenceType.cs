@@ -367,7 +367,7 @@ public sealed class BackwardsCompatibleAssetReferenceType :
         if (typeDefinition.ValueKind == JsonValueKind.Object && typeDefinition.TryGetProperty("DefaultIdAssetType"u8, out JsonElement defaultIdElement)
                                                              && defaultIdElement.ValueKind != JsonValueKind.Null)
         {
-            string typeName = defaultIdElement.GetString();
+            string? typeName = defaultIdElement.GetString();
             defaultIdType = new QualifiedType(typeName);
             if (defaultIdType.IsNull || defaultIdType.Equals(QualifiedType.ObjectType) || defaultIdType.Equals(QualifiedType.AssetBaseType))
             {

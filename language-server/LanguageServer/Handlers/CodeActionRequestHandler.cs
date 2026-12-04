@@ -64,7 +64,7 @@ internal class CodeActionRequestHandler : CodeActionHandlerBase
 
         List<CommandOrCodeAction> actions = new List<CommandOrCodeAction>(64);
 
-        if (!_fileTracker.Files.TryGetValue(request.TextDocument.Uri, out OpenedFile? file))
+        if (!_fileTracker.TryGetFile(request.TextDocument.Uri, out OpenedFile? file))
         {
             return new CommandOrCodeActionContainer();
         }

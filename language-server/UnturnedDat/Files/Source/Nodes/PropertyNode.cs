@@ -5,7 +5,7 @@ using UnturnedDat.Data.Utility;
 namespace UnturnedDat.Data.Files;
 
 [DebuggerDisplay("{ToString(),nq}")]
-internal class PropertyNode : AnySourceNode, IPropertySourceNode
+public class PropertyNode : AnySourceNode, IPropertySourceNode
 {
     private IAnyValueSourceNode? _value;
     private string? _valueString;
@@ -47,7 +47,7 @@ internal class PropertyNode : AnySourceNode, IPropertySourceNode
 
     public override SourceNodeType Type => SourceNodeType.Property;
 
-    public static PropertyNode Create(string key, bool keyIsQuoted, LazySource valueSource, OneOrMore<Comment> comments, in AnySourceNodeProperties properties)
+    internal static PropertyNode Create(string key, bool keyIsQuoted, LazySource valueSource, OneOrMore<Comment> comments, in AnySourceNodeProperties properties)
     {
         return comments.Length switch
         {

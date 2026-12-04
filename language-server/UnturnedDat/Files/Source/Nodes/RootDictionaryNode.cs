@@ -55,6 +55,10 @@ internal class RootDictionaryNode : DictionaryNode, ISourceFile
         {
             return ProjectFileType.TypeId;
         }
+        if (OSPathHelper.IsExtension(File.WorkspaceFile.File, ".dat") || OSPathHelper.IsExtension(File.WorkspaceFile.File, ".asset"))
+        {
+            return QualifiedType.AssetBaseType;
+        }
 
         return QualifiedType.None;
     }

@@ -26,6 +26,9 @@ public sealed class AutoCompleteResult
     public string? InlineDescription { get; set; }
     public IValue? Value { get; set; }
 
+    public string? SortingKey { get; set; }
+    public string? SearchKey { get; set; }
+
     public AutoCompleteResult() { }
 
     /// <summary>
@@ -52,7 +55,7 @@ public sealed class AutoCompleteResult
         if (node != null)
         {
             parentRange = node.Range;
-            if (parentRange.Start.Line == parentRange.End.Line)
+            if (parentRange.Start.Line != parentRange.End.Line)
                 node = null;
         }
         else

@@ -500,7 +500,7 @@ public sealed class TypeReferenceType :
         ref FileEvaluationContext ctx,
         IList<AutoCompleteResult> results,
         ReadOnlyMemory<char> alreadyTypedPortion,
-        IValueSourceNode? valueNode,
+        ISourceNode? valueNode,
         IParentSourceNode parentNode,
         int insertIndex,
         in AutoCompleteContext keyContext)
@@ -538,13 +538,15 @@ public sealed class TypeReferenceType :
             }
         }
 
+        ReadOnlySpan<char> alreadyTypedSpan = alreadyTypedPortion.Span;
+
         foreach (QualifiedType baseType in _baseTypes)
         {
             QualifiedType qt = baseType.IsCaseInsensitive ? baseType : baseType.CaseInsensitive;
             if (!ctx.Services.Database.Information.Types.TryGetValue(qt, out TypeHierarchy? hierarchy))
                 continue;
 
-            AddAutoCompleteForBaseTypesOf(ref ctx, results, hierarchy, valueNode, in keyContext, alreadyUsed);
+            AddAutoCompleteForBaseTypesOf(ref ctx, results, alreadyTypedSpan, hierarchy, valueNode, in keyContext, alreadyUsed);
         }
     }
 
@@ -559,6 +561,7 @@ public sealed class TypeReferenceType :
     private void AddAutoCompleteForBaseTypesOf(
         ref FileEvaluationContext ctx,
         IList<AutoCompleteResult> results,
+        ReadOnlySpan<char> alreadyTypedPortion,
         TypeHierarchy hierarchy,
         ISourceNode? node,
         in AutoCompleteContext keyContext,
@@ -566,24 +569,34 @@ public sealed class TypeReferenceType :
     {
         if (!hierarchy.IsAbstract && (alreadyUsed == null || !alreadyUsed.Contains(hierarchy.Type)))
         {
-            results.Add(GetAutoCompleteFor(ref ctx, hierarchy.Type, node, in keyContext));
+            AutoCompleteResult? r = GetAutoCompleteFor(ref ctx, hierarchy.Type, node, in keyContext, alreadyTypedPortion);
+            if (r != null)
+                results.Add(r);
         }
 
         foreach (KeyValuePair<QualifiedType, TypeHierarchy> child in hierarchy.ChildTypes)
         {
-            AddAutoCompleteForBaseTypesOf(ref ctx, results, child.Value, node, in keyContext, alreadyUsed);
+            AddAutoCompleteForBaseTypesOf(ref ctx, results, alreadyTypedPortion, child.Value, node, in keyContext, alreadyUsed);
         }
     }
 
-    private AutoCompleteResult GetAutoCompleteFor(
+    private AutoCompleteResult? GetAutoCompleteFor(
         ref FileEvaluationContext ctx,
         QualifiedType baseType,
         ISourceNode? node,
-        in AutoCompleteContext keyContext
+        in AutoCompleteContext keyContext,
+        ReadOnlySpan<char> alreadyTypedPortion
     )
     {
         if (ctx.Services.Database.TryFindType(baseType, out DatType? datType))
         {
+            if (!alreadyTypedPortion.IsEmpty
+                && !datType.TypeName.GetFullTypeName().AsSpan().Contains(alreadyTypedPortion, StringComparison.OrdinalIgnoreCase)
+                && !datType.DisplayName.AsSpan().Contains(alreadyTypedPortion, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+
             // type has a data file
             AutoCompleteResult result = new AutoCompleteResult(baseType.Type, AutoCompleteResultType.Value, node, in keyContext)
             {
@@ -592,6 +605,12 @@ public sealed class TypeReferenceType :
             };
             SetTypeInfo(result, datType, false);
             return result;
+        }
+
+        if (!alreadyTypedPortion.IsEmpty
+            && !baseType.GetFullTypeName().AsSpan().Contains(alreadyTypedPortion, StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
         }
 
         QualifiedType.ExtractParts(baseType.Type, out ReadOnlySpan<char> fullTypeName, out _);

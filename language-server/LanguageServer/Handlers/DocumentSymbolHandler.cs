@@ -38,7 +38,7 @@ internal class DocumentSymbolHandler : IDocumentSymbolHandler
     /// <inheritdoc />
     public Task<SymbolInformationOrDocumentSymbolContainer?> Handle(DocumentSymbolParams request, CancellationToken cancellationToken)
     {
-        if (!_fileTracker.Files.TryGetValue(request.TextDocument.Uri, out OpenedFile? file))
+        if (!_fileTracker.TryGetFile(request.TextDocument.Uri, out OpenedFile? file))
         {
             return Task.FromResult<SymbolInformationOrDocumentSymbolContainer?>(new SymbolInformationOrDocumentSymbolContainer());
         }

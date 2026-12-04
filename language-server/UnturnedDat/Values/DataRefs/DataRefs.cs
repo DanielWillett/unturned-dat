@@ -434,7 +434,9 @@ public static class DataRefs
         where TProperty : struct, IDataRefProperty, IEquatable<TProperty>
     {
 #if !NET7_0_OR_GREATER
+#pragma warning disable CS0649 // field not assigned
         private TProperty _instance;
+#pragma warning restore CS0649
 #endif
         public IDataRef CreateDataRef(
             IDataRefTarget target,

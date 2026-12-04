@@ -1,7 +1,10 @@
 ﻿using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Collections.Immutable;
+using System.Globalization;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Project;
+using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -35,15 +38,15 @@ internal sealed class PropertyKeyCompletionStrategy(
             || !rootBreadcrumbs.TryTraceRelativeTo(
                     root,
                     context.FileType.Information,
-                    out IAnyValueSourceNode? dictOrValue,
+                    out IAnyValueSourceNode? dictionaryOrValue,
                     out IType? valueType,
                     out _,
                     ref ctx
                 )
-            || dictOrValue != dictionary
+            || dictionaryOrValue is not IDictionarySourceNode dict
         )
         {
-            return new CompletionList();
+            return NoResults;
         }
 
         FileRange propRange = property?.Range ?? default;
@@ -65,7 +68,7 @@ internal sealed class PropertyKeyCompletionStrategy(
             searchStart = null;
         }
 
-        if (valueType is IAutoCompleteProviderType { AutoCompleteProvider: IDictionaryKeyAutoCompleteProvider dictKeyProvider })
+        if (valueType is IAutoCompleteProviderType { AutoCompleteProvider: IDictionaryAutoCompleteProvider dictKeyProvider })
         {
             // handle Dictionary types
             List<AutoCompleteResult> results = new List<AutoCompleteResult>();
@@ -98,109 +101,186 @@ internal sealed class PropertyKeyCompletionStrategy(
 
         ReadOnlySpan<char> searchStartSpan = searchStart.Span;
 
-        foreach (DatProperty prop in allProperties)
-        {
-            string? key = null;
-            // if (!string.IsNullOrEmpty(searchStart))
-            // {
-                // if (!prop.MatchesKey(searchStart, ref ctx, out DatProperty.KeyMatch keyMatch))
-                // {
-                //     continue;
-                // }
-                // 
-                // key = keyMatch.GetKey(prop);
-            // }
-            // else
-            // {
-                key = prop.GetFirstKey(LegacyExpansionFilter.Modern);
-            // }
+        IPropertyOrderFile orderfile = ctx.Services.ProjectFileProvider.GetScaffoldedOrderfile(context.File);
 
-            if (!searchStartSpan.IsEmpty && !key.AsSpan().StartsWith(searchStartSpan))
+        IFileRelationalModel? model = null;
+        if (rootBreadcrumbs.IsRoot)
+        {
+            model = ctx.Services.RelationalModelProvider.GetProvider(context.File.SourceFile, ctx.PropertyContext);
+        }
+
+        (int[] reverseOrder, int altOffset) = orderfile.GetRelativePositions(context.FileType.Type, ctx.PropertyContext);
+
+        Span<int> propertyOrder = new Span<int>(reverseOrder, 0, altOffset);
+
+        scoped CompletionItemState state;
+        state.IsNewProperty = isNewProperty;
+        state.PropertyLine = propLine;
+        state.PropertyRange = propRange;
+        state.Context = ref context;
+        state.EvalContext = ref ctx;
+        state.Items = items;
+
+        for (int i = 0; i < allProperties.Count; i++)
+        {
+            DatProperty prop = allProperties[i];
+            if (prop.Type is NullType)
+                continue;
+
+            if (!prop.AssetPosition.IsValidPosition(ctx.RootPosition, ctx.FileHasAssetDictionary, ctx.FileHasMetadataDictionary))
             {
                 continue;
             }
 
-            TextEditOrInsertReplaceEdit edit;
-            string text;
-            Range replaceRange;
-
-            // everything must be on one line according to LSP, no reason to do extra work to support multi-line properties
-            if (!isNewProperty)
+            if (model != null)
             {
-                Range? insertRange = null;
-                if (property!.KeyIsQuoted)
+                if (model.IsDefined(prop))
                 {
-                    text = key;
-                    replaceRange = new Range(propLine - 1, propRange.Start.Character, propLine - 1, Math.Max(propRange.Start.Character, propRange.End.Character - 1));
-                    
-                    if (SupportsInsertReplace)
-                    {
-                        insertRange = new Range(propLine - 1, propRange.Start.Character, propLine - 1, context.Position.Character - 1);
-                    }
-                }
-                else
-                {
-                    text = key.Any(char.IsWhiteSpace) ? $"\"{key}\"" : key;
-                    replaceRange = propRange.ToRange();
-
-                    if (SupportsInsertReplace)
-                    {
-                        insertRange = new Range(context.Position.Line - 1, propRange.Start.Character - 1, context.Position.Line - 1, context.Position.Character - 1);
-                    }
-                }
-
-                if (SupportsInsertReplace)
-                {
-                    edit = new InsertReplaceEdit { NewText = text, Insert = insertRange!, Replace = replaceRange };
-                }
-                else
-                {
-                    edit = new TextEdit { NewText = text, Range = replaceRange };
+                    continue;
                 }
             }
             else
             {
-                replaceRange = new Range(context.Position.Line - 1, context.Position.Character - 1, context.Position.Line - 1, context.Position.Character - 1);
-                text = key.Any(char.IsWhiteSpace) ? $"\"{key}\"" : key;
-                edit = new TextEdit { NewText = text, Range = replaceRange };
+                // objects don't have many properties this is prob fine
+                if (dict.TryResolveProperty(prop, ref ctx, out _, ctx.GetKeyFilter()))
+                {
+                    continue;
+                }
             }
 
-            prop.Type.TryEvaluateType(out IType? type, ref ctx);
+            int order = i < propertyOrder.Length ? propertyOrder[i] : i;
 
-            bool deprecated = prop.Deprecated.GetValueOrDefault<bool>(ref ctx, false).Value;
-            string? description = prop.Description.GetValueOrDefault(ref ctx, Optional<string>.Null).Value;
-            string? markdown = prop.MarkdownDescription.GetValueOrDefault(ref ctx, Optional<string>.Null).Value;
-
-            CompletionItem completionItem = new CompletionItem
+            state.Property = prop;
+            state.Order = order;
+            
+            if (prop.Keys.IsDefaultOrEmpty)
             {
-                Label = key,
-                SortText = key,
-                InsertTextMode = InsertTextMode.AsIs,
-                Kind = CompletionItemKind.Property,
-                LabelDetails = new CompletionItemLabelDetails
-                {
-                    Description = description,
-                    Detail = type != null ? ": " + type.DisplayName : string.Empty
-                },
-                Deprecated = deprecated,
-                Tags = deprecated ? new Container<CompletionItemTag>(CompletionItemTag.Deprecated) : null,
-                Detail = type?.DisplayName,
-                Documentation =
-                    !string.IsNullOrEmpty(markdown)
-                    ? new StringOrMarkupContent(new MarkupContent
-                    {
-                        Kind = MarkupKind.Markdown,
-                        Value = markdown
-                    })
-                    : !string.IsNullOrEmpty(description) ? new StringOrMarkupContent(description) : null,
-                InsertTextFormat = InsertTextFormat.PlainText,
-                CommitCharacters = type is FlagType ? FlagCommitKeys : CommitKeys,
-                TextEdit = edit
-            };
+                if (!searchStartSpan.IsEmpty && !prop.Key.AsSpan().StartsWith(searchStartSpan))
+                    continue;
 
-            items.Add(completionItem);
+                state.Key = prop.Key;
+                TryAddCompletionItem(ref state);
+                continue;
+            }
+            
+            foreach (DatPropertyKey propKey in prop.Keys)
+            {
+                if (!ctx.MatchesKeyFilter(propKey.Filter))
+                    continue;
+
+                if (!searchStartSpan.IsEmpty && !propKey.Key.AsSpan().StartsWith(searchStartSpan))
+                    continue;
+
+                if (propKey.Condition != null &&
+                    propKey.Condition.TryEvaluateValue(out Optional<bool> value, ref ctx) && !value.Value)
+                    continue;
+
+                state.Key = propKey.Key;
+                TryAddCompletionItem(ref state);
+            }
         }
 
         return CompletionList.From(items);
+    }
+
+    private ref struct CompletionItemState
+    {
+        public string Key;
+        public DatProperty Property;
+        public bool IsNewProperty;
+        public int PropertyLine;
+        public FileRange PropertyRange;
+        public ref readonly CompletionStrategyContext Context;
+        public ref FileEvaluationContext EvalContext;
+        public List<CompletionItem> Items;
+        public int Order;
+    }
+
+    private void TryAddCompletionItem(ref CompletionItemState s)
+    {
+        TextEditOrInsertReplaceEdit edit;
+        string text;
+        Range replaceRange;
+
+        // everything must be on one line according to LSP, no reason to do extra work to support multi-line properties
+        if (!s.IsNewProperty)
+        {
+            Range? insertRange = null;
+            if (property!.KeyIsQuoted)
+            {
+                text = s.Key;
+                replaceRange = new Range(s.PropertyLine - 1, s.PropertyRange.Start.Character, s.PropertyLine - 1, Math.Max(s.PropertyRange.Start.Character, s.PropertyRange.End.Character - 1));
+
+                if (SupportsInsertReplace)
+                {
+                    insertRange = new Range(s.PropertyLine - 1, s.PropertyRange.Start.Character, s.PropertyLine - 1, s.Context.Position.Character - 1);
+                }
+            }
+            else
+            {
+                text = s.Key.Any(char.IsWhiteSpace) ? $"\"{s.Key}\"" : s.Key;
+                replaceRange = s.PropertyRange.ToRange();
+
+                if (SupportsInsertReplace)
+                {
+                    insertRange = new Range(s.Context.Position.Line - 1, s.PropertyRange.Start.Character - 1, s.Context.Position.Line - 1, s.Context.Position.Character - 1);
+                }
+            }
+
+            if (SupportsInsertReplace)
+            {
+                edit = new InsertReplaceEdit { NewText = text, Insert = insertRange!, Replace = replaceRange };
+            }
+            else
+            {
+                edit = new TextEdit { NewText = text, Range = replaceRange };
+            }
+        }
+        else
+        {
+            replaceRange = new Range(s.Context.Position.Line - 1, s.Context.Position.Character - 1, s.Context.Position.Line - 1, s.Context.Position.Character - 1);
+            text = s.Key.Any(char.IsWhiteSpace) ? $"\"{s.Key}\"" : s.Key;
+            edit = new TextEdit { NewText = text, Range = replaceRange };
+        }
+
+        s.Property.Type.TryEvaluateType(out IType? type, ref s.EvalContext);
+
+        bool deprecated = s.Property.Deprecated.GetValueOrDefault<bool>(ref s.EvalContext, false).Value;
+        string? description = s.Property.Description.GetValueOrDefault(ref s.EvalContext, Optional<string>.Null).Value;
+        string? markdown = s.Property.MarkdownDescription.GetValueOrDefault(ref s.EvalContext, Optional<string>.Null).Value;
+        /*
+         * order:
+         *  which should come after the current property
+         *  
+         *
+         */
+
+        CompletionItem completionItem = new CompletionItem
+        {
+            Label = s.Key,
+            SortText = s.Order.ToString("D4", CultureInfo.InvariantCulture),
+            InsertTextMode = InsertTextMode.AsIs,
+            Kind = CompletionItemKind.Property,
+            LabelDetails = new CompletionItemLabelDetails
+            {
+                Description = type?.DisplayName
+            },
+            Deprecated = deprecated,
+            Tags = deprecated ? new Container<CompletionItemTag>(CompletionItemTag.Deprecated) : null,
+            Detail = type?.DisplayName,
+            Documentation =
+                !string.IsNullOrEmpty(markdown)
+                ? new StringOrMarkupContent(new MarkupContent
+                {
+                    Kind = MarkupKind.Markdown,
+                    Value = markdown
+                })
+                : !string.IsNullOrEmpty(description) ? new StringOrMarkupContent(description) : null,
+            InsertTextFormat = InsertTextFormat.PlainText,
+            CommitCharacters = type is FlagType ? FlagCommitKeys : CommitKeys,
+            TextEdit = edit
+        };
+
+        s.Items.Add(completionItem);
     }
 }

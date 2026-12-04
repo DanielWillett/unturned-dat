@@ -34,7 +34,7 @@ internal class DiscoverBundleAssetsHandler : IDiscoverBundleAssetsHandler
     {
         await _startupWait.WaitForStartupAsync();
 
-        if (!_fileTracker.Files.TryGetValue(request.Document, out OpenedFile? file))
+        if (!_fileTracker.TryGetFile(request.Document, out OpenedFile? file))
         {
             return Empty;
         }

@@ -14,7 +14,8 @@
             "DefaultValue": "ffffff",
             "Description": "The preferred text color of the name when displayed in the UI.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/tag-asset.html#tag-properties",
-            "Variable": "NameColor"
+            "Variable": "NameColor",
+            "Rarity": 0
         },
         {
             "Key": "HasIcon",
@@ -22,7 +23,8 @@
             "DefaultValue": true,
             "Description": "Whether or not the game should look for an icon in the asset bundle for this asset.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/tag-asset.html#tag-properties",
-            "Variable": "Icon"
+            "Variable": "Icon",
+            "Rarity": 1
         },
         {
             "Key": "IconPath",
@@ -41,7 +43,8 @@
                     "Key": "HasIcon",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "ShouldTintIcon",
@@ -56,7 +59,8 @@
                     "Key": "HasIcon",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 5
         }
     ],
     "Localization":
@@ -67,7 +71,8 @@
             "DefaultValue": "Name",
             "Description": "Display name in user interfaces.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/tag-asset.html#localization",
-            "Variable": "PlainTextName"
+            "Variable": "PlainTextName",
+            "Rarity": 0
         }
     ],
     "BundleAssets":

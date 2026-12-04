@@ -570,4 +570,7 @@
   <data name="AutoCompleteViewDocsLink" xml:space="preserve">
     <value>Open U3 Documentation</value>
   </data>
+  <data name="JsonException_RarityOutOfRange" xml:space="preserve">
+    <value>Failed to read Rarity in file "{0}". Expected a value between {1} and {2} (inclusive).</value>
+  </data>
 </root>

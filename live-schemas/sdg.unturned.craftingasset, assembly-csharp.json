@@ -15,7 +15,8 @@
             },
             "Description": "List of blueprints to define.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/crafting-asset.html#properties",
-            "Variable": "_blueprints"
+            "Variable": "_blueprints",
+            "Rarity": 0
         }
     ]
 }

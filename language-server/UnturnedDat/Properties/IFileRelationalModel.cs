@@ -5,6 +5,7 @@ using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
+using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Properties;
@@ -84,6 +85,17 @@ public interface IFileRelationalModel
         , allows ref struct
 #endif
     ;
+
+    /// <summary>
+    /// Checks whether or not a property is included in a file.
+    /// </summary>
+    bool IsDefined(DatProperty property);
+
+
+    /// <summary>
+    /// Gets an array of all properties that are used to define <paramref name="property"/>. Usually this is just one node but may be more in some cases (legacy vectors, for example).
+    /// </summary>
+    OneOrMore<IPropertySourceNode> GetDefinedPropertyNodes(DatProperty property);
 }
 
 public struct PropertyNodeRelationalInfo

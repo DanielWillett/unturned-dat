@@ -20,7 +20,8 @@
             "DefaultValue": false,
             "Description": "Keeps the player's hair from being hidden while this item is equipped.",
             "Variable": "hairVisible",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#hair-flag"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#hair-flag",
+            "Rarity": 2
         },
         {
             "Key": "Beard",
@@ -28,7 +29,8 @@
             "DefaultValue": false,
             "Description": "Keeps the player's beard from being hidden while this item is equipped.",
             "Variable": "beardVisible",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#beard-flag"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#beard-flag",
+            "Rarity": 2
         },
         {
             "Key": "Hair_Override",
@@ -36,7 +38,8 @@
             "DefaultValue": null,
             "Description": "When this property is set, the game will look for a child Mesh Renderer component in Unity that has the same name as this property's value. If a matching Mesh Renderer is found, its material will be changed to the character's hair material. This property is used by certain cosmetics that entirely cover the character's hair, so that the player's selected hair color can still be used for customization.",
             "Variable": "hairOverride",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#hair-override-string"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#hair-override-string",
+            "Rarity": 4
         },
         {
             "Key": "Hair_Override_NonGoldColor",
@@ -45,7 +48,8 @@
             "Description": "For items using @Hair_Override, the hair material color will default to this for players without the Gold Upgrade. Since the Gold Upgrade is required for full RGB control, the default hair colors may look boring for items that cover the hair but aren't hair in of themselves. Also used as the color in the cosmetic preview.",
             "Variable": "hairOverrideNonGoldColor",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#hair-override-nongoldcolor-color",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 4
         },
         {
             "Key": "Beard_Override",
@@ -54,7 +58,8 @@
             "Description": "When this property is set, the game will look for a child Mesh Renderer component in Unity that has the same name as this property's value. If a matching Mesh Renderer is found, its material will be changed to the character's beard material. This property is used by certain cosmetics that entirely cover the character's beard, so that the player's selected beard color can still be used for customization.",
             "Variable": "BeardOverride",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#beard-override-string",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 4
         },
         {
             "Key": "Beard_Override_NonGoldColor",
@@ -63,7 +68,8 @@
             "Description": "For items using @Beard_Override, the beard material color will default to this for players without the Gold Upgrade. Since the Gold Upgrade is required for full RGB control, the default beard colors may look boring for items that cover the beard but aren't beards in of themselves. Also used as the color in the cosmetic preview.",
             "Variable": "beardOverrideNonGoldColor",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/gear-asset.html#beard-override-nongoldcolor-color",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 4
         }
     ]
 }

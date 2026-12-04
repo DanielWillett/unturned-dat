@@ -16,7 +16,8 @@
             "Required": true,
             "Description": "The object to spawn when this foliage is placed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "obj"
+            "Variable": "obj",
+            "Rarity": 0
         },
         {
             "Key": "Obstruction_Radius",

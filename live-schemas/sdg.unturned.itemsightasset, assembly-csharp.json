@@ -13,7 +13,8 @@
             "Except": [ "HEADLAMP" ],
             "Description": "Set a unique lighting vision effect to use.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#vision-elightingvision-none",
-            "Variable": "vision"
+            "Variable": "vision",
+            "Rarity": 3
         },
         {
             "Key": "Nightvision_Color",
@@ -72,7 +73,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Nightvision_Fog_Intensity",
@@ -126,7 +128,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Zoom",
@@ -135,7 +138,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplicative amount of zoom.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#zoom-float32-1",
-            "Variable": "zoom"
+            "Variable": "zoom",
+            "Rarity": 1
         },
         {
             "Key": "ThirdPerson_Zoom",
@@ -144,7 +148,8 @@
             "DefaultValue": 1.25,
             "Description": "Zoom factor while in the third-person perspective.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#thirdperson-zoom-float32-1-25",
-            "Variable": "thirdPersonZoomFactor"
+            "Variable": "thirdPersonZoomFactor",
+            "Rarity": 2
         },
         {
             "Key": "Zoom_Using_Eyes",
@@ -152,7 +157,8 @@
             "DefaultValue": false,
             "Description": "Whether the main camera field of view should zoom without a scope overlay.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#zoom-using-eyes-bool-false",
-            "Variable": "shouldZoomUsingEyes"
+            "Variable": "shouldZoomUsingEyes",
+            "Rarity": 8
         },
         {
             "Key": "Offset_Scope_Overlay_By_One_Texel",
@@ -160,7 +166,8 @@
             "DefaultValue": false,
             "Description": "Whether or not to scale the scope texture up slightly to center the pixel that is usually offset to the left.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#offset-scope-overlay-by-one-texel-bool-false",
-            "Variable": "shouldOffsetScopeOverlayByOneTexel"
+            "Variable": "shouldOffsetScopeOverlayByOneTexel",
+            "Rarity": 3
         },
         {
             "Key": "AimAlignment_Owner",
@@ -180,7 +187,8 @@
                         "Comparand": "Gun"
                     }
                 }
-            ]
+            ],
+            "Rarity": 65
         },
         {
             "Key": "AimAlignment_Path",
@@ -188,7 +196,8 @@
             "DefaultValue": "Model_0/Aim",
             "Description": "While aiming down sights, the camera's position is aligned with this transform. Relative to @AimAlignment_Owner.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#aimalignment-owner-eaimalignmenttransformowner-sight",
-            "Variable": "AimAlignmentTransformOwner"
+            "Variable": "AimAlignmentTransformOwner",
+            "Rarity": 65
         },
         {
             "Key": "AimAlignment_LocalOffset",
@@ -200,7 +209,8 @@
             "DefaultValue": "(0, 0, 0)",
             "Description": "Position offset relative to the 'Aim' transform or the transform specified by @AimAlignment_Path.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#aimalignment-localoffset-vector3-0-0-0",
-            "Variable": "AimAlignmentLocalOffset"
+            "Variable": "AimAlignmentLocalOffset",
+            "Rarity": 65
         },
         {
             "Key": "Holographic",
@@ -208,7 +218,8 @@
             "DefaultValue": false,
             "Description": "This sight follows the true aiming direction regardless of viewmodel animation.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#holographic-flag",
-            "Variable": "isHolographic"
+            "Variable": "isHolographic",
+            "Rarity": 1
         },
         {
             "Key": "DistanceMarkers",
@@ -220,7 +231,8 @@
             "DefaultValue": [ ],
             "Description": "List of accurate distance markers on the sight that account for the gun's bullet drop.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#distancemarkers-list-of-distancemarker",
-            "Variable": "distanceMarkers"
+            "Variable": "distanceMarkers",
+            "Rarity": 2
         }
     ],
     "Types":
@@ -271,7 +283,8 @@
                     "Minimum": 0.0,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#distance-float32-0",
                     "Description": "Meters between the player and a hypothethical target.",
-                    "Variable": "distance"
+                    "Variable": "distance",
+                    "Rarity": 0
                 },
                 {
                     "Key": "LineOffset",
@@ -281,7 +294,8 @@
                     "Maximum": 1.0,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#lineoffset-float32-0",
                     "Description": "Percentage (0-1) of the way between the middle of the screen and the side of the horizontal line marker opposite to the text (opposite of @Side). Negative values make the line start on the opposite side of the middle of the screen as the text. A value of 0.0 starts the line on the middle of the screen.",
-                    "Variable": "lineOffset"
+                    "Variable": "lineOffset",
+                    "Rarity": 1
                 },
                 {
                     "Key": "LineWidth",
@@ -291,7 +305,8 @@
                     "Maximum": 1.0,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#linewidth-float32-0-05",
                     "Description": "Width of the horizontal line, as a percentage (0-1) of the screen.",
-                    "Variable": "lineWidth"
+                    "Variable": "lineWidth",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Side",
@@ -299,7 +314,8 @@
                     "DefaultValue": "Right",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#side-eside-right",
                     "Description": "Which side of the horizontal line the text will render on. The line will 'start' on the opposite side.",
-                    "Variable": "side"
+                    "Variable": "side",
+                    "Rarity": 2
                 },
                 {
                     "Key": "HasLabel",
@@ -307,7 +323,8 @@
                     "DefaultValue": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#haslabel-bool-true",
                     "Description": "Whether or not to draw a distance label next to the line.",
-                    "Variable": "hasLabel"
+                    "Variable": "hasLabel",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Color",
@@ -315,7 +332,8 @@
                     "DefaultValue": "000000",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/sight-asset.html#color-color-black",
                     "Description": "The color of the horizontal line and text.",
-                    "Variable": "color"
+                    "Variable": "color",
+                    "Rarity": 3
                 }
             ]
         }

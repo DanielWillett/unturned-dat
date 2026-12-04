@@ -18,7 +18,7 @@ namespace UnturnedDat.Data.Properties;
 /// </summary>
 public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
 {
-    private readonly StringDictionary<Entry> _entries;
+    private readonly StringDictionary<OneOrMore<Entry>> _entries;
     private readonly IParsingServices _services;
     private readonly SpecPropertyContext _propertyTypes;
 
@@ -65,7 +65,7 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
             CollectDiagnostics = true;
         }
 
-        _entries = new StringDictionary<Entry>(keyComparer: StringComparer.OrdinalIgnoreCase);
+        _entries = new StringDictionary<OneOrMore<Entry>>(keyComparer: StringComparer.OrdinalIgnoreCase);
         _generation = 0;
         SourceFile = file;
         _services = parsingServices;
@@ -156,28 +156,112 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
             }
         }
 
-        if (parent.File == SourceFile)
+        lock (_entries)
         {
-            // localization properties can be looked up in an asset file's cache
-            if (_entries.TryGetValue(node.Key, out entry))
+            if (parent.File == SourceFile)
             {
+                // localization properties can be looked up in an asset file's cache
+                if (_entries.TryGetValue(node.Key, out OneOrMore<Entry> entries))
+                {
+                    foreach (Entry e in entries)
+                    {
+                        if (e.Generation < _generation)
+                            continue;
+
+                        if (e.Node != node)
+                        {
+                            if (e.Type is not { TrimmingBehavior: > PropertySearchTrimmingBehavior.ExactPropertyOnly }
+                                || e.RelatedProperties == null
+                                || Array.IndexOf(e.RelatedProperties, node) < 0)
+                            {
+                                continue;
+                            }
+                        }
+
+                        entry = e;
+                        return true;
+                    }
+                }
+            }
+
+            foreach (OneOrMore<Entry> set in _entries.Values)
+            foreach (Entry e in set)
+            {
+                if (e.Generation < _generation || e.Type is not { TrimmingBehavior: > PropertySearchTrimmingBehavior.ExactPropertyOnly })
+                    continue;
+
+                if (e.Node != node)
+                {
+                    if (e.Type is not { TrimmingBehavior: > PropertySearchTrimmingBehavior.ExactPropertyOnly }
+                        || e.RelatedProperties == null
+                        || Array.IndexOf(e.RelatedProperties, node) < 0)
+                    {
+                        continue;
+                    }
+                }
+
+                entry = e;
                 return true;
             }
         }
 
-        foreach (Entry e in _entries.Values)
+        entry = null;
+        return false;
+    }
+    
+    /// <inheritdoc />
+    public OneOrMore<IPropertySourceNode> GetDefinedPropertyNodes(DatProperty property)
+    {
+        lock (SourceFile.TreeSync)
+        lock (_entries)
         {
-            if (e.Type is not { TrimmingBehavior: > PropertySearchTrimmingBehavior.ExactPropertyOnly })
-                continue;
+            if (_entries.TryGetValue(property.Key, out OneOrMore<Entry> entries))
+            {
+                foreach (Entry entry in entries)
+                {
+                    if (entry.Generation >= _generation && entry.Property == property)
+                        return entry.GetAllNodes();
+                }
+            }
 
-            if (e.RelatedProperties == null || Array.IndexOf(e.RelatedProperties, node) < 0)
-                continue;
-
-            entry = e;
-            return true;
+            foreach (OneOrMore<Entry> set in _entries.Values)
+            foreach (Entry e in set)
+            {
+                if (e.Generation >= _generation && e.Property == property)
+                {
+                    return e.GetAllNodes();
+                }
+            }
         }
 
-        entry = null;
+        return OneOrMore<IPropertySourceNode>.Null;
+    }
+
+    /// <inheritdoc />
+    public bool IsDefined(DatProperty property)
+    {
+        lock (SourceFile.TreeSync)
+        lock (_entries)
+        {
+            if (_entries.TryGetValue(property.Key, out OneOrMore<Entry> entries))
+            {
+                foreach (Entry entry in entries)
+                {
+                    if (entry.Generation >= _generation && entry.Property == property)
+                        return entry.Node != null || entry.HasDefinedValue;
+                }
+            }
+
+            foreach (OneOrMore<Entry> set in _entries.Values)
+            foreach (Entry e in set)
+            {
+                if (e.Generation >= _generation && e.Property == property)
+                {
+                    return e.Node != null || e.HasDefinedValue;
+                }
+            }
+        }
+
         return false;
     }
 
@@ -298,7 +382,7 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
         }
     }
 
-    private ValueProcessor PopValueProcessor(IDictionarySourceNode dictNode, DatTypeWithProperties type, StringDictionary<Entry> root, IPropertySourceNode? ignore = null)
+    private ValueProcessor PopValueProcessor(IDictionarySourceNode dictNode, DatTypeWithProperties type, StringDictionary<OneOrMore<Entry>> root, IPropertySourceNode? ignore = null)
     {
         if (_valueProcessorPool.Count == 0)
             return new ValueProcessor(this, dictNode, ignore, type, root);
@@ -325,7 +409,7 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
         _evalCtx = new FileEvaluationContext(_services, SourceFile);
     }
 
-    private void RebuildIntl(DatTypeWithProperties type, StringDictionary<Entry> root, IDictionarySourceNode dictionary)
+    private void RebuildIntl(DatTypeWithProperties type, StringDictionary<OneOrMore<Entry>> root, IDictionarySourceNode dictionary)
     {
         IPropertySourceNode? ignore = null;
         if (dictionary.IsRootNode && dictionary is IAssetSourceFile asset)
@@ -420,10 +504,8 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
         public IPropertySourceNode? Node;
         public IDictionarySourceNode? ParentNode;
         public int Generation;
-        //public IValue? OtherValue;
-        // todo: public StringDictionary<Entry>? LegacyObjectHead;
-        // public ValueProcessor? Processor;
         public bool HasLiteralValue;
+        public bool HasDefinedValue;
         public TypeParserResult Result;
         public IPropertySourceNode[]? RelatedProperties;
 
@@ -441,6 +523,20 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
 #endif
         {
             return false;
+        }
+
+        public OneOrMore<IPropertySourceNode> GetAllNodes()
+        {
+            if (RelatedProperties == null)
+                return Node == null ? OneOrMore<IPropertySourceNode>.Null : new OneOrMore<IPropertySourceNode>(Node);
+
+            if (Node == null)
+                return new OneOrMore<IPropertySourceNode>(RelatedProperties);
+
+            IPropertySourceNode[] newArray = new IPropertySourceNode[1 + RelatedProperties.Length];
+            newArray[0] = Node;
+            Array.Copy(RelatedProperties, 0, newArray, 1, RelatedProperties.Length);
+            return new OneOrMore<IPropertySourceNode>(newArray);
         }
     }
 
@@ -484,7 +580,7 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
         private readonly HashSet<IPropertySourceNode> _referencedProperties;
         private IPropertySourceNode? _currentProperty;
         private bool _currentPropertyWasDereferenced;
-        private StringDictionary<Entry> _entries;
+        private StringDictionary<OneOrMore<Entry>> _entries;
 
         private IDictionarySourceNode _rootNode;
         private IPropertySourceNode? _ignore;
@@ -497,7 +593,7 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
             IDictionarySourceNode dictionary,
             IPropertySourceNode? ignore,
             DatTypeWithProperties type,
-            StringDictionary<Entry> root)
+            StringDictionary<OneOrMore<Entry>> root)
         {
             _parent = parent;
             _queue = new Queue<DatProperty>();
@@ -510,7 +606,7 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
         [MemberNotNull(nameof(_rootNode))]
         [MemberNotNull(nameof(_type))]
         [MemberNotNull(nameof(_entries))]
-        public void Setup(IDictionarySourceNode dictionary, IPropertySourceNode? ignore, DatTypeWithProperties type, StringDictionary<Entry> root)
+        public void Setup(IDictionarySourceNode dictionary, IPropertySourceNode? ignore, DatTypeWithProperties type, StringDictionary<OneOrMore<Entry>> root)
         {
             _ignore = ignore;
             _rootNode = dictionary;
@@ -615,7 +711,18 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
             
             ValueVisitor v;
             string key = propertyNode == null ? property.Key : propertyNode.Key;
-            _entries.TryGetValue(key, out v.Entry);
+            if (!_entries.TryGetValue(key, out OneOrMore<Entry> entries))
+                entries = OneOrMore<Entry>.Null;
+
+            v.Entry = null;
+            foreach (Entry e in entries)
+            {
+                if (e.Property != property)
+                    continue;
+
+                v.Entry = e;
+                break;
+            }
             v.NewEntry = null;
             v.Instance = this;
             v.Property = property;
@@ -640,7 +747,14 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
                     ? _referencedPropertyNodeBufferForThisProperty.ToArray()
                     : null;
                 
-                _entries[key] = createdEntry;
+                if (_entries.TryGetValue(key, out entries))
+                {
+                    _entries[key] = entries.Add(createdEntry);
+                }
+                else
+                {
+                    _entries[key] = new OneOrMore<Entry>(createdEntry);
+                }
 
                 if (!_currentPropertyWasDereferenced && propertyNode != null)
                 {
@@ -718,9 +832,9 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
 
                 ParseSuccess = type.Parser.TryParse(ref args, ref cache._evalCtx, out Optional<TValue> optionalValue);
 
-                if (Entry is not Entry<TValue> value)
+                if (Entry is not Entry<TValue> entry)
                 {
-                    NewEntry = value = new Entry<TValue>
+                    NewEntry = entry = new Entry<TValue>
                     {
                         TypedType = type
                     };
@@ -728,25 +842,27 @@ public class FileRelationalCache : IDiagnosticSink, IFileRelationalModel
                 else
                 {
                     NewEntry = Entry;
-                    value.TypedType = type;
+                    entry.TypedType = type;
                 }
 
                 if (ParseSuccess)
                 {
-                    value.Value = optionalValue;
-                    value.HasLiteralValue = true;
+                    entry.Value = optionalValue;
+                    entry.HasLiteralValue = true;
+                    entry.HasDefinedValue = args.Result == TypeParserResult.Successful;
                 }
                 else
                 {
+                    entry.HasDefinedValue = false;
                     FileEvaluationContext ctx = new FileEvaluationContext(Services, ParentNode.File, ParentNode.GetRootPosition());
-                    if (Property.TryEvaluateDefaultValue(ParentNode is IPropertySourceNode, ref ctx, out value.Value, out _))
+                    if (Property.TryEvaluateDefaultValue(ParentNode is IPropertySourceNode, ref ctx, out entry.Value, out _))
                     {
-                        value.HasLiteralValue = true;
+                        entry.HasLiteralValue = true;
                     }
                     else
                     {
-                        value.Value = Optional<TValue>.Null;
-                        value.HasLiteralValue = false;
+                        entry.Value = Optional<TValue>.Null;
+                        entry.HasLiteralValue = false;
                     }
                 }
             }

@@ -12,7 +12,8 @@
             "Description": "Whether or not this barricade defines a 'Clip' prefab in Unity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "DefaultValue": true,
-            "Variable": "hasClipPrefab"
+            "Variable": "hasClipPrefab",
+            "Rarity": 0
         },
         {
             "Key": "PlacementPreviewPrefab",
@@ -24,7 +25,8 @@
             "Description": "Overrides the placement preview model spawned when this item is held.",
             "DefaultValue": null,
             "Variable": "placementPreviewRef",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 50
         },
         {
             "Key": "PlacementAudioClip",
@@ -36,7 +38,8 @@
             "Description": "The sound played when this barricade is placed.",
             "DefaultValue": null,
             "Variable": "use",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 50
         },
         {
             "Key": "Build",
@@ -56,7 +59,8 @@
                         "Comparand": "VEHICLE"
                     }
                 }
-            ]
+            ],
+            "Rarity": 0
         },
         {
             "Key": "Health",
@@ -66,7 +70,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "DefaultValue": 0,
             "Required": true,
-            "MinimumExclusive": 0
+            "MinimumExclusive": 0,
+            "Rarity": 0
         },
         {
             "Key": "Range",
@@ -76,7 +81,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "DefaultValue": 0,
             "Required": true,
-            "Minimum": 0
+            "Minimum": 0,
+            "Rarity": 0
         },
         {
             "Key": "Radius",
@@ -86,7 +92,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "DefaultValue": 0,
             "Required": true,
-            "Minimum": 0
+            "Minimum": 0,
+            "Rarity": 0
         },
         {
             "Key": "Offset",
@@ -94,7 +101,8 @@
             "Description": "Distance above the ground this barricade will be placed.",
             "Variable": "offset",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
-            "DefaultValue": 0
+            "DefaultValue": 0,
+            "Rarity": 1
         },
         {
             "Key": "Explosion",
@@ -152,7 +160,8 @@
                     "Value": "explosionGuid"
                 }
             ],
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 1
         },
         {
             "Key": "Can_Be_Damaged",
@@ -160,7 +169,8 @@
             "DefaultValue": true,
             "Description": "If this barricade is damagable.",
             "Variable": "canBeDamaged",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 30
         },
         {
             "Key": "Eligible_For_Pooling",
@@ -182,7 +192,8 @@
             ],
             "Description": "If this barricade can be pooled (reused).",
             "Variable": "eligibleForPooling",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 60
         },
         {
             "Key": "Locked",
@@ -190,7 +201,8 @@
             "DefaultValue": false,
             "Description": "Indicates that only the barricade's owner can interact with it.",
             "Variable": "isLocked",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 1
         },
         {
             "Key": "Vulnerable",
@@ -198,7 +210,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade can be damaged by weapons that don't have the @(SDG.Unturned.ItemWeaponAsset, Assembly-CSharp::Invulnerable) flag.",
             "Variable": "isVulnerable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 1
         },
         {
             "Key": "Bypass_Claim",
@@ -221,41 +234,37 @@
             ],
             "Description": "Allows this barricade to be placed in another player/group's claimed area.",
             "Variable": "bypassClaim",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 25
         },
         {
             "Key": "Allow_Placement_On_Vehicle",
             "Type": "Boolean",
             "DefaultValue":
-            [
-                {
-                    "And":
-                    [
-                        {
-                            "Variable": "Build",
-                            "Operation": "neq",
-                            "Comparand": "BED"
-                        },
-                        {
-                            "Variable": "Build",
-                            "Operation": "neq",
-                            "Comparand": "SENTRY"
-                        },
-                        {
-                            "Variable": "Build",
-                            "Operation": "neq",
-                            "Comparand": "SENTRY_FREEFORM"
-                        }
-                    ],
-                    "Value": true
-                },
-                {
-                    "Value": false
-                }
-            ],
+            {
+                "And":
+                [
+                    {
+                        "Variable": "Build",
+                        "Operation": "neq",
+                        "Comparand": "BED"
+                    },
+                    {
+                        "Variable": "Build",
+                        "Operation": "neq",
+                        "Comparand": "SENTRY"
+                    },
+                    {
+                        "Variable": "Build",
+                        "Operation": "neq",
+                        "Comparand": "SENTRY_FREEFORM"
+                    }
+                ]
+            },
             "Description": "Indicates that this barricade can be placed on vehicles.",
             "Variable": "allowPlacementOnVehicle",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 30
         },
         {
             "Key": "Unrepairable",
@@ -263,7 +272,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade can not be repaired by melee items such as the Blowtorch.",
             "Variable": "isRepairable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 5
         },
         {
             "Key": "Proof_Explosion",
@@ -271,7 +281,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade is immune to explosion damage.",
             "Variable": "proofExplosion",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Unpickupable",
@@ -279,7 +290,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade can't be salvaged.",
             "Variable": "isUnpickupable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Bypass_Pickup_Ownership",
@@ -301,7 +313,8 @@
             ],
             "Description": "Allows this barricade to be salvaged by players other than the owner of this barricade.",
             "Variable": "shouldBypassPickupOwnership",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 55
         },
         {
             "Key": "Allow_Placement_Inside_Clip_Volumes",
@@ -323,7 +336,8 @@
             ],
             "Description": "Allows this barricade to be placed inside player clip volumes.",
             "Variable": "AllowPlacementInsideClipVolumes",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 65
         },
         {
             "Key": "Unsalvageable",
@@ -331,7 +345,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade will not drop items when salvaged.",
             "Variable": "isSalvageable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Salvage_Duration_Multiplier",
@@ -339,7 +354,8 @@
             "DefaultValue": 1,
             "Description": "Multiplier for the amount of time it takes to salvage this barricade.",
             "Variable": "salvageDurationMultiplier",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 25
         },
         {
             "Key": "Unsaveable",
@@ -347,7 +363,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade will not be saved when the world is saved.",
             "Variable": "isSaveable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 55
         },
         {
             "Key": "Allow_Collision_While_Animating",
@@ -388,7 +405,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 90
         },
         {
             "Key": "Use_Water_Height_Transparent_Sort",
@@ -396,7 +414,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this barricade's material will be adjusted to properly sort when placed underwater, which is useful for transparent barricades.",
             "Variable": "useWaterHeightTransparentSort",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 15
         },
         {
             "Key": "CanVehicleHookWhileAttached",
@@ -405,7 +424,8 @@
             "DefaultValue": false,
             "Description": "When true, allows towing vehicles (like the Skycrane) to pick up vehicles with this barricade (assuming all other barricades also have this set to true).",
             "Variable": "CanParentVehicleBePickedUp",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 25
         },
         {
             "Key": "Armor_Tier",
@@ -428,7 +448,8 @@
             ],
             "Description": "Indicates which armor multiplier this barricade uses from the gameplay configuration file.",
             "Variable": "armorTier",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
+            "Rarity": 4
         },
         {
             "Key": "RequiresHeatSourceCraftingTagConversion",
@@ -463,7 +484,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 15
         }
     ],
     "Types":

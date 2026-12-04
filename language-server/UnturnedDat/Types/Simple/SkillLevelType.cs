@@ -192,7 +192,7 @@ internal class SkillLevelType : BaseType<int, SkillLevelType>, ITypeParser<int>,
             {
                 string propertyName = _skillValue is LocalPropertyReferenceValue v
                     ? v.Reference.PropertyName
-                    : _skillValue.ToString();
+                    : _skillValue.ToString()!;
 
                 args.DiagnosticSink.UNT109(ref args, propertyName);
             }

@@ -15,7 +15,8 @@
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Allows IDs to be less than 50 if this isn't the vanilla bundle.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 5
         },
         {
             "Key": "Speed_Run",
@@ -24,7 +25,8 @@
             "DefaultValue": 0.0,
             "Description": "Speed in m/s while the animal is running.",
             "Variable": "speedRun",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 1
         },
         {
             "Key": "Speed_Walk",
@@ -33,7 +35,8 @@
             "DefaultValue": 0.0,
             "Description": "Speed in m/s while the animal is walking.",
             "Variable": "speedWalk",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 1
         },
         {
             "Key": "Behaviour",
@@ -41,7 +44,8 @@
             "Required": true,
             "Description": "How the animal reacts to alerting players.",
             "Variable": "behaviour",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 1
         },
         {
             "Key": "Health",
@@ -49,7 +53,8 @@
             "DefaultValue": 0,
             "Description": "The maximum amout of health the animal has. For reference, most vanilla animals have 100 health, except the Pig and Wolf which have 50.",
             "Variable": "health",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 1
         },
         {
             "Key": "Regen",
@@ -58,7 +63,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "Number of seconds it takes to regenerate one health point.",
             "Variable": "regen",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 30
         },
         {
             "Key": "Damage",
@@ -66,7 +72,8 @@
             "DefaultValue": 0,
             "Description": "Amount of damage this animal does to players and vehicles. This is multiplied by the 'Damage_Multiplier' property in the server configuration.",
             "Variable": "damage",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 20
         },
         {
             "Key": "Meat",
@@ -79,7 +86,8 @@
             "Description": "The short ID of the meat item dropped by the animal. 2-4 meat items will be dropped.",
             "Variable": "meat",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops",
-            "ExclusiveWith": [ "Reward_ID" ]
+            "ExclusiveWith": [ "Reward_ID" ],
+            "Rarity": 10
         },
         {
             "Key": "Pelt",
@@ -92,7 +100,8 @@
             "Description": "The short ID of the pelt item dropped by the animal. 2-4 pelt items will be dropped.",
             "Variable": "pelt",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops",
-            "ExclusiveWith": [ "Reward_ID" ]
+            "ExclusiveWith": [ "Reward_ID" ],
+            "Rarity": 10
         },
         {
             "Key": "Reward_ID",
@@ -105,7 +114,8 @@
             "Description": "The short ID of a spawn table to use for the animal drops. A random amount of items between @Reward_Min and @Reward_Max will be dropped. Pelt and Meat are ignored if this is set.",
             "Variable": "rewardID",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops",
-            "ExclusiveWith": [ "Meat", "Pelt" ]
+            "ExclusiveWith": [ "Meat", "Pelt" ],
+            "Rarity": 4
         },
         {
             "Key": "Reward_Min",
@@ -116,7 +126,8 @@
             "Description": "The minimum number of items to drop from the provided spawn table if @Reward_ID is set.",
             "Variable": "rewardMin",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops",
-            "InclusiveWith": [ "Reward_Max" ]
+            "InclusiveWith": [ "Reward_Max" ],
+            "Rarity": 4
         },
         {
             "Key": "Reward_Max",
@@ -126,7 +137,8 @@
             "Minimum": "@Reward_Min",
             "Description": "The maximum number of items to drop from the provided spawn table if @Reward_ID is set.",
             "Variable": "rewardMin",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops",
+            "Rarity": 4
         },
         {
             "Key": "Roars",
@@ -135,7 +147,8 @@
             "Description": "The number of 'Roar_#' audio clips to load from the Unity bundle. Roar sounds are played when the animal attacks.",
             "Variable": "roars",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
-            "CountForTemplateGroup": "animal-roars"
+            "CountForTemplateGroup": "animal-roars",
+            "Rarity": 15
         },
         {
             "Key": "Panics",
@@ -144,7 +157,8 @@
             "Description": "The number of 'Panic_#' audio clips to load from the Unity bundle. Panic sounds are played when the animal is damaged.",
             "Variable": "panics",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
-            "CountForTemplateGroup": "animal-panics"
+            "CountForTemplateGroup": "animal-panics",
+            "Rarity": 15
         },
         {
             "Key": "Attack_Anim_Variants",
@@ -154,7 +168,8 @@
             "Description": "The number of 'Attack_#' animations attached to the Animation component of the animal's 'Character' object.",
             "Variable": "attackAnimVariantsCount",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
-            "CountForTemplateGroup": "animal-anim-attack"
+            "CountForTemplateGroup": "animal-anim-attack",
+            "Rarity": 70
         },
         {
             "Key": "Eat_Anim_Variants",
@@ -164,7 +179,8 @@
             "Description": "The number of 'Eat' or 'Eat_#' animations attached to the Animation component of the animal's 'Character' object.",
             "Variable": "eatAnimVariantsCount",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
-            "CountForTemplateGroup": "animal-anim-eat"
+            "CountForTemplateGroup": "animal-anim-eat",
+            "Rarity": 70
         },
         {
             "Key": "Glance_Anim_Variants",
@@ -174,7 +190,8 @@
             "Description": "The number of 'Glance_#' animations attached to the Animation component of the animal's 'Character' object.",
             "Variable": "glanceAnimVariantsCount",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
-            "CountForTemplateGroup": "animal-anim-glance"
+            "CountForTemplateGroup": "animal-anim-glance",
+            "Rarity": 70
         },
         {
             "Key": "Startle_Anim_Variants",
@@ -184,7 +201,8 @@
             "Description": "The number of 'Startle' or 'Startle_#' animations attached to the Animation component of the animal's 'Character' object.",
             "Variable": "startleAnimVariantsCount",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
-            "CountForTemplateGroup": "animal-anim-startle"
+            "CountForTemplateGroup": "animal-anim-startle",
+            "Rarity": 70
         },
         {
             "Key": "Horizontal_Attack_Range",
@@ -192,7 +210,8 @@
             "DefaultValue": 2.25,
             "Description": "Maximum horizontal distance this animal can attack a player from if they're on foot.",
             "Variable": "horizontalAttackRangeSquared",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 20
         },
         {
             "Key": "Horizontal_Vehicle_Attack_Range",
@@ -200,7 +219,8 @@
             "DefaultValue": 4.4,
             "Description": "Maximum horizontal distance this animal can attack a player from if they're in a vehicle.",
             "Variable": "horizontalVehicleAttackRangeSquared",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 20
         },
         {
             "Key": "Vertical_Attack_Range",
@@ -208,7 +228,8 @@
             "DefaultValue": 2.0,
             "Description": "Maximum vertical distance this animal can attack a player from.",
             "Variable": "verticalAttackRange",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 20
         },
         {
             "Key": "Attack_Interval",
@@ -216,7 +237,8 @@
             "DefaultValue": 1.0,
             "Description": "Number of seconds between attacks.",
             "Variable": "attackInterval",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 20
         },
         {
             "Key": "Should_Play_Anims_On_Dedicated_Server",
@@ -224,7 +246,8 @@
             "DefaultValue": false,
             "Description": "Whether or not animations are played on dedicated servers.",
             "Variable": "shouldPlayAnimsOnDedicatedServer",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 70
         },
         {
             "Key": "Should_Prevent_Move_During_Startle",
@@ -232,7 +255,8 @@
             "DefaultValue": false,
             "Description": "Whether or not the animal will wait for it's Startle animation to finish before moving.",
             "Variable": "ShouldPreventMoveDuringStartle",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#animal-properties",
+            "Rarity": 70
         },
         {
             "Key": "Reward_XP",
@@ -240,7 +264,8 @@
             "DefaultValue": 0,
             "Description": "The amount of XP to award the player with after killing this animal.",
             "Variable": "rewardXP",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#drops",
+            "Rarity": 4
         },
         {
             "Key": "Armor_FalloffMaxRange",
@@ -251,7 +276,8 @@
             "Description": "Ranged damage (guns) from greater than this distance finishes decreasing toward falloff multiplier. -1 indicates that falloff should be ignored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMaxRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 80
         },
         {
             "Key": "Armor_FalloffRange",
@@ -263,7 +289,8 @@
             "Description": "Ranged damage (guns) from greater than this distance begins decreasing toward falloff multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 80
         },
         {
             "Key": "Armor_FalloffMultiplier",
@@ -275,7 +302,8 @@
             "Description": "Percentage of incoming damage to apply past @Armor_FalloffMaxRange.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMultiplier",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 80
         }
     ],
     "Types":
@@ -311,7 +339,8 @@
             "Key": "Name",
             "Type": "String",
             "Description": "Display name of the animal.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#localization"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/animal-asset.html#localization",
+            "Rarity": 0
         }
     ],
     "BundleAssets":

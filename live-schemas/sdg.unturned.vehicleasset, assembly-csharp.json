@@ -36,7 +36,8 @@
             ],
             "Description": "Multiplier on the pitch of the engine audio while idle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#pitch-idle-float32",
-            "Variable": "pitchIdle"
+            "Variable": "pitchIdle",
+            "Rarity": 15
         },
         {
             "Key": "Pitch_Drive",
@@ -85,7 +86,8 @@
             ],
             "Description": "Multiplier on the pitch of the engine audio while driving.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#pitch-drive-float32",
-            "Variable": "pitchDrive"
+            "Variable": "pitchDrive",
+            "Rarity": 15
         },
         {
             "Key": "Engine",
@@ -93,7 +95,8 @@
             "DefaultValue": "CAR",
             "Description": "Determines the vehicle type, specifically the movement physics, of this vehicle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#engine-eengine-car",
-            "Variable": "engine"
+            "Variable": "engine",
+            "Rarity": 2
         },
         {
             "Key": "Physics_Profile",
@@ -146,7 +149,8 @@
             ],
             "Description": "References a physics profile asset Allows for increased control over vehicle settings in bulk.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#physics-profile-guid",
-            "Variable": "physicsProfileRef"
+            "Variable": "physicsProfileRef",
+            "Rarity": 25
         },
         {
             "Key": "Crawler",
@@ -155,7 +159,8 @@
             "Description": "Disables the wheel object from turning when steering by setting the default value of @Num_Steering_Tires to 0. Replaced by the @WheelConfigurations property.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#crawler-flag",
             "Deprecated": true,
-            "Variable": "hasCrawler"
+            "Variable": "hasCrawler",
+            "Rarity": 30
         },
         {
             "Key": "Num_Steering_Tires",
@@ -195,7 +200,8 @@
             "Description": "Total number of tires that should turn when steering. Replaced by the @WheelConfigurations property.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#num-steering-tires-int32",
             "Deprecated": true,
-            "Variable": "numSteeringTires"
+            "Variable": "numSteeringTires",
+            "Rarity": 30
         },
         {
             "Key": "Has_Clip_Prefab",
@@ -214,7 +220,8 @@
                         "Comparand": false
                     }
                 }
-            ]
+            ],
+            "Rarity": 0
         },
         {
             "Key": "Size2_Z",
@@ -222,7 +229,8 @@
             "DefaultValue": true,
             "Description": "Orthogonal camera size for economy icons.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#size2-z-float32-0",
-            "Variable": "size2_z"
+            "Variable": "size2_z",
+            "Rarity": 25
         },
         {
             "Key": "Shared_Skin_Name",
@@ -230,7 +238,8 @@
             "DefaultValue": null,
             "Description": "When generating images, the image name will contain the value of this string instead of this asset's file name.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#shared-skin-name-string",
-            "Variable": "sharedSkinName"
+            "Variable": "sharedSkinName",
+            "Rarity": 85
         },
         {
             "Key": "Shared_Skin_Lookup_ID",
@@ -242,7 +251,8 @@
             "DefaultValue": "@GUID",
             "Description": "GUID or legacy ID of another vehicle, which this vehicle should share skins with.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#shared-skin-lookup-id-doc-data-guid-or-uint16",
-            "Variable": "SharedSkinLookupGuid"
+            "Variable": "SharedSkinLookupGuid",
+            "Rarity": 85
         },
         {
             "Key": "Rarity",
@@ -250,7 +260,8 @@
             "DefaultValue": "COMMON",
             "Description": "Rarity of this vehicle. Used to color text shown in menus.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#rarity-doc-data-eitemrarity-common",
-            "Variable": "rarity"
+            "Variable": "rarity",
+            "Rarity": 0
         },
         {
             "Key": "Zip",
@@ -259,7 +270,8 @@
             "Description": "Player character should use a handlebar idle animation.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#zip-flag",
             "Variable": "hasZip",
-            "ExclusiveWith": [ "Bicycle", "Reclined" ]
+            "ExclusiveWith": [ "Bicycle", "Reclined" ],
+            "Rarity": 2
         },
         {
             "Key": "Bicycle",
@@ -270,7 +282,8 @@
             "Variable": "hasZip",
             "ExclusiveWith": [ "Zip", "Reclined" ],
             "InclusiveWith": [ "Bicycle_Anim_Speed" ],
-            "Version": "o:3.20.9.0"
+            "Version": "o:3.20.9.0",
+            "Rarity": 2
         },
         {
             "Key": "Reclined",
@@ -279,7 +292,8 @@
             "Description": "Player character should use a reclined idle animation.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bicycle-flag",
             "Variable": "isReclined",
-            "ExclusiveWith": [ "Zip", "Bicycle" ]
+            "ExclusiveWith": [ "Zip", "Bicycle" ],
+            "Rarity": 1
         },
         {
             "Key": "LockMouse",
@@ -287,7 +301,8 @@
             "DefaultValue": false,
             "Description": "First-person camera movement is locked while driving.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#lockmouse-flag",
-            "Variable": "hasLockMouse"
+            "Variable": "hasLockMouse",
+            "Rarity": 2
         },
         {
             "Key": "Traction",
@@ -295,7 +310,8 @@
             "DefaultValue": false,
             "Description": "Tires should have traction in snowy positions.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#traction-flag",
-            "Variable": "hasTraction"
+            "Variable": "hasTraction",
+            "Rarity": 1
         },
         {
             "Key": "Sleds",
@@ -303,7 +319,8 @@
             "DefaultValue": false,
             "Description": "Tires should easily roll. For example, most planes will want to use this property.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#sleds-flag",
-            "Variable": "hasSleds"
+            "Variable": "hasSleds",
+            "Rarity": 2
         },
         {
             "Key": "Cannot_Spawn_With_Battery",
@@ -312,7 +329,8 @@
             "Description": "Indicates that this vehicle does not spawn with a battery.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#cannot-spawn-with-battery-flag",
             "Variable": "canSpawnWithBattery",
-            "Version": "o:3.25.2.0"
+            "Version": "o:3.25.2.0",
+            "Rarity": 25
         },
         {
             "Key": "Battery_Spawn_Charge_Multiplier",
@@ -324,7 +342,8 @@
             "Description": "Multiplier for the battery charge for newly-spawned vehicles.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#battery-spawn-charge-multiplier-float32-1",
             "Variable": "batterySpawnChargeMultiplier",
-            "Version": "o:3.25.2.0"
+            "Version": "o:3.25.2.0",
+            "Rarity": 25
         },
         {
             "Key": "Battery_Burn_Rate",
@@ -335,7 +354,8 @@
             "Description": "The rate at which battery charge decreases per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#battery-burn-rate-float32-20",
             "Variable": "batteryBurnRate",
-            "Version": "o:3.26.2.0"
+            "Version": "o:3.26.2.0",
+            "Rarity": 25
         },
         {
             "Key": "Battery_Charge_Rate",
@@ -346,7 +366,8 @@
             "Description": "The rate at which battery charge increases per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#battery-charge-rate-float32-20",
             "Variable": "batteryChargeRate",
-            "Version": "o:3.26.2.0"
+            "Version": "o:3.26.2.0",
+            "Rarity": 25
         },
         {
             "Key": "BatteryMode_Driving",
@@ -354,7 +375,8 @@
             "DefaultValue": "Charge",
             "Description": "How this vehicle's battery should behave when a player is driving it.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#batterymode-driving-doc-data-ebatterymode-charge",
-            "Variable": "batteryDriving"
+            "Variable": "batteryDriving",
+            "Rarity": 30
         },
         {
             "Key": "BatteryMode_Empty",
@@ -362,7 +384,8 @@
             "DefaultValue": "None",
             "Description": "How this vehicle's battery should behave with no players.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#batterymode-empty-doc-data-ebatterymode-none",
-            "Variable": "batteryEmpty"
+            "Variable": "batteryEmpty",
+            "Rarity": 30
         },
         {
             "Key": "BatteryMode_Headlights",
@@ -370,7 +393,8 @@
             "DefaultValue": "Burn",
             "Description": "How this vehicle's battery should behave when the headlights are on.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#batterymode-headlights-doc-data-ebatterymode-burn",
-            "Variable": "batteryHeadlights"
+            "Variable": "batteryHeadlights",
+            "Rarity": 30
         },
         {
             "Key": "BatteryMode_Sirens",
@@ -378,7 +402,8 @@
             "DefaultValue": "Burn",
             "Description": "How this vehicle's battery should behave when the siren is on.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#batterymode-sirens-doc-data-ebatterymode-burn",
-            "Variable": "batterySirens"
+            "Variable": "batterySirens",
+            "Rarity": 30
         },
         {
             "Key": "Default_Battery",
@@ -390,7 +415,8 @@
             "DefaultValue": "098b13be34a7411db7736b7f866ada69",
             "Description": "Battery item given to the player when a specific battery hasn't been manually installed yet.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#default-battery-doc-data-guid-098b13be34a7411db7736b7f866ada69",
-            "Variable": "defaultBatteryGuid"
+            "Variable": "defaultBatteryGuid",
+            "Rarity": 20
         },
         {
             "Key": "Fuel_Burn_Rate",
@@ -412,7 +438,8 @@
             ],
             "Description": "The rate at which fuel decreases per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#fuel-burn-rate-float32",
-            "Variable": "fuelBurnRate"
+            "Variable": "fuelBurnRate",
+            "Rarity": 20
         },
         {
             "Key": "IgnitionAudioClip",
@@ -2594,7 +2621,8 @@
             "DefaultValue": "Name",
             "Description": "Localized vehicle name.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#localization",
-            "Variable": "vehicleName"
+            "Variable": "vehicleName",
+            "Rarity": 0
         }
     ],
     "BundleAssets":

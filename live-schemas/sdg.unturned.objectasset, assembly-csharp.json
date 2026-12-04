@@ -14,7 +14,8 @@
             "Required": true,
             "Description": "The type of object to create.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-assets",
-            "Variable": "type"
+            "Variable": "type",
+            "Rarity": 0
         },
         {
             "Key": "Decal_X",
@@ -28,7 +29,8 @@
                     "Key": "Type",
                     "Value": "DECAL"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Decal_Y",
@@ -42,7 +44,8 @@
                     "Key": "Type",
                     "Value": "DECAL"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Decal_LOD_Bias",
@@ -57,7 +60,8 @@
                     "Key": "Type",
                     "Value": "DECAL"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Decal_Alpha",
@@ -71,7 +75,8 @@
                     "Key": "Type",
                     "Value": "DECAL"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Interactability",
@@ -119,7 +124,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Interactability_Remote",
@@ -150,7 +156,8 @@
                         "Comparand": "NONE"
                     }
                 }
-            ]
+            ],
+            "Rarity": 45
         },
         {
             "Key": "Interactability_Delay",
@@ -192,7 +199,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Reset",
@@ -261,7 +269,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Hint",
@@ -308,7 +317,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Text_Lines",
@@ -347,7 +357,8 @@
                     "Key": "Interactability",
                     "Value": "NOTE"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Power",
@@ -389,7 +400,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Editor",
@@ -415,7 +427,8 @@
                     "Key": "Interactability",
                     "Value": "BINARY_STATE"
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "Interactability_Nav",
@@ -441,7 +454,8 @@
                     "Key": "Interactability",
                     "Value": "BINARY_STATE"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Interactability_Drops",
@@ -487,7 +501,8 @@
                         "Comparand": "DROPPER"
                     }
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "Interactability_Reward_ID",
@@ -570,7 +585,8 @@
                         "Comparand": "DROPPER"
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Effect",
@@ -649,7 +665,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Dialogue",
@@ -685,7 +702,8 @@
                     "Key": "Interactability",
                     "Value": "DIALOGUE"
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Interactability_Animation_Component_Path",
@@ -711,7 +729,8 @@
                     "Key": "Interactability",
                     "Value": "BINARY_STATE"
                 }
-            ]
+            ],
+            "Rarity": 35
         },
         {
             "Key": "Interactability_Emissive_Material_Mode",
@@ -737,7 +756,8 @@
                     "Key": "Interactability",
                     "Value": "BINARY_STATE"
                 }
-            ]
+            ],
+            "Rarity": 8
         },
         {
             "Key": "Interactability_Conditions",
@@ -799,7 +819,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Interactability_Rewards",
@@ -856,7 +877,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Interactability_Resource",
@@ -898,7 +920,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Health",
@@ -931,7 +954,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Finale",
@@ -961,7 +985,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Interactability_Blade_ID",
@@ -987,7 +1012,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Interactability_Reward_Probability",
@@ -1015,7 +1041,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Interactability_Rewards_Min",
@@ -1042,7 +1069,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Interactability_Rewards_Max",
@@ -1069,7 +1097,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Interactability_Reward_XP",
@@ -1095,7 +1124,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Interactability_Invulnerable",
@@ -1121,7 +1151,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 6
         },
         {
             "Key": "Interactability_Proof_Explosion",
@@ -1147,7 +1178,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 6
         },
         {
             "Key": "Interactability_Can_Zombies_Damage",
@@ -1173,7 +1205,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Interactability_Zombie_Damage_Multiplier",
@@ -1203,7 +1236,8 @@
                     "Key": "Interactability_Can_Zombies_Damage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 7
         },
         {
             "Key": "Interactability_Section_Destroyed_Alert_Radius",
@@ -1230,7 +1264,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 9
         },
         {
             "Key": "Interactability_All_Sections_Destroyed_Alert_Radius",
@@ -1257,7 +1292,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 9
         },
         {
             "Key": "Interactability_Respawn_All_Sections_Simultaneously",
@@ -1284,7 +1320,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "Interactability_Nav_Mode",
@@ -1310,7 +1347,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "Rubble",
@@ -1334,7 +1372,8 @@
                     "Key": "Interactability",
                     "Value": "RUBBLE"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Rubble_Reset",
@@ -1358,7 +1397,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 2
         },
         {
             "Key": "Rubble_Health",
@@ -1389,7 +1429,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 2
         },
         {
             "Key": "Rubble_Effect",
@@ -1417,7 +1458,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 2
         },
         {
             "Key": "Rubble_Finale",
@@ -1445,7 +1487,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 2
         },
         {
             "Key": "Rubble_Reward_ID",
@@ -1473,7 +1516,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 2
         },
         {
             "Key": "Rubble_Blade_ID",
@@ -1497,7 +1541,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 3
         },
         {
             "Key": "Rubble_Reward_Probability",
@@ -1523,7 +1568,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 4
         },
         {
             "Key": "Rubble_Rewards_Min",
@@ -1548,7 +1594,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 4
         },
         {
             "Key": "Rubble_Rewards_Max",
@@ -1574,7 +1621,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 4
         },
         {
             "Key": "Rubble_Reward_XP",
@@ -1598,7 +1646,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 4
         },
         {
             "Key": "Rubble_Invulnerable",
@@ -1622,7 +1671,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 6
         },
         {
             "Key": "Rubble_Proof_Explosion",
@@ -1646,7 +1696,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 6
         },
         {
             "Key": "Rubble_Can_Zombies_Damage",
@@ -1670,7 +1721,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 5
         },
         {
             "Key": "Rubble_Zombie_Damage_Multiplier",
@@ -1701,7 +1753,8 @@
                     "Key": "Rubble_Can_Zombies_Damage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 7
         },
         {
             "Key": "Rubble_Section_Destroyed_Alert_Radius",
@@ -1726,7 +1779,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 9
         },
         {
             "Key": "Rubble_All_Sections_Destroyed_Alert_Radius",
@@ -1751,7 +1805,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 9
         },
         {
             "Key": "Rubble_Respawn_All_Sections_Simultaneously",
@@ -1776,7 +1831,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 15
         },
         {
             "Key": "Rubble_Nav_Mode",
@@ -1800,7 +1856,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 15
         },
         {
             "Key": "Rubble_Editor",
@@ -1824,7 +1881,8 @@
                     "Value": "RUBBLE"
                 }
             ],
-            "InclusiveWith": [ "Rubble" ]
+            "InclusiveWith": [ "Rubble" ],
+            "Rarity": 10
         },
         {
             "Key": "Has_Clip_Prefab",
@@ -1842,7 +1900,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Has_Editor_Prefab",
@@ -1859,7 +1918,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "Snowshoe",
@@ -1878,7 +1938,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Chart",
@@ -1919,7 +1980,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Fuel",
@@ -1939,7 +2001,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 30
         },
         {
             "Key": "Refill",
@@ -1959,7 +2022,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 30
         },
         {
             "Key": "Soft",
@@ -1978,7 +2042,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Causes_Fall_Damage",
@@ -1997,7 +2062,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "Collision_Important",
@@ -2034,7 +2100,8 @@
                     "Key": "Type",
                     "Value": "LARGE"
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "Exclude_From_Culling_Volumes",
@@ -2053,7 +2120,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "LOD",
@@ -2072,7 +2140,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "LOD_Bias",
@@ -2104,7 +2173,8 @@
                         "Comparand": "NONE"
                     }
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "LOD_Center",
@@ -2135,7 +2205,8 @@
                     "Key": "LOD",
                     "Value": "MESH"
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "LOD_Size",
@@ -2166,7 +2237,8 @@
                     "Key": "LOD",
                     "Value": "MESH"
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Foliage",
@@ -2189,7 +2261,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 7
         },
         {
             "Key": "Use_Water_Height_Transparent_Sort",
@@ -2209,7 +2282,8 @@
                     "Value": "NPC"
                 }
             ],
-            "Version": "o:3.17.6.0"
+            "Version": "o:3.17.6.0",
+            "Rarity": 15
         },
         {
             "Key": "Add_Night_Light_Script",
@@ -2228,7 +2302,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 6
         },
         {
             "Key": "Add_Kill_Triggers",
@@ -2247,7 +2322,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Allow_Structures",
@@ -2266,7 +2342,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 7
         },
         {
             "Key": "Material_Palette",
@@ -2289,7 +2366,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "Landmark_Quality",
@@ -2309,7 +2387,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Holiday_Restriction",
@@ -2317,7 +2396,8 @@
             "DefaultValue": "NONE",
             "Description": "When set, the only holiday during which this object will be visible.",
             "Variable": "holidayRestriction",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 8
         },
         {
             "Key": "Christmas_Redirect",
@@ -2330,7 +2410,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The object to replace this object with during the 'Christmas' holiday.",
             "Variable": "christmasRedirect",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 7
         },
         {
             "Key": "Halloween_Redirect",
@@ -2343,7 +2424,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The object to replace this object with during the 'Halloween' holiday.",
             "Variable": "halloweenRedirect",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 7
         },
         {
             "Key": "Is_Gore",
@@ -2351,7 +2433,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this object is visible when the player has the Blood Spatters setting disabled.",
             "Variable": "isGore",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 3
         },
         {
             "Key": "Exclude_From_Level_Batching",
@@ -2391,7 +2474,8 @@
                     "Key": "Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Exclude_From_Satellite_Capture",
@@ -2413,7 +2497,8 @@
             ],
             "Description": "Whether or not this object is visible on the baked satellite map.",
             "Variable": "ShouldExcludeFromSatelliteCapture",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 20
         },
         {
             "Key": "Load_Nav_On_Server",
@@ -2442,7 +2527,8 @@
             ],
             "Description": "Whether or not this object collides with zombies in-game.",
             "Variable": "ShouldLoadNavOnServer",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 15
         },
         {
             "Key": "Load_Nav_In_Editor",
@@ -2471,7 +2557,8 @@
             ],
             "Description": "Whether or not this object has collision when baking NPC navigation.",
             "Variable": "ShouldLoadNavInEditor",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
+            "Rarity": 15
         },
         {
             "Key": "Conditions",
@@ -2484,7 +2571,8 @@
             "DefaultValue": [ ],
             "Description": "Conditions that must be met for this object to be visible.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#conditions-and-rewards",
-            "Variable": "visibilityConditionsList"
+            "Variable": "visibilityConditionsList",
+            "Rarity": 4
         },
         {
             "Key": "Is_Clutter",
@@ -2492,7 +2580,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this object is visible when the player has the Load Clutter setting disabled.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#object-properties",
-            "Variable": "IsClutter"
+            "Variable": "IsClutter",
+            "Rarity": 3
         },
         {
             "Key": "Armor_FalloffMaxRange",
@@ -2525,7 +2614,8 @@
                     }
                 }
             ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 25
         },
         {
             "Key": "Armor_FalloffRange",
@@ -2559,7 +2649,8 @@
                     }
                 }
             ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 25
         },
         {
             "Key": "Armor_FalloffMultiplier",
@@ -2593,7 +2684,8 @@
                     }
                 }
             ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 25
         }
     ],
     "BundleAssets":
@@ -2835,7 +2927,8 @@
                     "Value": "https://docs.smartlydressedgames.com/en/stable/assets/object-asset.html#localization"
                 }
             ],
-            "Variable": "objectName"
+            "Variable": "objectName",
+            "Rarity": 0
         },
         {
             "Key": "Interact",
@@ -2872,7 +2965,8 @@
                     "Key": "$prop$::Type",
                     "Value": "NPC"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Dialogue_Name",
@@ -2897,7 +2991,8 @@
                     "Value": "NPC"
                 }
             ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 25
         }
     ],
     "Types":

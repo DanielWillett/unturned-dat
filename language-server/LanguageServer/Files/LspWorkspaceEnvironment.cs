@@ -9,6 +9,7 @@ using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
@@ -388,35 +389,16 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
         }
     }
 
-    private static int IndexOfProjectFile(string fileName, WorkspaceFolderTracker tracker)
-    {
-        // assume: lock (tracker.ProjectFileLock) {
-
-        ImmutableArray<LspProjectFile> projectFiles = tracker.ProjectFiles;
-        int index = -1;
-        for (int i = 0; i < projectFiles.Length; i++)
-        {
-            LspProjectFile file = projectFiles[i];
-            if (!string.Equals(file.FilePath, fileName, OSPathHelper.PathComparison))
-                continue;
-
-            index = i;
-            break;
-        }
-
-        return index;
-    }
-
     internal void UpdateProjectFile(string fileName, WorkspaceFolderTracker tracker, string? oldFullPath = null)
     {
         // assume: lock (tracker.ProjectFileLock) {
 
         string existingFileName = oldFullPath ?? fileName;
 
-        int index = IndexOfProjectFile(existingFileName, tracker);
+        int index = tracker.IndexOfProjectFileLocked(existingFileName);
         if (oldFullPath != null && index < 0)
         {
-            index = IndexOfProjectFile(fileName, tracker);
+            index = tracker.IndexOfProjectFileLocked(fileName);
         }
 
         ImmutableArray<LspProjectFile> projectFiles = tracker.ProjectFiles;
@@ -438,7 +420,7 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
             else
             {
                 ISourceFile sourceFile;
-                if (_tracker.Files.TryGetValue(DocumentUri.File(fileName), out OpenedFile? openedFile))
+                if (_tracker.TryGetFile(fileName, out OpenedFile? openedFile))
                 {
                     @lock = openedFile.UpdateLock;
                     @lock.Enter();
@@ -487,16 +469,14 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
         {
             if (index < 0)
             {
-                tracker.ProjectFiles = projectFiles.Add(pjFile!);
+                tracker.AddProjectFileLocked(pjFile!);
             }
         }
         else
         {
             if (index >= 0)
             {
-                tracker.ProjectFiles = projectFiles.Length == 1
-                    ? ImmutableArray<LspProjectFile>.Empty
-                    : projectFiles.RemoveAt(index);
+                tracker.RemoveProjectFileLocked(index);
             }
 
             deleted = true;
@@ -547,7 +527,7 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
             try
             {
                 ISourceFile sourceFile;
-                if (_tracker.Files.TryGetValue(DocumentUri.File(file), out OpenedFile? openedFile))
+                if (_tracker.TryGetFile(file, out OpenedFile? openedFile))
                 {
                     @lock = openedFile.UpdateLock;
                     @lock.Enter();
@@ -579,6 +559,8 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
                 disposable?.Dispose();
             }
         }
+
+        files.Sort((a, b) => b.FilePath.Length.CompareTo(a.FilePath.Length));
 
         tracker.ProjectFiles = files.MoveToImmutableOrCopy();
 
@@ -625,8 +607,7 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
         if (!File.Exists(filePath))
             return null;
 
-        DocumentUri uri = DocumentUri.File(filePath);
-        if (_tracker.Files.TryGetValue(uri, out OpenedFile? file))
+        if (_tracker.TryGetFile(filePath, out OpenedFile? file))
         {
             return new DontDisposeWorkspaceFile(file);
         }
@@ -646,6 +627,15 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
     public bool TryGetFileDifficulty(string file, out ServerDifficulty difficulty)
     {
         return _difficultyCache.TryGetDifficulty(file, out difficulty);
+    }
+
+    /// <inheritdoc />
+    public int ForEachOpenFile<TState>(ref TState state, ForEachFileWhileHandle<TState> action)
+    {
+        if (_fileSync == null)
+            return 0;
+
+        return _fileSync.ForEachOpenFile(ref state, action);
     }
 
     public void Dispose()

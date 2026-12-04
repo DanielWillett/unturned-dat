@@ -12,7 +12,8 @@
             "DefaultValue": false,
             "Description": "The compass HUD will be visible while this item is in the player's inventory.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/map-asset.html#map-asset-properties",
-            "Variable": "enablesCompass"
+            "Variable": "enablesCompass",
+            "Rarity": 1
         },
         {
             "Key": "Enables_Chart",
@@ -20,7 +21,8 @@
             "DefaultValue": false,
             "Description": "The chart map will be available while this item is in the player's inventory.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/map-asset.html#map-asset-properties",
-            "Variable": "enablesChart"
+            "Variable": "enablesChart",
+            "Rarity": 1
         },
         {
             "Key": "Enables_Map",
@@ -28,7 +30,8 @@
             "DefaultValue": false,
             "Description": "The satellite map will be available while this item is in the player's inventory.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/map-asset.html#map-asset-properties",
-            "Variable": "enablesMap"
+            "Variable": "enablesMap",
+            "Rarity": 1
         }
     ]
 }

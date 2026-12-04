@@ -27,7 +27,7 @@ public class TypeSwitch : SwitchValue<IType>, IPropertyType
     /// <summary>
     /// The ID of the type used for <see cref="IType"/> values.
     /// </summary>
-    public const string ValueTypeId = "UnturnedDat.Data.Types.TypeOfType, UnturnedAssetSpec";
+    public const string ValueTypeId = "UnturnedDat.Data.Types.TypeOfType, DanielWillett.UnturnedDat";
 
     /// <inheritdoc />
     public PropertySearchTrimmingBehavior TrimmingBehavior { get; }

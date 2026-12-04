@@ -28,7 +28,7 @@ public sealed class Orderfile : DatFileType
     /// </summary>
     internal const string? OrderfileDocs = null; // TODO
 
-    public const string TypeId = "UnturnedDat.Data.Types.Orderfile, UnturnedAssetSpec";
+    public const string TypeId = "UnturnedDat.Data.Types.Orderfile, DanielWillett.UnturnedDat";
 
     internal Orderfile(IAssetSpecDatabase database)
         : base(new QualifiedType(TypeId, isCaseInsensitive: true), null, default)
@@ -96,7 +96,7 @@ public sealed class Orderfile : DatFileType
 
         bool isFile = type is DatFileType;
 
-        if (HasLocalizationProperties(type))
+        if (TypeHasLocalizationProperties(type))
         {
             OrderfileListElementType elementType = new OrderfileListElementType(database, type, true);
             string key = PropertyReference.CreateContextSpecifier(SpecPropertyContext.Localization) + typeName.Type;
@@ -158,7 +158,7 @@ public sealed class Orderfile : DatFileType
         }
     }
 
-    private static bool HasLocalizationProperties(DatType type)
+    private static bool TypeHasLocalizationProperties(DatType type)
     {
         if (type is IDatTypeWithLocalizationProperties { LocalizationProperties.IsDefaultOrEmpty: false })
             return true;
@@ -168,12 +168,12 @@ public sealed class Orderfile : DatFileType
 
         foreach (DatProperty property in propertyType.Properties)
         {
-            if (property.Type is DatType dt && HasLocalizationProperties(dt))
+            if (property.Type is DatType dt && TypeHasLocalizationProperties(dt))
             {
                 return true;
             }
 
-            if (property.Type is IReferencingType refType && refType.ReferencedTypes.Any(x => x is DatType dt && HasLocalizationProperties(dt)))
+            if (property.Type is IReferencingType refType && refType.ReferencedTypes.Any(x => x is DatType dt && TypeHasLocalizationProperties(dt)))
             {
                 return true;
             }
@@ -198,7 +198,7 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
         : _type is DatTypeWithProperties props ? props.PropertiesBuilder : null;
 
     /// <inheritdoc />
-    public override string Id => "UnturnedDat.Data.Types.OrderfileListElementType, UnturnedAssetSpec";
+    public override string Id => "UnturnedDat.Data.Types.OrderfileListElementType, DanielWillett.UnturnedDat";
 
     /// <inheritdoc />
     public override string DisplayName => Resources.Type_Name_OrderfilePropertyReference;

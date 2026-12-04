@@ -16,7 +16,8 @@
             },
             "Description": "Conditions that must be met to grant the rewards.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards-list-asset.html#rewards-list-assets",
-            "Variable": "conditionsList"
+            "Variable": "conditionsList",
+            "Rarity": 0
         },
         {
             "Key": "Rewards",
@@ -28,7 +29,8 @@
             },
             "Description": "Rewards to grant upon activation.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards-list-asset.html#rewards-list-assets",
-            "Variable": "rewardsList"
+            "Variable": "rewardsList",
+            "Rarity": 0
         }
     ]
 }

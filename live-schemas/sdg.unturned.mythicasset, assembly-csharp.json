@@ -14,7 +14,8 @@
             "Key": "Bypass_ID_Limit",
             "Type": "Flag",
             "DefaultValue": false,
-            "Description": "Allows IDs to be less than 500 if this isn't the vanilla bundle."
+            "Description": "Allows IDs to be less than 500 if this isn't the vanilla bundle.",
+            "Rarity": 5
         },
         {
             "Key": "Body_Cosmetics_Use_System_Area",
@@ -22,7 +23,8 @@
             "DefaultValue": false,
             "Description": "If true, vest and backpack spawn @($bndl$::System_Area) instead of @($bndl$::System_Hook).",
             "Variable": "ShouldBodyCosmeticsUseAreaPrefab",
-            "Version": "3.25.2.0"
+            "Version": "3.25.2.0",
+            "Rarity": 30
         }
     ],
     "BundleAssets":
@@ -65,7 +67,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/mythical-asset.html#localization",
             "Variable": "particleTagName",
             "DefaultValue": "#This.AssetName",
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         }
     ]
 }

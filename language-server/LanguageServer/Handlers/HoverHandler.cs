@@ -1,4 +1,5 @@
 
+using System.ComponentModel;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
@@ -75,7 +76,7 @@ internal class HoverHandler : IHoverHandler
             metadataVisitor.Property = property;
             metadataVisitor.IsOnValue = hoverNode is IAnyValueSourceNode;
             metadataVisitor.Appended = false;
-            metadataVisitor.ValueNode = propertyNode?.Value;
+            metadataVisitor.PropertyNode = propertyNode;
 
             property.VisitValue(
                 ref metadataVisitor,
@@ -105,7 +106,7 @@ internal class HoverHandler : IHoverHandler
         public ref HoverMarkdownBuilder Builder;
         public DatProperty Property;
         public ref FileEvaluationContext Context;
-        public IAnyValueSourceNode? ValueNode;
+        public IPropertySourceNode? PropertyNode;
         public bool Appended;
         public bool IsOnValue;
 
@@ -113,22 +114,63 @@ internal class HoverHandler : IHoverHandler
         {
             Appended = true;
 
-            if (IsOnValue)
+            if (type is IDictionaryType dictType && PropertyNode?.Value is not IDictionarySourceNode && PropertyNode.Parent is IDictionarySourceNode dict)
             {
-                ValueMetadata<TValue> metadata = type.CreateMetadata(
-                    value,
-                    ValueNode,
-                    ref Context,
-                    out bool metadataIsPopulated
-                );
-                if (metadataIsPopulated)
+                // hovering over a child of a literal dictionary value
+                DictionaryMetadataVisitor v;
+                v.Builder = ref Builder;
+                v.Context = ref Context;
+                v.MetadataWasPopulated = false;
+                v.Value = value.Value;
+                v.Property = Property;
+                v.DictionaryType = dictType;
+                v.DictionaryNode = dict;
+                if (IsOnValue)
                 {
-                    Builder.Value(Property, metadata, ref Context);
-                    return;
+                    if ((PropertyNode?.Value?.Parent as IPropertySourceNode)?.Key is { } key)
+                    {
+                        v.Key = key;
+                        v.ValueNode = PropertyNode.Value;
+                        v.IsHoveringKey = false;
+                        dictType.ValueType.Visit(ref v);
+                        if (v.MetadataWasPopulated)
+                            return;
+                    }
                 }
-            }
+                else
+                {
+                    if (PropertyNode != null)
+                    {
+                        v.Key = PropertyNode.Key;
+                        v.ValueNode = null;
+                        v.IsHoveringKey = true;
+                        dictType.ValueType.Visit(ref v);
+                        if (v.MetadataWasPopulated)
+                            return;
+                    }
+                }
 
-            Builder.Property(Property, ref Context, type, value, true);
+                Builder.Property(Property, ref Context, type, value, true);
+            }
+            else
+            {
+                if (IsOnValue)
+                {
+                    ValueMetadata<TValue> metadata = type.CreateMetadata(
+                        value,
+                        PropertyNode?.Value,
+                        ref Context,
+                        out bool metadataIsPopulated
+                    );
+                    if (metadataIsPopulated)
+                    {
+                        Builder.Value(Property, metadata, ref Context);
+                        return;
+                    }
+                }
+
+                Builder.Property(Property, ref Context, type, value, true);
+            }
         }
 
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
@@ -136,6 +178,142 @@ internal class HoverHandler : IHoverHandler
             // fallback
             Builder.Property(Property, ref Context, type, Optional<TValue>.Null, false);
             Appended = true;
+        }
+    }
+
+    private ref struct DictionaryMetadataVisitor : ITypeVisitor
+    {
+        public ref HoverMarkdownBuilder Builder;
+        public ref FileEvaluationContext Context;
+        public IAnyValueSourceNode? ValueNode;
+        public IDictionarySourceNode DictionaryNode;
+        public IDictionaryType DictionaryType;
+        public DatProperty Property;
+        public string Key;
+        public bool IsHoveringKey;
+        public bool MetadataWasPopulated;
+        public object? Value;
+        public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
+        {
+            if (Value is not EquatableArray<DictionaryPair<TValue>> array)
+            {
+                return;
+            }
+
+            string key = Key;
+            int index = Array.FindIndex(array.Array, k => string.Equals(k.Key, key, StringComparison.OrdinalIgnoreCase));
+            ref DictionaryPair<TValue> pair = ref array.Array[index];
+
+            if (!IsHoveringKey)
+            {
+                ValueMetadata<TValue> metadata = type.CreateMetadata(
+                    new Optional<TValue>(pair.Value),
+                    ValueNode,
+                    ref Context,
+                    out bool metadataIsPopulated
+                );
+
+                if (!metadataIsPopulated)
+                {
+                    IsHoveringKey = true;
+                }
+                else
+                {
+                    Builder.Value(Property, metadata, ref Context);
+                    MetadataWasPopulated = true;
+                    return;
+                }
+            }
+
+            if (IsHoveringKey && !DictionaryType.KeyType.Equals(StringType.Instance))
+            {
+                DictionaryKeyMetadataVisitor<TValue> v;
+                v.MetadataWasPopulated = false;
+                v.Pair = ref pair;
+                v.Context = ref Context;
+                v.Dictionary = DictionaryNode;
+                v.Builder = ref Builder;
+                v.Property = Property;
+
+                DictionaryType.KeyType.Visit(ref v);
+
+                MetadataWasPopulated = v.MetadataWasPopulated;
+            }
+        }
+    }
+
+    private ref struct DictionaryKeyMetadataVisitor<TValue> : ITypeVisitor
+        where TValue : IEquatable<TValue>
+    {
+        public bool MetadataWasPopulated;
+        public ref DictionaryPair<TValue> Pair;
+        public ref FileEvaluationContext Context;
+        public ref HoverMarkdownBuilder Builder;
+        public DatProperty Property;
+        public IDictionarySourceNode Dictionary;
+        public void Accept<TKey>(IType<TKey> type) where TKey : IEquatable<TKey>
+        {
+            if (!Dictionary.TryGetProperty(Pair.Key, out IPropertySourceNode? property))
+            {
+                return;
+            }
+
+            ITypeParser<TKey> parser = type.Parser;
+            if (parser is TypeConverterParser<TKey> { CanUseTypeConverterDirectly: true } typeConverterParser)
+            {
+                ITypeConverter<TKey> converter = typeConverterParser.TypeConverter;
+                TypeConverterParseArgs<TKey> parseArgs = new TypeConverterParseArgs<TKey>(type)
+                {
+                    ValueRange = property.Range,
+                    TextAsString = Pair.Key
+                };
+                if (converter.TryParse(Pair.Key, ref parseArgs, out TKey? parsedArgs))
+                {
+                    HandledParsedValue(type, new Optional<TKey>(parsedArgs));
+                }
+            }
+            else
+            {
+                AnySourceNodeProperties props = default;
+                props.Range = property.Range;
+                props.Index = property.Index;
+                props.ChildIndex = property.ChildIndex;
+                props.Depth = property.Depth;
+                props.FirstCharacterIndex = property.FirstCharacterIndex;
+                props.LastCharacterIndex = property.LastCharacterIndex;
+                ValueNode fakeNode = ValueNode.Create(Pair.Key, property.KeyIsQuoted, Comment.None, in props);
+
+                TypeParserArgs<TKey> parseArgs = new TypeParserArgs<TKey>
+                {
+                    ValueNode = fakeNode,
+                    ParentNode = Dictionary,
+                    Type = type,
+                    KeyFilter = LegacyExpansionFilter.Modern,
+                    Result = TypeParserResult.Failed
+                };
+
+                if (parser.TryParse(ref parseArgs, ref Context, out Optional<TKey> parsedArgs))
+                {
+                    HandledParsedValue(type, parsedArgs);
+                }
+            }
+        }
+
+        private void HandledParsedValue<TKey>(IType<TKey> type, Optional<TKey> value)
+            where TKey : IEquatable<TKey>
+        {
+            ValueMetadata<TKey> metadata = type.CreateMetadata(
+                value,
+                null,
+                ref Context,
+                out bool metadataIsPopulated
+            );
+
+            if (!metadataIsPopulated)
+                return;
+
+            Builder.Value(Property, metadata, ref Context);
+            MetadataWasPopulated = true;
         }
     }
 }

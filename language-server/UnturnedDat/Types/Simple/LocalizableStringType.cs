@@ -103,7 +103,7 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
             }
 
             ISourceFile file = args.ParentNode.File;
-            if (file is not IAssetSourceFile assetFile || assetFile.GetDefaultLocalizationFile() is not { } localFile)
+            if (file is not IAssetSourceFile assetFile || assetFile.GetDefaultLocalizationFile(ctx.Services) is not { } localFile)
             {
                 if (args.Property?.Required != null && args.Property.Required.TryEvaluateValue(out Optional<bool> isRequired, ref ctx) && isRequired.Value)
                 {

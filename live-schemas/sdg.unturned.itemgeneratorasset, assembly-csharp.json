@@ -13,7 +13,8 @@
             "Required": true,
             "Description": "Maximum units of fuel that can be stored in the generator.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/generator-asset.html#item-asset-properties",
-            "Variable": "capacity"
+            "Variable": "capacity",
+            "Rarity": 0
         },
         {
             "Key": "Wirerange",
@@ -24,7 +25,8 @@
             "Required": true,
             "Description": "The radius around the generator (in meters) that is provided electricity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/generator-asset.html#item-asset-properties",
-            "Variable": "wirerange"
+            "Variable": "wirerange",
+            "Rarity": 2
         },
         {
             "Key": "Burn",
@@ -34,7 +36,8 @@
             "Required": true,
             "Description": "The amount of time it takes (in seconds) to burn one unit of fuel.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/generator-asset.html#item-asset-properties",
-            "Variable": "burn"
+            "Variable": "burn",
+            "Rarity": 1
         }
     ]
 }

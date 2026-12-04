@@ -592,9 +592,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
         ISourceFile? file = _altEvalFileType switch
         {
             SpecPropertyContext.Property => (_evalContext.File as ILocalizationSourceFile)?.Asset,
-            /* SpecPropertyContext.Localization */ _ => (_evalContext.File as IAssetSourceFile)?.GetDefaultLocalizationFile(
-                _evalContext.Services.ProjectFileProvider.GetPreferredLanguage(_evalContext.File.WorkspaceFile)
-            )
+            /* SpecPropertyContext.Localization */ _ => (_evalContext.File as IAssetSourceFile)?.GetDefaultLocalizationFile(_evalContext.Services)
         };
 
         if (file == null)

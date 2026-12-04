@@ -13,6 +13,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -474,6 +475,69 @@ public class InstallationEnvironment : IDisposable
         }
 
         return OneOrMore<DiscoveredDatFile>.Null;
+    }
+
+    /// <summary>
+    /// Find the next open ID starting with <paramref name="baseId"/>.
+    /// </summary>
+    /// <param name="baseId">The ID to start at.</param>
+    /// <param name="assetCategory">Category to search for files in.</param>
+    /// <param name="workspaceEnvironment">Optionally, include a <see cref="IWorkspaceEnvironment"/> to consider opened files that haven't been saved.</param>
+    /// <param name="ignoreFile">Optionally, include a <see cref="IWorkspaceFile"/> that shouldn't be checked for a duplicate ID. Ignored if <paramref name="workspaceEnvironment"/> is <see langword="null"/>.</param>
+    /// <returns>The next free ID, or <see langword="null"/> if all IDs are taken. 0 is always skipped.</returns>
+    public ushort? FindOpenId(ushort baseId, AssetCategoryValue assetCategory, IWorkspaceEnvironment? workspaceEnvironment = null, IWorkspaceFile? ignoreFile = null)
+    {
+        baseId = Math.Max((ushort)1, baseId);
+
+        int category = assetCategory.Index;
+        if (category <= 0 || category > _idIndex.Length)
+            return null;
+
+        Dictionary<ushort, OneOrMore<DiscoveredDatFile>> index = _idIndex[category - 1];
+
+        lock (_fileSync)
+        {
+            // note: i wanted to do a binary search thing here but i don't think
+            //       its really possible without leaving gaps if IDs are removed
+            for (int i = baseId; i <= ushort.MaxValue; ++i)
+            {
+                ushort id = (ushort)i;
+                if (index.ContainsKey(id))
+                    continue;
+
+                if (workspaceEnvironment != null)
+                {
+                    // check for open files with that ID
+                    FindOpenIdState state;
+                    state.Id = id;
+                    state.IgnoreFile = ignoreFile;
+                    state.Exists = false;
+
+                    workspaceEnvironment.ForEachOpenFile(ref state, (file, ref state) =>
+                    {
+                        if (file == state.IgnoreFile || file.SourceFile is not IAssetSourceFile { Id: { } id } || id != state.Id)
+                            return true;
+
+                        state.Exists = true;
+                        return false;
+                    });
+
+                    if (state.Exists)
+                        continue;
+                }
+
+                return id;
+            }
+        }
+
+        return null;
+    }
+
+    private struct FindOpenIdState
+    {
+        public ushort Id;
+        public bool Exists;
+        public IWorkspaceFile? IgnoreFile;
     }
 
     public bool AddSearchableDirectoryIfExists(string dir)

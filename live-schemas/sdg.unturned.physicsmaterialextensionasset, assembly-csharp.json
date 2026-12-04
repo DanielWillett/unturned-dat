@@ -17,7 +17,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "The physics material to extend. Properties from the extension asset will be appended to the this asset (such as @AudioDefs).",
             "Variable": "baseRef",
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         }
     ]
 }

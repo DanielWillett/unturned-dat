@@ -14,7 +14,8 @@
                 "ElementType": "SDG.Framework.Foliage.FoliageInfoCollectionAsset+FoliageInfoCollectionElement, Assembly-CSharp"
             },
             "Description": "List of assets and their weights.",
-            "Variable": "elements"
+            "Variable": "elements",
+            "Rarity": 0
         }
     ],
     "Types":
@@ -33,14 +34,16 @@
                         "AssetType": "SDG.Framework.Foliage.FoliageInfoAsset, Assembly-CSharp"
                     },
                     "Description": "The foliage to spawn.",
-                    "Variable": "asset"
+                    "Variable": "asset",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Weight",
                     "Type": "Float32",
                     "DefaultValue": 1,
                     "Description": "A value relative to other weights that determines how often this asset will be chosen. The percentage chance can be calculated by dividing this asset's weight by the sum of all assets' weights.",
-                    "Variable": "weight"
+                    "Variable": "weight",
+                    "Rarity": 50
                 }
             ]
         }

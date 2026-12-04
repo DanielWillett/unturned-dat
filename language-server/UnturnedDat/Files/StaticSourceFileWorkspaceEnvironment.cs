@@ -114,4 +114,9 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
         env.OnFileUpdated -= OnFileUpdated;
         env.OnFileRemoved -= OnFileRemoved;
     }
+
+    int IWorkspaceEnvironment.ForEachOpenFile<TState>(ref TState state, ForEachFileWhileHandle<TState> action)
+    {
+        return 0;
+    }
 }

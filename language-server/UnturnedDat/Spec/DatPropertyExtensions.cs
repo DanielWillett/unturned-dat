@@ -252,7 +252,7 @@ public static class DatPropertyExtensions
     public static SourceValueType GetValueType(this DatProperty property, ref FileEvaluationContext ctx)
     {
         if (property.Context == SpecPropertyContext.BundleAsset
-            || !ctx.TryGetTargetDictionary(out IDictionarySourceNode? targetDictionary, out _)
+            || !ctx.TryGetTargetDictionary(out IDictionarySourceNode? targetDictionary, out _, out _)
             || !targetDictionary.TryGetProperty(property, ref ctx, out IPropertySourceNode? propertyNode, ctx.GetKeyFilter()))
         {
             return SourceValueType.Value;
@@ -337,16 +337,23 @@ public static class DatPropertyExtensions
             return false;
         }
 
-        if (!ctx.TryGetTargetDictionary(out IDictionarySourceNode? targetDictionary, out _))
+        if (!ctx.TryGetTargetDictionary(out IDictionarySourceNode? targetDictionary, out _, out IDictionaryType? dictType))
         {
             return false;
+        }
+
+        if (dictType != null)
+        {
+            return VisitDictionaryValue(property, targetDictionary, dictType, ref visitor, ref ctx, diagnosticSink, referencedPropertySink, missingValueBahvior, baseKey);
         }
 
         if (!targetDictionary.TryGetProperty(property, ref ctx, out IPropertySourceNode? propertyNode, ctx.GetKeyFilter(), baseKey: baseKey))
         {
             if (propertyType.TrimmingBehavior <= PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
             {
-                return property.TryEvaluateDefaultValue(false, ref ctx, out IValue? value, out _) && value.VisitValue(ref visitor, ref ctx);
+                return missingValueBahvior != TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided
+                       && property.TryEvaluateDefaultValue(false, ref ctx, out IValue? value, out _)
+                       && value.VisitValue(ref visitor, ref ctx);
             }
         }
 
@@ -415,6 +422,7 @@ public static class DatPropertyExtensions
         IDictionarySourceNode? startingDictionary;
         LegacyExpansionFilter filter;
         DatTypeWithProperties? type;
+        IDictionaryType? dictType = null;
         if (breadcrumbs.Length > 0 && "~".Equals(breadcrumbs[0].Property))
         {
             if (!ctx.TryGetTargetRoot(out startingDictionary))
@@ -425,7 +433,7 @@ public static class DatPropertyExtensions
             type = ctx.FileType.Information;
             filter = breadcrumbs[^1].Context.ToKeyFilter();
         }
-        else if (!ctx.TryGetTargetDictionary(out startingDictionary, out type))
+        else if (!ctx.TryGetTargetDictionary(out startingDictionary, out type, out dictType))
         {
             return false;
         }
@@ -434,7 +442,12 @@ public static class DatPropertyExtensions
             filter = ctx.GetKeyFilter();
         }
 
-        if (!breadcrumbs.TryTraceRelativeTo(startingDictionary, type, out IAnyValueSourceNode? targetValue, out _, out _, ref ctx)
+        if (dictType != null)
+        {
+            return VisitDictionaryValue(property, startingDictionary, dictType, ref visitor, ref ctx, diagnosticSink, referencedPropertySink, missingValueBahvior, baseKey);
+        }
+
+        if (!breadcrumbs.TryTraceRelativeTo(startingDictionary, type!, out IAnyValueSourceNode? targetValue, out _, out _, ref ctx)
             || targetValue is not IDictionarySourceNode targetDictionary)
         {
             return false;
@@ -444,6 +457,9 @@ public static class DatPropertyExtensions
         {
             if (propertyType.TrimmingBehavior <= PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
             {
+                if (missingValueBahvior == TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided)
+                    return false;
+
                 IValue? defaultValue = property.DefaultValue;
                 return defaultValue != null && defaultValue.VisitValue(ref visitor, ref ctx);
             }
@@ -491,16 +507,21 @@ public static class DatPropertyExtensions
             return false;
         }
 
-        if (!ctx.TryGetTargetDictionary(out IDictionarySourceNode? targetDictionary, out _))
+        if (!ctx.TryGetTargetDictionary(out IDictionarySourceNode? targetDictionary, out _, out IDictionaryType? dictType))
         {
             return false;
+        }
+
+        if (dictType != null)
+        {
+            return TryGetDictionaryValue(property, targetDictionary, dictType, out value, ref ctx, diagnosticSink, referencedPropertySink, missingValueBahvior, baseKey);
         }
 
         if (!targetDictionary.TryGetProperty(property, ref ctx, out propertyNode, ctx.GetKeyFilter(), baseKey))
         {
             if (propertyType.TrimmingBehavior <= PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
             {
-                return property.TryEvaluateDefaultValue(false, ref ctx, out value, out _);
+                return missingValueBahvior != TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided && property.TryEvaluateDefaultValue(false, ref ctx, out value, out _);
             }
         }
 
@@ -567,6 +588,7 @@ public static class DatPropertyExtensions
         IDictionarySourceNode? startingDictionary;
         LegacyExpansionFilter filter;
         DatTypeWithProperties? type;
+        IDictionaryType? dictType = null;
         if (breadcrumbs.Length > 0 && "~".Equals(breadcrumbs[0].Property))
         {
             if (!ctx.TryGetTargetRoot(out startingDictionary))
@@ -577,7 +599,7 @@ public static class DatPropertyExtensions
             type = ctx.FileType.Information;
             filter = breadcrumbs[^1].Context.ToKeyFilter();
         }
-        else if (!ctx.TryGetTargetDictionary(out startingDictionary, out type))
+        else if (!ctx.TryGetTargetDictionary(out startingDictionary, out type, out dictType))
         {
             return false;
         }
@@ -586,7 +608,12 @@ public static class DatPropertyExtensions
             filter = ctx.GetKeyFilter();
         }
 
-        if (!breadcrumbs.TryTraceRelativeTo(startingDictionary, type, out IAnyValueSourceNode? targetValue, out _, out _, ref ctx)
+        if (dictType != null)
+        {
+            return TryGetDictionaryValue(property, startingDictionary, dictType, out value, ref ctx, diagnosticSink, referencedPropertySink, missingValueBahvior, baseKey);
+        }
+
+        if (!breadcrumbs.TryTraceRelativeTo(startingDictionary, type!, out IAnyValueSourceNode? targetValue, out _, out _, ref ctx)
             || targetValue is not IDictionarySourceNode targetDictionary)
         {
             return false;
@@ -596,7 +623,7 @@ public static class DatPropertyExtensions
         {
             if (propertyType.TrimmingBehavior <= PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
             {
-                return property.TryEvaluateDefaultValue(false, ref ctx, out value, out _);
+                return missingValueBahvior != TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided && property.TryEvaluateDefaultValue(false, ref ctx, out value, out _);
             }
         }
 
@@ -627,6 +654,85 @@ public static class DatPropertyExtensions
 
         value = v.Value;
         return true;
+    }
+
+    private static unsafe bool TryGetDictionaryValue(DatProperty property,
+        IDictionarySourceNode targetDictionary,
+        IDictionaryType dictType,
+        out IValue? value,
+        ref FileEvaluationContext ctx,
+        IDiagnosticSink? diagnosticSink,
+        IReferencedPropertySink? referencedPropertySink,
+        TypeParserMissingValueBehavior missingValueBahvior,
+        string? baseKey)
+    {
+        VisitValueTypeVisitor<SuccessVisitor> v;
+
+        v.Property = property;
+        v.ValueNode = targetDictionary;
+        v.ParentNode = targetDictionary.Parent;
+        v.Visited = false;
+        v.DiagnosticSink = diagnosticSink;
+        v.ReferencedPropertySink = referencedPropertySink;
+        v.MissingValueBehavior = missingValueBahvior;
+        v.KeyFilter = LegacyExpansionFilter.Modern;
+        v.GetValue = true;
+        v.Value = null;
+        v.Visitor = null;
+        v.BaseKey = baseKey;
+        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
+        {
+            v.EvaluationContext = evalCtxPtr;
+            dictType.Visit(ref v);
+        }
+
+        if (v.Value == null)
+        {
+            value = null;
+            return false;
+        }
+
+        value = v.Value;
+        return true;
+    }
+
+    private static unsafe bool VisitDictionaryValue<TVisitor>(
+        DatProperty property,
+        IDictionarySourceNode targetDictionary,
+        IDictionaryType dictType,
+        ref TVisitor visitor,
+        ref FileEvaluationContext ctx,
+        IDiagnosticSink? diagnosticSink,
+        IReferencedPropertySink? referencedPropertySink,
+        TypeParserMissingValueBehavior missingValueBahvior,
+        string? baseKey) where TVisitor : IValueVisitor
+#if NET9_0_OR_GREATER
+        , allows ref struct
+#endif
+    {
+        VisitValueTypeVisitor<TVisitor> v;
+
+        v.Property = property;
+        v.ValueNode = targetDictionary;
+        v.ParentNode = targetDictionary.Parent;
+        v.Visited = false;
+        v.DiagnosticSink = diagnosticSink;
+        v.ReferencedPropertySink = referencedPropertySink;
+        v.MissingValueBehavior = missingValueBahvior;
+        v.KeyFilter = LegacyExpansionFilter.Modern;
+        v.GetValue = false;
+        v.Value = null;
+        v.Visitor = null;
+        v.BaseKey = baseKey;
+        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
+        fixed (TVisitor* visitorPtr = &visitor)
+        {
+            v.EvaluationContext = evalCtxPtr;
+            v.Visitor = visitorPtr;
+            dictType.Visit(ref v);
+        }
+
+        return v.Visited;
     }
 
     private unsafe struct VisitValueTypeVisitor<TVisitor> : ITypeVisitor
@@ -682,6 +788,5 @@ public static class DatPropertyExtensions
             }
         }
     }
-
 #pragma warning restore CS8500
 }

@@ -32,7 +32,7 @@ internal class FileEvaluationContextFactory
     )
     {
         node = null;
-        if (!_fileTracker.Files.TryGetValue(uri, out OpenedFile? file))
+        if (!_fileTracker.TryGetFile(uri, out OpenedFile? file))
         {
             Unsafe.SkipInit(out ctx);
             property = null;

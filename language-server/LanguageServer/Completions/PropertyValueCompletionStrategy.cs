@@ -1,7 +1,11 @@
-﻿using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+﻿using System.Globalization;
+using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
+using UnturnedDat.Data.Utility;
 
 namespace UnturnedDat.LanguageServer.Completions;
 
@@ -14,7 +18,7 @@ internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode proper
         if (property.ValueKind != SourceValueType.Value || context.FileType.Information == null)
         {
             // property already has a list or dictionary value, don't provide any options
-            return new CompletionList();
+            return NoResults;
         }
 
         PropertyBreadcrumbs rootBreadcrumbs = PropertyBreadcrumbs.FromNode(property);
@@ -33,11 +37,11 @@ internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode proper
                     context.FileType.Information,
                     out _,
                     out IType? valueType,
-                    out _,
+                    out DatProperty? datProperty,
                     ref ctx
                 ))
         {
-            return new CompletionList();
+            return NoResults;
         }
 
         ReadOnlyMemory<char> searchStart;
@@ -58,14 +62,27 @@ internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode proper
 
         CreateCompletionContext(in context, out AutoCompleteContext keyContext);
 
+        if (searchStart.IsEmpty && valueType is UInt16Type && datProperty?.Key == "ID" && datProperty.Owner.TypeName.Equals(QualifiedType.AssetBaseType))
+        {
+            return GetIdPropertyCompletions(ref ctx, in context, in keyContext);
+        }
+
         if (valueType is DatTypeWithProperties properties)
         {
-            if (!properties.TryFindPropertyByKey(property.Key, ref ctx, out DatProperty? datProperty, out _)
-                || !datProperty.Type.TryEvaluateType(out IType? propertyType, ref ctx)
-                || propertyType is not IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider valueProvider }
-            )
+            if (!properties.TryFindPropertyByKey(property.Key, ref ctx, out DatProperty? datProperty2, out _)
+                || !datProperty2.Type.TryEvaluateType(out IType? propertyType, ref ctx))
             {
-                return new CompletionList();
+                return NoResults;
+            }
+
+            if (searchStart.IsEmpty && propertyType is UInt16Type && datProperty2.Key == "ID" && datProperty2.Owner.TypeName.Equals(QualifiedType.AssetBaseType))
+            {
+                return GetIdPropertyCompletions(ref ctx, in context, in keyContext);
+            }
+
+            if (propertyType is not IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider valueProvider })
+            {
+                return NoResults;
             }
 
             List<AutoCompleteResult> results = new List<AutoCompleteResult>();
@@ -77,7 +94,7 @@ internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode proper
             return CompletionList.From(results.Select(CreateCompletionItem));
         }
         
-        if (valueType is IAutoCompleteProviderType { AutoCompleteProvider: IDictionaryKeyAutoCompleteProvider dictValueProvider })
+        if (valueType is IAutoCompleteProviderType { AutoCompleteProvider: IDictionaryAutoCompleteProvider dictValueProvider })
         {
             List<AutoCompleteResult> results = new List<AutoCompleteResult>();
 
@@ -88,6 +105,51 @@ internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode proper
             return CompletionList.From(results.Select(CreateCompletionItem));
         }
 
-        return new CompletionList();
+        return NoResults;
+    }
+
+    private CompletionList GetIdPropertyCompletions(ref FileEvaluationContext ctx, in CompletionStrategyContext context, in AutoCompleteContext keyContext)
+    {
+        // ID property
+        QualifiedType type = context.File.SourceFile.ActualType;
+        int category = ctx.Services.Database.Information.GetAssetCategory(type, OneOrMore<QualifiedType>.Null);
+        if (category > 0)
+        {
+            AssetCategoryValue c = new AssetCategoryValue(category);
+            ushort? baseId = context.Services.ProjectFileProvider.GetBaseId(context.File, c);
+
+            if (baseId.HasValue)
+            {
+                ushort? id = context.Services.Installation.FindOpenId(baseId.Value, c, context.Services.Workspace, ignoreFile: context.File);
+                if (id.HasValue)
+                {
+                    return CompletionList.From(CreateCompletionItem(
+                        new AutoCompleteResult(
+                            id.Value.ToString(CultureInfo.InvariantCulture),
+                            AutoCompleteResultType.Value,
+                            property.Value,
+                            in keyContext
+                        )
+                        {
+                            SortingKey = "0000",
+                            InlineDescription = $"Unused {c.Casing} ID"
+                        }));
+                }
+
+                return CompletionList.From(CreateCompletionItem(new AutoCompleteResult(string.Empty, AutoCompleteResultType.Value, property.Value, in keyContext)
+                {
+                    SortingKey = "0000",
+                    UnformattedLabel = "No open IDs available"
+                }));
+            }
+
+            return CompletionList.From(CreateCompletionItem(new AutoCompleteResult(string.Empty, AutoCompleteResultType.Value, property.Value, in keyContext)
+            {
+                SortingKey = "0000",
+                UnformattedLabel = "Configure \"Base_IDs\" to use auto-complete"
+            }));
+        }
+
+        return NoResults;
     }
 }

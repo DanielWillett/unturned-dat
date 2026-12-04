@@ -35,7 +35,7 @@ internal sealed class ListValueCompletionStrategy(
                 )
             || valueType is not IAutoCompleteProviderType { AutoCompleteProvider: IListValueAutoCompleteProvider listValueProvider })
         {
-            return new CompletionList();
+            return NoResults;
         }
 
         ReadOnlyMemory<char> searchStart;

@@ -13,7 +13,8 @@
             "Description": "Maximum units of fuel that can be stored in the fuel canister.",
             "Variable": "fuel",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/fuel-asset.html#fuel-asset-properties",
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         },
         {
             "Key": "Delete_After_Filling_Target",
@@ -21,7 +22,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this item should be removed from the player's inventory after adding fuel to target.",
             "Variable": "shouldDeleteAfterFillingTarget",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/fuel-asset.html#fuel-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/fuel-asset.html#fuel-asset-properties",
+            "Rarity": 5
         },
         {
             "Key": "Always_Spawn_Full",
@@ -29,7 +31,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this item will always spawn filled to its full capacity.",
             "Variable": "shouldAlwaysSpawnFull",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/fuel-asset.html#fuel-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/fuel-asset.html#fuel-asset-properties",
+            "Rarity": 3
         }
     ],
     "BundleAssets":

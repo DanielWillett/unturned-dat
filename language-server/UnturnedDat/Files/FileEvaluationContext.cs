@@ -171,6 +171,35 @@ public struct FileEvaluationContext
     }
 
     /// <summary>
+    /// Gets the key filter in effect for the current breadcrumbs.
+    /// </summary>
+    public bool MatchesKeyFilter(LegacyExpansionFilter filter)
+    {
+        if (filter is < LegacyExpansionFilter.Legacy or > LegacyExpansionFilter.Modern)
+            return true;
+
+        PropertyResolutionContext ctx;
+        if (DatObjectStack.TryGetCurrent(out IObjectStackContext? context))
+        {
+            ctx = context.Context;
+        }
+        else if (_rootBreadcrumbs.Length != 0)
+        {
+            ctx = _rootBreadcrumbs[^1].Context;
+        }
+        else
+        {
+            return true;
+        }
+
+        return filter switch
+        {
+            LegacyExpansionFilter.Legacy => ctx is PropertyResolutionContext.Legacy or PropertyResolutionContext.Unknown,
+            _ /* LegacyExpansionFilter.Modern */ => ctx is PropertyResolutionContext.Modern or PropertyResolutionContext.Unknown
+        };
+    }
+
+    /// <summary>
     /// Gets the root dictionary being targeted for this evaluation context based on <see cref="RootPosition"/>.
     /// This will always be one of the root dictionaries (the root, <c>Asset</c>, or <c>Metadata</c>).
     /// </summary>
@@ -225,9 +254,11 @@ public struct FileEvaluationContext
     /// </summary>
     public bool TryGetTargetDictionary(
         [NotNullWhen(true)] out IDictionarySourceNode? target,
-        [NotNullWhen(true)] out DatTypeWithProperties? dictionaryType
+        out DatTypeWithProperties? dictionaryType,
+        out IDictionaryType? literalDictionaryType
     )
     {
+        literalDictionaryType = null;
         IDictionarySourceNode? cachedTargetDictionary = _targetDictionary;
         DatTypeWithProperties? objectType = _targetDictionaryType;
         if (cachedTargetDictionary != null && objectType != null && _targetDictionary == cachedTargetDictionary)
@@ -259,19 +290,35 @@ public struct FileEvaluationContext
                 out _,
                 ref this
             )
-            || targetedValue is not IDictionarySourceNode dictionary 
-            || valueType is not DatTypeWithProperties propsType)
+            || targetedValue is not IDictionarySourceNode dictionary)
         {
             target = null;
             dictionaryType = null;
             return false;
         }
 
-        _targetDictionary = dictionary;
-        _targetDictionaryType = propsType;
-        target = dictionary;
-        dictionaryType = propsType;
-        return true;
+        switch (valueType)
+        {
+            case DatTypeWithProperties propsType:
+                _targetDictionary = dictionary;
+                _targetDictionaryType = propsType;
+                target = dictionary;
+                dictionaryType = propsType;
+                return true;
+
+            case IDictionaryType dictType:
+                _targetDictionaryType = null;
+                target = dictionary;
+                dictionaryType = null;
+                literalDictionaryType = dictType;
+                return true;
+
+            default:
+                target = null;
+                dictionaryType = null;
+                return false;
+        }
+
     }
 
     private void CacheAssetDictionaries()
@@ -315,13 +362,13 @@ public struct FileEvaluationContext
             return false;
         }
 
-        if (!TryGetTargetDictionary(out IDictionarySourceNode? dictionary, out _))
+        if (!TryGetTargetDictionary(out IDictionarySourceNode? dictionary, out _, out _))
         {
             propertyNode = null;
             return false;
         }
 
-        return dictionary.TryGetProperty(property, ref this, out propertyNode/*, todo: filter */);
+        return dictionary.TryGetProperty(property, ref this, out propertyNode, filter: GetKeyFilter());
     }
 
     public IFileRelationalModel GetRelationalModel(SpecPropertyContext context = (SpecPropertyContext)(-1))

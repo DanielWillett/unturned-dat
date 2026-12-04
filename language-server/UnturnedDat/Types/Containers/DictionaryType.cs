@@ -259,7 +259,9 @@ public class DictionaryType<TKeyType, TValueType>
     : BaseType<EquatableArray<DictionaryPair<TValueType>>, DictionaryType<TKeyType, TValueType>>,
         ITypeParser<EquatableArray<DictionaryPair<TValueType>>>,
         IReferencingType,
-        IDictionaryType
+        IDictionaryType,
+        IAutoCompleteProviderType,
+        IDictionaryAutoCompleteProvider
     where TKeyType : IEquatable<TKeyType>
     where TValueType : IEquatable<TValueType>
 {
@@ -636,6 +638,42 @@ public class DictionaryType<TKeyType, TValueType>
     {
         return HashCode.Combine(762457717, _valueType, _keyType, _args);
     }
+
+    public void GetDictionaryKeyAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        IDictionarySourceNode dictionaryNode,
+        IPropertySourceNode? existingPropertyNode,
+        int insertIndex, in AutoCompleteContext keyContext)
+    {
+        if (_keyType is not IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider provider })
+        {
+            return;
+        }
+
+        provider.GetValueAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, existingPropertyNode, dictionaryNode, insertIndex, in keyContext);
+    }
+
+    /// <inheritdoc />
+    public void GetDictionaryValueAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        IPropertySourceNode propertyNode,
+        in AutoCompleteContext keyContext)
+    {
+        if (_valueType is not IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider provider })
+        {
+            return;
+        }
+
+        provider.GetValueAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, propertyNode.Value, propertyNode, 0, in keyContext);
+    }
+
+    IAutoCompleteProvider? IAutoCompleteProviderType.AutoCompleteProvider
+        => _keyType is IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider }
+           || _valueType is IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider } ? this : null;
 }
 
 /// <summary>

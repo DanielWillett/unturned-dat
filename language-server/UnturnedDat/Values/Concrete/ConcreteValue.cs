@@ -272,7 +272,7 @@ file unsafe struct EquatableArrayReduceVisitor<TArrayType> : IEquatableArrayVisi
         T[] newArray = new T[array.Array.Length];
         for (int i = 0; i < array.Array.Length; ++i)
         {
-            if (!ConcreteValue<T>.TryCreateConcreteValue(array.Array[i], out newArray[i], ref ctx))
+            if (!ConcreteValue<T>.TryCreateConcreteValue(array.Array[i], out newArray[i]!, ref ctx))
                 return;
         }
 

@@ -7,7 +7,7 @@ namespace UnturnedDat.Data.Types;
 /// <summary>
 /// Base interface for a type which provides auto-complete results for values, lists, or keys.
 /// </summary>
-/// <remarks>Don't implement directly, instead implement <see cref="IValueAutoCompleteProvider"/>, <see cref="IListValueAutoCompleteProvider"/>, and/or <see cref="IDictionaryKeyAutoCompleteProvider"/>.</remarks>
+/// <remarks>Don't implement directly, instead implement <see cref="IValueAutoCompleteProvider"/>, <see cref="IListValueAutoCompleteProvider"/>, and/or <see cref="IDictionaryAutoCompleteProvider"/>.</remarks>
 public interface IAutoCompleteProvider;
 
 /// <summary>
@@ -21,7 +21,7 @@ public interface IValueAutoCompleteProvider : IAutoCompleteProvider
     /// <param name="ctx">Workspace context.</param>
     /// <param name="results">List to add candidates to.</param>
     /// <param name="alreadyTypedPortion">Content to the left of the caret. May be empty if the value doesn't yet exist.</param>
-    /// <param name="valueNode">The node being auto-completed.</param>
+    /// <param name="valueNode">The node being auto-completed. Could be an <see cref="IValueSourceNode"/> or <see cref="IPropertySourceNode"/> in rare cases.</param>
     /// <param name="parentNode">The parent node whose child is being auto-completed. This could be a <see cref="IPropertySourceNode"/> or <see cref="IListSourceNode"/>.</param>
     /// <param name="insertIndex">The index in the list where the new node would go, shifting any higher indices up by 1. If <paramref name="valueNode"/> is not <see langword="null"/>, this is the index of that node. If <paramref name="parentNode"/> is a property, this will be <c>0</c>.</param>
     /// <param name="keyContext">Context for the key-complete request.</param>
@@ -29,7 +29,7 @@ public interface IValueAutoCompleteProvider : IAutoCompleteProvider
         ref FileEvaluationContext ctx,
         IList<AutoCompleteResult> results,
         ReadOnlyMemory<char> alreadyTypedPortion,
-        IValueSourceNode? valueNode,
+        ISourceNode? valueNode,
         IParentSourceNode parentNode,
         int insertIndex,
         in AutoCompleteContext keyContext
@@ -65,7 +65,7 @@ public interface IListValueAutoCompleteProvider : IAutoCompleteProvider
 /// <summary>
 /// An <see cref="IAutoCompleteProvider"/> that supports auto-completing keys and values in a dictionary.
 /// </summary>
-public interface IDictionaryKeyAutoCompleteProvider : IAutoCompleteProvider
+public interface IDictionaryAutoCompleteProvider : IAutoCompleteProvider
 {
     /// <summary>
     /// Adds all auto-complete results for an <see cref="IPropertySourceNode"/> key being typed into a non-typed dictionary (ex. the <see cref="DictionaryType{TKeyType,TValueType}"/> class).

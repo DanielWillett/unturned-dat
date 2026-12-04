@@ -12,7 +12,8 @@
             "Description": "Whether or not to load a first-person character mesh replacement.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/character-mesh-replacement.html",
             "Variable": "characterMeshOverride1pLODs",
-            "DefaultValue": false
+            "DefaultValue": false,
+            "Rarity": 65
         },
         {
             "Key": "Character_Mesh_3P_Override_LODs",
@@ -21,7 +22,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/character-mesh-replacement.html",
             "Variable": "characterMeshOverride3pLODs",
             "DefaultValue": 0,
-            "CountForTemplateGroup": "shirt-3p-character-mesh-overrides"
+            "CountForTemplateGroup": "shirt-3p-character-mesh-overrides",
+            "Rarity": 65
         },
         {
             "Key": "Has_Character_Material_Override",
@@ -29,7 +31,8 @@
             "Description": "Whether or not to load a replacement material for the first-person and third-person character mesh.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/character-mesh-replacement.html",
             "Variable": "characterMaterialOverride",
-            "DefaultValue": false
+            "DefaultValue": false,
+            "Rarity": 65
         },
         {
             "Key": "Ignore_Hand",
@@ -37,7 +40,8 @@
             "Description": "This shirt should ignore the player's left-handed setting.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/shirt-asset.html#shirt-asset-properties",
             "Variable": "ignoreHand",
-            "DefaultValue": false
+            "DefaultValue": false,
+            "Rarity": 5
         }
     ],
     "BundleAssets":

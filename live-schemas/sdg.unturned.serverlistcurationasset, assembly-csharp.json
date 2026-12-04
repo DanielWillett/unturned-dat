@@ -18,7 +18,8 @@
             "Description": "The icon for this curation list.",
             "DefaultValue": null,
             "Variable": "Icon",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/server-browser-curation-asset.html#server-browser-curation-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/server-browser-curation-asset.html#server-browser-curation-assets",
+            "Rarity": 25
         },
         {
             "Key": "",

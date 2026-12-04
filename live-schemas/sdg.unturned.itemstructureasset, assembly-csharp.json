@@ -11,7 +11,8 @@
             "Type": "Boolean",
             "Description": "Whether or not this structure defines a 'Clip' prefab in Unity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
-            "DefaultValue": true
+            "DefaultValue": true,
+            "Rarity": 0
         },
         {
             "Key": "PlacementPreviewPrefab",
@@ -23,7 +24,8 @@
             "DefaultValue": null,
             "Description": "Overrides the placement preview model spawned when this item is held.",
             "Variable": "placementPreviewRef",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 25
         },
         {
             "Key": "PlacementAudioClip",
@@ -35,7 +37,8 @@
             "Description": "The sound played when this structure is placed.",
             "DefaultValue": null,
             "Variable": "use",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 55
         },
         {
             "Key": "Construct",
@@ -43,7 +46,8 @@
             "Required": true,
             "Description": "The type of structure to construct,",
             "Variable": "construct",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 0
         },
         {
             "Key": "Health",
@@ -53,7 +57,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
             "DefaultValue": 0,
             "Required": true,
-            "MinimumExclusive": 0
+            "MinimumExclusive": 0,
+            "Rarity": 0
         },
         {
             "Key": "Range",
@@ -63,7 +68,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
             "DefaultValue": 0.0,
             "Required": true,
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 0
         },
         {
             "Key": "Explosion",
@@ -75,7 +81,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "Effect played when this structure is destroyed.",
             "Variable": "explosionGuid",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 1
         },
         {
             "Key": "Can_Be_Damaged",
@@ -83,7 +90,8 @@
             "DefaultValue": true,
             "Description": "If this structure is damagable.",
             "Variable": "canBeDamaged",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 15
         },
         {
             "Key": "Eligible_For_Pooling",
@@ -91,7 +99,8 @@
             "DefaultValue": true,
             "Description": "If this structure can be pooled (reused).",
             "Variable": "eligibleForPooling",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 20
         },
         {
             "Key": "Requires_Pillars",
@@ -122,7 +131,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "Vulnerable",
@@ -130,7 +140,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this structure can be damaged by weapons that don't have the @(SDG.Unturned.ItemWeaponAsset, Assembly-CSharp::Invulnerable) flag.",
             "Variable": "isVulnerable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 5
         },
         {
             "Key": "Unrepairable",
@@ -138,7 +149,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this structure can not be repaired by melee items such as the Blowtorch.",
             "Variable": "isRepairable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 5
         },
         {
             "Key": "Proof_Explosion",
@@ -146,7 +158,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this structure is immune to explosion damage.",
             "Variable": "proofExplosion",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Unpickupable",
@@ -154,7 +167,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this structure can't be salvaged.",
             "Variable": "isUnpickupable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Salvage_Duration_Multiplier",
@@ -162,7 +176,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier for the amount of time it takes to salvage this structure.",
             "Variable": "salvageDurationMultiplier",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 25
         },
         {
             "Key": "Unsalvageable",
@@ -170,7 +185,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this structure will not drop items when salvaged.",
             "Variable": "isSalvageable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Unsaveable",
@@ -178,7 +194,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this structure will not be saved when the world is saved.",
             "Variable": "isSaveable",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 7
         },
         {
             "Key": "Armor_Tier",
@@ -208,7 +225,8 @@
             ],
             "Description": "Indicates which armor multiplier this structure uses from the gameplay configuration file.",
             "Variable": "armorTier",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
+            "Rarity": 4
         },
         {
             "Key": "Foliage_Cut_Radius",
@@ -217,7 +235,8 @@
             "Variable": "foliageCutRadius",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/structure-asset.html#structure-asset-properties",
             "DefaultValue": 6.0,
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 12
         },
         {
             "Key": "Terrain_Test_Height",
@@ -249,7 +268,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 35
         }
     ],
     "Types":

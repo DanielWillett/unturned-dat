@@ -1,4 +1,4 @@
-// udat-type: UnturnedDat.Data.Types.Orderfile, UnturnedAssetSpec
+// udat-type: UnturnedDat.Data.Types.OrderfileListElementType, DanielWillett.UnturnedDat
 
 // Format:
 //   Each type has a list of property names. An unqoted '_' indicates a blank line.

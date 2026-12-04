@@ -2274,6 +2274,13 @@
                 {
                     "type": [ "boolean", "null" ],
                     "description": "For config data, whether or not the property is decorated with the [ConfigWarnIfTrue] attribute, meaning a value of true will show a warning in the server menu."
+                },
+                "Rarity":
+                {
+                    "type": [ "integer", "null" ],
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "How rare is it to use this property? Higher values are less common."
                 }
             },
             "required": [ "Key", "Type" ]

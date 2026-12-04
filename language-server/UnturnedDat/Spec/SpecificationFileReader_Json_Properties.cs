@@ -149,7 +149,7 @@ partial class SpecificationFileReader
             if (!Enum.TryParse(element.GetString(), out AssetDatPropertyPositionExpectation assetPosition))
             {
                 throw new JsonException(
-                    string.Format(Resources.JsonException_FailedToParseEnum, nameof(LegacyExpansionFilter), element.GetString(), $"{owner.FullName}.{key}.KeyLegacyExpansionFilter")
+                    string.Format(Resources.JsonException_FailedToParseEnum, nameof(AssetDatPropertyPositionExpectation), element.GetString(), $"{owner.FullName}.{key}.AssetPosition")
                 );
             }
 
@@ -215,6 +215,21 @@ partial class SpecificationFileReader
         if (root.TryGetProperty("ConfigWarnIfTrue", out element) && element.ValueKind != JsonValueKind.Null)
         {
             property.ServerMenuWarnsForTrueValues = element.GetBoolean();
+        }
+
+        if (root.TryGetProperty("Rarity", out element) && element.ValueKind != JsonValueKind.Null)
+        {
+            const int minRarity = 0, maxRarity = 100;
+
+            int rarity = element.GetInt32();
+            if (rarity is > maxRarity or < minRarity)
+            {
+                throw new JsonException(
+                    string.Format(Resources.JsonException_RarityOutOfRange, $"{owner.FullName}.{key}.Rarity", minRarity, maxRarity)
+                );
+            }
+
+            property.Rarity = rarity;
         }
 
         ReadCommonProperties(property, in root, owner, key, false);

@@ -6,6 +6,7 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server.Capabilities;
+using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Protocol;
@@ -98,20 +99,7 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
     public Task<Unit> Handle(DidOpenTextDocumentParams request, CancellationToken cancellationToken)
     {
         //_logger.LogInformation("Received didOpenTextDocument: {0}", request.TextDocument.Uri);
-        OpenedFile file = _fileTracker.Files.AddOrUpdate(request.TextDocument.Uri,
-            u =>
-            {
-                OpenedFile file = _fileTracker.CreateFile(u, request.TextDocument.Text);
-                file.Version = request.TextDocument.Version;
-                return file;
-            },
-            (_, v) =>
-            {
-                v.SetFullText(request.TextDocument.Text);
-                v.Version = request.TextDocument.Version;
-                return v;
-            }
-        );
+        OpenedFile file = _fileTracker.GetOrAddFile(request.TextDocument.Uri, request.TextDocument.Version, request.TextDocument.Text, out _);
 
         file.RecalculateTypeInfo();
 
@@ -124,7 +112,7 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
     {
         //_logger.LogInformation("Received didChangeTextDocument: {0}", request.TextDocument.Uri);
 
-        if (!_fileTracker.Files.TryGetValue(request.TextDocument.Uri, out OpenedFile? file))
+        if (!_fileTracker.TryGetFile(request.TextDocument.Uri, out OpenedFile? file))
             return Unit.Task;
 
         try
@@ -185,7 +173,7 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
                 _logger.LogError("File not found or couldn't be read.");
             }
 
-            if (_fileTracker.Files.TryGetValue(document, out OpenedFile? file))
+            if (_fileTracker.TryGetFile(document, out OpenedFile? file))
             {
                 file.SetFullText(response.Text);
                 file.Version = response.Version;
@@ -203,9 +191,8 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
     public Task<Unit> Handle(DidCloseTextDocumentParams request, CancellationToken cancellationToken)
     {
         //_logger.LogInformation("Received didCloseTextDocument: {0}", request.TextDocument.Uri);
-        if (_fileTracker.Files.TryRemove(request.TextDocument.Uri, out OpenedFile? file))
+        if (_fileTracker.TryRemoveFile(request.TextDocument.Uri, out OpenedFile? file))
         {
-            file.Dispose();
             _cacheProvider.RemoveModel(file.File);
             FileRemoved?.Invoke(file);
         }
@@ -218,35 +205,26 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
         if (request.Text == null)
             return Unit.Task;
 
-        bool added = false;
         //_logger.LogInformation("Received didSaveTextDocument: {0}", request.TextDocument.Uri);
-        OpenedFile file = _fileTracker.Files.AddOrUpdate(request.TextDocument.Uri,
-            u =>
-            {
-                OpenedFile v = _fileTracker.CreateFile(u, request.Text);
-                if (request.TextDocument is OptionalVersionedTextDocumentIdentifier o)
-                    v.Version = o.Version;
-                else if (request.TextDocument is VersionedTextDocumentIdentifier t)
-                    v.Version = t.Version;
-                added = true;
-                return v;
-            },
-            (_, v) =>
-            {
-                v.SetFullText(request.Text);
-                if (request.TextDocument is OptionalVersionedTextDocumentIdentifier o)
-                    v.Version = o.Version;
-                else if (request.TextDocument is VersionedTextDocumentIdentifier t)
-                    v.Version = t.Version;
-                added = false;
-                return v;
-            }
-        );
+
+        int? version = request.TextDocument switch
+        {
+            OptionalVersionedTextDocumentIdentifier o => o.Version,
+            VersionedTextDocumentIdentifier v => v.Version,
+            _ => null
+        };
+
+        OpenedFile file = _fileTracker.GetOrAddFile(request.TextDocument.Uri, version, request.Text, out bool added);
         
         if (added)
             FileAdded?.Invoke(file);
         else
             ContentUpdated?.Invoke(file);
         return Unit.Task;
+    }
+
+    public int ForEachOpenFile<TState>(ref TState state, ForEachFileWhileHandle<TState> action)
+    {
+        return _fileTracker.ForEachOpenFile(ref state, action);
     }
 }

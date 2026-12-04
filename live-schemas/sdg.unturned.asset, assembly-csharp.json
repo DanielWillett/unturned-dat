@@ -13,7 +13,8 @@
             "Description": "Globally unique identifier for this asset.",
             "Required": true,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-definitions.html#header",
-            "AssetPosition": "MetadataOnlyIfExistsOtherwiseRoot"
+            "AssetPosition": "MetadataOnlyIfExistsOtherwiseRoot",
+            "Rarity": 0
         },
         {
             "Key": "Type",
@@ -27,21 +28,24 @@
             "Description": "Type of Asset to create.",
             "Required": true,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-definitions.html#header",
-            "AssetPosition": "MetadataOnlyIfExistsOtherwiseAssetData"
+            "AssetPosition": "MetadataOnlyIfExistsOtherwiseAssetData",
+            "Rarity": 0
         },
         {
             "Key": "Metadata",
             "Type": "Any",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-definitions.html",
             "Description": "Optional section for asset metadata, including the GUID and asset type.",
-            "AssetPosition": "Root"
+            "AssetPosition": "Root",
+            "Rarity": 3
         },
         {
             "Key": "Asset",
             "Type": "Any",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-definitions.html",
             "Description": "Optional section for other asset properties.",
-            "AssetPosition": "Root"
+            "AssetPosition": "Root",
+            "Rarity": 3
         },
         {
             "Key": "ID",
@@ -49,7 +53,8 @@
             "Variable": "id",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-definitions.html#body",
             "Description": "Short ID unique to this asset's category.",
-            "DefaultValue": 0
+            "DefaultValue": 0,
+            "Rarity": 0
         },
         {
             "Key": "Ignore_NPOT",
@@ -57,7 +62,8 @@
             "Variable": "ignoreNPOT",
             "Description": "Should texture non-power-of-two warnings be ignored?",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-validation.html#asset-validation",
-            "DefaultValue": false
+            "DefaultValue": false,
+            "Rarity": 90
         },
         {
             "Key": "Ignore_TexRW",
@@ -65,21 +71,24 @@
             "Variable": "ignoreTextureReadable",
             "Description": "Should read/write texture warnings be ignored?",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-validation.html#asset-validation",
-            "DefaultValue": false
+            "DefaultValue": false,
+            "Rarity": 90
         },
         {
             "Key": "Master_Bundle_Override",
             "Type": "MasterBundleName",
             "Description": "Override which .masterbundle file this asset uses.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-bundles.html#file-setup",
-            "DefaultValue": null
+            "DefaultValue": null,
+            "Rarity": 75
         },
         {
             "Key": "Exclude_From_Master_Bundle",
             "Type": "Flag",
             "Description": "Indicates that this asset should skip loading from a master bundle and look for a legacy bundle instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-bundles.html#file-setup",
-            "DefaultValue": false
+            "DefaultValue": false,
+            "Rarity": 25
         },
         {
             "Key": "Bundle_Override_Path",
@@ -87,7 +96,8 @@
             "Description": "Override which .unity3d file this asset uses.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-bundles.html#file-setup",
             "DefaultValue": null,
-            "Version": "o:3.24.0.0"
+            "Version": "o:3.24.0.0",
+            "Rarity": 90
         },
         {
             "Key": "Bundle_Path_Include_Filename",
@@ -95,7 +105,8 @@
             "Description": "Includes the file name in the bundle path, so if you have an asset that isn't in it's own folder, use this property for the correct bundle path.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-bundles.html#file-setup",
             "DefaultValue": false,
-            "ExclusiveWith": [ "Bundle_Override_Path" ]
+            "ExclusiveWith": [ "Bundle_Override_Path" ],
+            "Rarity": 25
         },
         {
             "Key": "Asset_Bundle_Version",
@@ -103,7 +114,8 @@
             "Description": "Defines which asset bundle version to use for this asset's legacy bundle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/asset-bundles.html#file-setup",
             "DefaultValue": 1,
-            "Version": "o:3.16.3.0"
+            "Version": "o:3.16.3.0",
+            "Rarity": 90
         },
         {
             "Key": "Enable_Shader_Consolidation",
@@ -133,7 +145,8 @@
                     "Value": false
                 }
             ],
-            "Version": "o:3.26.2.0"
+            "Version": "o:3.26.2.0",
+            "Rarity": 90
         },
         {
             "Key": "Disable_Shader_Consolidation",
@@ -163,7 +176,8 @@
                     "Value": true
                 }
             ],
-            "Version": "o:3.26.2.0"
+            "Version": "o:3.26.2.0",
+            "Rarity": 90
         },
         {
             "Key": "Keep_Localization_Loaded",
@@ -171,7 +185,8 @@
             "DefaultValue": false,
             "Description": "Whether or not to keep localization data loaded for this asset. This is used to make sure NPC hints are translated on the client and not shown in the server's language.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#hint",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 70
         }
     ],
     "Types":
@@ -841,7 +856,8 @@
                     "Type": "SDG.Unturned.ENPCConditionType, Assembly-CSharp",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
                     "Required": true,
-                    "SubtypeSwitch": "CorrespondingType"
+                    "SubtypeSwitch": "CorrespondingType",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -849,7 +865,8 @@
                     "Description": "Sets this condition back to default when met.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
                     "DefaultValue": false,
-                    "Variable": "shouldReset"
+                    "Variable": "shouldReset",
+                    "Rarity": 15
                 },
                 {
                     "Key": "Logic",
@@ -857,7 +874,8 @@
                     "Description": "Defines how to compare some property with a given value.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
                     "DefaultValue": "NONE",
-                    "Variable": "logicType"
+                    "Variable": "logicType",
+                    "Rarity": 0
                 },
                 {
                     "Key": "TextId",
@@ -872,7 +890,8 @@
                     "Description": "The localization key for the 'Text' property for this condition in the localization file for this asset.",
                     "Variable": "text",
                     "KeyLegacyExpansionFilter": "Modern",
-                    "Version": "3.25.4.0"
+                    "Version": "3.25.4.0",
+                    "Rarity": 0
                 },
                 {
                     "Key": "UI_Requirements",
@@ -885,7 +904,8 @@
                     "ValueTemplateGroupReference": "#This.Indices[0]{\"PreventSelfReference\":true}",
                     "DefaultValue": [ ],
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
-                    "Variable": "uiRequirementIndices"
+                    "Variable": "uiRequirementIndices",
+                    "Rarity": 50
                 }
             ],
             "Localization":
@@ -903,7 +923,8 @@
                     "DefaultValue": "#Self.Key",
                     "Description": "Text used for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
-                    "Variable": "text"
+                    "Variable": "text",
+                    "Rarity": 0
                 }
             ]
         },
@@ -921,7 +942,8 @@
                     "DefaultValue": 0,
                     "Description": "Target experience.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#experience",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -939,7 +961,8 @@
                     "DefaultValue": 0,
                     "Description": "Target reputation.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#reputation",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -962,7 +985,8 @@
                     "Description": "The ID of the flag to check.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-bool",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -971,7 +995,8 @@
                     "Description": "The value to compare the flag to. Note that a value of 1 is stored in the flag as 'true' and all other values are considered 'false'.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-bool",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Allow_Unset",
@@ -979,7 +1004,8 @@
                     "DefaultValue": false,
                     "Description": "If this condition will be met if the flag has not been set.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-bool",
-                    "Variable": "allowUnset"
+                    "Variable": "allowUnset",
+                    "Rarity": 20
                 }
             ]
         },
@@ -998,7 +1024,8 @@
                     "Description": "The ID of the flag to check.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-short",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1007,7 +1034,8 @@
                     "Description": "The value to compare the flag to.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-short",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Allow_Unset",
@@ -1015,7 +1043,8 @@
                     "DefaultValue": false,
                     "Description": "If this condition will be met if the flag has not been set.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#flag-short",
-                    "Variable": "allowUnset"
+                    "Variable": "allowUnset",
+                    "Rarity": 20
                 }
             ]
         },
@@ -1038,7 +1067,8 @@
                     "Description": "The GUID or ID of the quest to check.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#quest",
                     "Required": true,
-                    "Variable": "questGuid"
+                    "Variable": "questGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Status",
@@ -1054,7 +1084,8 @@
                             "Value": true
                         }
                     ],
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Ignore_NPC",
@@ -1069,7 +1100,8 @@
                             "Value": false
                         }
                     ],
-                    "Variable": "ignoreNPC"
+                    "Variable": "ignoreNPC",
+                    "Rarity": 10
                 }
             ]
         },
@@ -1087,7 +1119,8 @@
                     "Description": "The skillset the player must have selected to meet this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#skillset",
                     "Required": true,
-                    "Variable": "skillset"
+                    "Variable": "skillset",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1114,7 +1147,8 @@
                     "Description": "The GUID or ID of the quest to check.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#item",
                     "Required": true,
-                    "Variable": "itemGuid"
+                    "Variable": "itemGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Amount",
@@ -1123,7 +1157,8 @@
                     "Description": "The GUID or ID of the quest to check.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#item",
                     "Required": true,
-                    "Variable": "itemGuid"
+                    "Variable": "itemGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
@@ -1156,7 +1191,8 @@
                                 "Comparand": "GREATER_THAN_OR_EQUAL_TO"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 0
                 }
             ]
         },
@@ -1175,7 +1211,8 @@
                     "Description": "The flag to use to track zombie kills for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1184,7 +1221,8 @@
                     "Description": "Target number of zombie kills.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Zombie",
@@ -1193,7 +1231,8 @@
                     "Description": "Type of zombie required.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
                     "Required": true,
-                    "Variable": "zombie"
+                    "Variable": "zombie",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Spawn_Quantity",
@@ -1220,7 +1259,8 @@
                         }
                     ],
                     "Variable": "spawnQuantity",
-                    "Version": "o:3.23.9.1"
+                    "Version": "o:3.23.9.1",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Spawn",
@@ -1252,7 +1292,8 @@
                             }
                         }
                     ],
-                    "Variable": "spawn"
+                    "Variable": "spawn",
+                    "Rarity": 5
                 },
                 {
                     "Key": "Nav",
@@ -1260,7 +1301,8 @@
                     "DefaultValue": 255,
                     "Description": "A reference to a navmesh placed in the map editor. A value of 255 allows the zombie to be killed anywhere.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
-                    "Variable": "nav"
+                    "Variable": "nav",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Radius",
@@ -1270,7 +1312,8 @@
                     "Except": [ 0, -1 ],
                     "Description": "The maximum distance around players where, when a zombie is killed, it will count towards this condition. Note that the @Nav property still has to be respected. Values <= 0.1 are considered infinite.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
-                    "Variable": "sqrRadius"
+                    "Variable": "sqrRadius",
+                    "Rarity": 3
                 },
                 {
                     "Key": "MinRadius",
@@ -1278,7 +1321,8 @@
                     "DefaultValue": 0,
                     "Description": "The minimum distance away a zombie must be when its killed to count towards this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
-                    "Variable": "sqrMinRadius"
+                    "Variable": "sqrMinRadius",
+                    "Rarity": 3
                 },
                 {
                     "Key": "LevelTableOverride",
@@ -1288,7 +1332,8 @@
                     "Except": [ -1 ],
                     "Description": "ID of a zombie type shown in the level editor. This is the number listed in parenthesis in the zombie spawns tab of the map editor.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-zombie",
-                    "Variable": "sqrMinRadius"
+                    "Variable": "sqrMinRadius",
+                    "Rarity": 10
                 },
                 {
                     "Key": "Logic",
@@ -1311,7 +1356,8 @@
                     "Description": "The flag to use to track horde beacons for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-horde",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1320,7 +1366,8 @@
                     "Description": "Target number of horde beacons completed.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-horde",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Nav",
@@ -1330,7 +1377,8 @@
                     "Description": "A reference to a navmesh placed in the map editor.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-horde",
                     "Required": true,
-                    "Variable": "nav"
+                    "Variable": "nav",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
@@ -1354,7 +1402,8 @@
                     "Description": "The flag to use to track animal kills for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-animal",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1363,7 +1412,8 @@
                     "Description": "Target number of animal kills.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-animal",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Animal",
@@ -1376,7 +1426,8 @@
                     "Description": "A reference to a navmesh placed in the map editor.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-animal",
                     "Required": true,
-                    "Variable": "animal"
+                    "Variable": "animal",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
@@ -1399,7 +1450,8 @@
                     "Description": "The left hand side flag to use to be compared in this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#compare-flags",
                     "Required": true,
-                    "Variable": "flag_A_ID"
+                    "Variable": "flag_A_ID",
+                    "Rarity": 0
                 },
                 {
                     "Key": "B_ID",
@@ -1408,7 +1460,8 @@
                     "Description": "The right hand side flag to use to be compared in this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#compare-flags",
                     "Required": true,
-                    "Variable": "flag_B_ID"
+                    "Variable": "flag_B_ID",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Allow_A_Unset",
@@ -1416,7 +1469,8 @@
                     "DefaultValue": false,
                     "Description": "If this condition will be met if the flag for @A_ID has not been set.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#compare-flags",
-                    "Variable": "allowFlag_A_Unset"
+                    "Variable": "allowFlag_A_Unset",
+                    "Rarity": 20
                 },
                 {
                     "Key": "Allow_B_Unset",
@@ -1424,7 +1478,8 @@
                     "DefaultValue": false,
                     "Description": "If this condition will be met if the flag for @B_ID has not been set.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#compare-flags",
-                    "Variable": "allowFlag_B_Unset"
+                    "Variable": "allowFlag_B_Unset",
+                    "Rarity": 20
                 }
             ]
         },
@@ -1446,7 +1501,8 @@
                     "Description": "The target time as the number of seconds past midnight, from 0 to 86400.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#time-of-day",
                     "Required": true,
-                    "Variable": "second"
+                    "Variable": "second",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1472,7 +1528,8 @@
                     "Description": "The target player health from 0 to 100.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-health",
                     "Required": true,
-                    "Variable": "health"
+                    "Variable": "health",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1498,7 +1555,8 @@
                     "Description": "The target player food from 0 to 100.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-food",
                     "Required": true,
-                    "Variable": "food"
+                    "Variable": "food",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1524,7 +1582,8 @@
                     "Description": "The target player water from 0 to 100.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-water",
                     "Required": true,
-                    "Variable": "water"
+                    "Variable": "water",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1550,7 +1609,8 @@
                     "Description": "The target player immunity from 0 to 100.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-virus",
                     "Required": true,
-                    "Variable": "virus"
+                    "Variable": "virus",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1574,13 +1634,15 @@
                     "Description": "The target holiday.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#holiday",
                     "Required": true,
-                    "Variable": "holiday"
+                    "Variable": "holiday",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
                     "RequireOverride": true,
                     "Type": "SDG.Unturned.ENPCLogicType, Assembly-CSharp",
-                    "DefaultValue": "EQUAL"
+                    "DefaultValue": "EQUAL",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1603,7 +1665,8 @@
                     "Description": "The flag to use to track player kills for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-player",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1612,7 +1675,8 @@
                     "Description": "Target number of player kills.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-player",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
@@ -1635,7 +1699,8 @@
                     "Description": "The flag to use to track object destructions for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-object",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1644,7 +1709,8 @@
                     "Description": "Target number of object destructions.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-object",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Object",
@@ -1657,7 +1723,8 @@
                     "Description": "The object that needs to be destroyed.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-object",
                     "Required": true,
-                    "Variable": "objectGuid"
+                    "Variable": "objectGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Nav",
@@ -1665,7 +1732,8 @@
                     "DefaultValue": 255,
                     "Description": "A reference to a navmesh placed in the map editor. A value of 255 allows the object to be destroyed anywhere.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-object",
-                    "Variable": "nav"
+                    "Variable": "nav",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Logic",
@@ -1692,7 +1760,8 @@
                     "Description": "The currency type to count.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#currency",
                     "Required": true,
-                    "Variable": "currency"
+                    "Variable": "currency",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1701,7 +1770,8 @@
                     "Description": "Target amount of currency.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#currency",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 }
             ]
         },
@@ -1720,7 +1790,8 @@
                     "Description": "The flag to use to track resource destructions for this condition.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-tree",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1729,7 +1800,8 @@
                     "Description": "Target number of resource destructions.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-tree",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Tree",
@@ -1742,7 +1814,8 @@
                     "Description": "The resource that needs to be destroyed.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#kills-tree",
                     "Required": true,
-                    "Variable": "treeGuid"
+                    "Variable": "treeGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
@@ -1768,7 +1841,8 @@
                     "Description": "The weather type to look for.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#weather-status",
                     "Required": true,
-                    "Variable": "weather"
+                    "Variable": "weather",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1777,7 +1851,8 @@
                     "Description": "Expected state of the expected weather.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#weather-status",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1803,7 +1878,8 @@
                     "Description": "The weather type to look for.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#weather-blend-alpha",
                     "Required": true,
-                    "Variable": "weather"
+                    "Variable": "weather",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -1814,7 +1890,8 @@
                     "Description": "A percentage (0-1) of how far a weather type has transitioned in. For example: 100% when fully active, 0% when not active, somewhere in-between while transitioning in or out.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#weather-blend-alpha",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1836,7 +1913,8 @@
                     "Description": "If having a full moon should satisfy this condition instead of not having one.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#is-full-moon",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Logic",
@@ -1862,7 +1940,8 @@
                     "Description": "Target day count.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#date-counter",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Divisor",
@@ -1871,7 +1950,8 @@
                     "Description": "Divides the current day count by this number, then uses the remainder to compare with @Value. See the documentation for more info.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#date-counter",
                     "Required": true,
-                    "Variable": "divisor"
+                    "Variable": "divisor",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1896,7 +1976,8 @@
                     "Description": "The target player stamina from 0 to 100.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html#player-life-stamina",
                     "Required": true,
-                    "Variable": "stamina"
+                    "Variable": "stamina",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -1918,7 +1999,8 @@
                     "DefaultValue": null,
                     "Description": "The unique ID of the overlap volume (`NPCOverlapVolume`) to count players in.",
                     "Required": true,
-                    "Variable": "VolumeId"
+                    "Variable": "VolumeId",
+                    "Rarity": 0
                 },
                 {
                     "Key": "PlayerCount",
@@ -1928,7 +2010,8 @@
                     "DefaultValue": 0,
                     "Description": "The target number of players overlapping the volume referenced by @VolumeID.",
                     "Required": true,
-                    "Variable": "PlayerCount"
+                    "Variable": "PlayerCount",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Reset",
@@ -2143,7 +2226,8 @@
                     "Key": "Type",
                     "Type": "SDG.Unturned.ENPCRewardType, Assembly-CSharp",
                     "Required": true,
-                    "SubtypeSwitch": "CorrespondingType"
+                    "SubtypeSwitch": "CorrespondingType",
+                    "Rarity": 0
                 },
                 {
                     "Key": "TextId",
@@ -2156,7 +2240,8 @@
                     "Description": "The localization key for the 'Text' property for this reward in the localization file for this asset.",
                     "Variable": "text",
                     "KeyLegacyExpansionFilter": "Modern",
-                    "Version": "3.25.4.0"
+                    "Version": "3.25.4.0",
+                    "Rarity": 0
                 },
                 {
                     "Key": "GrantDelaySeconds",
@@ -2165,14 +2250,16 @@
                     "MinimumExclusive": 0,
                     "Except": [ -1 ],
                     "DefaultValue": -1,
-                    "Variable": "grantDelaySeconds"
+                    "Variable": "grantDelaySeconds",
+                    "Rarity": 2
                 },
                 {
                     "Key": "GrantDelayApplyWhenInterrupted",
                     "Type": "Boolean",
                     "Description": "Indicates that the delay will be skipped and applied immediately when the player dies or disconnects.",
                     "DefaultValue": false,
-                    "Variable": "grantDelayApplyWhenInterrupted"
+                    "Variable": "grantDelayApplyWhenInterrupted",
+                    "Rarity": 50
                 }
             ],
             "Localization":
@@ -2189,7 +2276,8 @@
                     "DefaultValue": "#Self.Key",
                     "Description": "Text used for this reward.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html",
-                    "Variable": "text"
+                    "Variable": "text",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2208,7 +2296,8 @@
                     "Description": "The amount of experience to give the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#experience",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2227,7 +2316,8 @@
                     "Description": "The amount of reputation to give the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#reputation",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2245,7 +2335,8 @@
                     "Description": "The ID of the flag to modify.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-bool",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -2254,7 +2345,8 @@
                     "Description": "The value to set the flag to. Note that 'true' is 1 and all other values are 'false' (defaulting to 0).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-bool",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2366,7 +2458,8 @@
                     "Description": "The ID of the flag to modify.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -2375,7 +2468,8 @@
                     "Description": "The value to modify the flag by.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Modification",
@@ -2384,7 +2478,8 @@
                     "Required": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short",
                     "Description": "The operation to perform on the flag.",
-                    "Variable": "modificationType"
+                    "Variable": "modificationType",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2402,7 +2497,8 @@
                     "Description": "The ID of the flag to modify.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short-random",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Min_Value",
@@ -2412,7 +2508,8 @@
                     "Description": "The inclusive minimum of the range of values to modify the flag by.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short-random",
                     "Required": true,
-                    "Variable": "minValue"
+                    "Variable": "minValue",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Max_Value",
@@ -2422,7 +2519,8 @@
                     "Description": "The inclusive maximum of the range of values to modify the flag by.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short-random",
                     "Required": true,
-                    "Variable": "maxValue"
+                    "Variable": "maxValue",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Modification",
@@ -2431,7 +2529,8 @@
                     "Required": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-short-random",
                     "Description": "The operation to perform on the flag.",
-                    "Variable": "modificationType"
+                    "Variable": "modificationType",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2453,7 +2552,8 @@
                     "Description": "The quest to give the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#quest",
                     "Required": true,
-                    "Variable": "questGuid"
+                    "Variable": "questGuid",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2476,7 +2576,8 @@
                     "Description": "The item to give the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item",
                     "Required": true,
-                    "Variable": "itemGuid"
+                    "Variable": "itemGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Amount",
@@ -2485,16 +2586,17 @@
                     "Required": true,
                     "Description": "The number of items to spawn.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item",
-                    "Variable": "amount"
+                    "Variable": "amount",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Auto_Equip",
                     "Type": "Boolean",
                     "DefaultValue": false,
-                    "Required": true,
                     "Description": "If the item should be equipped automatically if possible. Will only happen if there isn't already another item equipped.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item",
-                    "Variable": "shouldAutoEquip"
+                    "Variable": "shouldAutoEquip",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Sight",
@@ -2518,7 +2620,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Tactical",
@@ -2542,7 +2645,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Grip",
@@ -2566,7 +2670,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Barrel",
@@ -2590,7 +2695,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Magazine",
@@ -2614,7 +2720,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Ammo",
@@ -2637,14 +2744,16 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Origin",
                     "Type": "SDG.Unturned.EItemOrigin, Assembly-CSharp",
                     "DefaultValue": "CRAFT",
                     "Description": "The origin to spawn items with, which will change the quality and state of items when they're spawned in.",
-                    "Variable": "origin"
+                    "Variable": "origin",
+                    "Rarity": 10
                 }
             ]
         },
@@ -2667,7 +2776,8 @@
                     "Description": "The spawn table to pull items from.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item-random",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Amount",
@@ -2676,23 +2786,25 @@
                     "Required": true,
                     "Description": "The number of items to spawn.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item",
-                    "Variable": "amount"
+                    "Variable": "amount",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Auto_Equip",
                     "Type": "Boolean",
                     "DefaultValue": false,
-                    "Required": true,
                     "Description": "If the item should be equipped automatically if possible. Will only happen if there isn't already another item equipped.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#item",
-                    "Variable": "shouldAutoEquip"
+                    "Variable": "shouldAutoEquip",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Origin",
                     "Type": "SDG.Unturned.EItemOrigin, Assembly-CSharp",
                     "DefaultValue": "CRAFT",
                     "Description": "The origin to spawn items with, which will change the quality and state of items when they're spawned in.",
-                    "Variable": "origin"
+                    "Variable": "origin",
+                    "Rarity": 10
                 }
             ]
         },
@@ -2710,7 +2822,8 @@
                     "Description": "The achievement to be given to the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#achievement",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2733,7 +2846,8 @@
                     "Description": "The achievement to be given to the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#vehicle",
                     "Required": true,
-                    "Variable": "VehicleGuid"
+                    "Variable": "VehicleGuid",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Spawnpoint",
@@ -2742,7 +2856,8 @@
                     "Description": "The ID of the spawnpoint node to spawn the vehicle at in the map editor.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#vehicle",
                     "Required": true,
-                    "Variable": "spawnpoint"
+                    "Variable": "spawnpoint",
+                    "Rarity": 0
                 },
                 {
                     "Key": "PaintColor",
@@ -2750,7 +2865,8 @@
                     "DefaultValue": null,
                     "Description": "The optional color of the vehicle.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#vehicle",
-                    "Variable": "paintColor"
+                    "Variable": "paintColor",
+                    "Rarity": 30
                 }
             ]
         },
@@ -2768,7 +2884,8 @@
                     "Description": "The ID of the spawnpoint node to teleport the player to in the map editor.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#teleport",
                     "Required": true,
-                    "Variable": "spawnpoint"
+                    "Variable": "spawnpoint",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2786,7 +2903,8 @@
                     "Description": "Unique ID of the event to broadcast. This can be picked up by plugins or using the NPC Gloabl Event component.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/mod-hooks.html#npc-global-event-hook",
                     "Required": true,
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 },
                 {
                     "Key": "InstigatorOnly",
@@ -2795,7 +2913,8 @@
                     "Description": "This event will only be replicated to the player who triggered the interaction. Takes priority over @Replicate.",
                     "Docs": "https://docs.smartlydressedgames.com/en/latest/npcs/rewards.html#event",
                     "Variable": "ReplicationMode",
-                    "Version": "3.25.10.0"
+                    "Version": "3.25.10.0",
+                    "Rarity": 60
                 },
                 {
                     "Key": "Replicate",
@@ -2819,7 +2938,8 @@
                     "Docs": "https://docs.smartlydressedgames.com/en/latest/npcs/rewards.html#event",
                     "Variable": "ShouldReplicate",
                     "ExclusiveWith": [ "InstigatorOnly" ],
-                    "Version": "3.25.10.0"
+                    "Version": "3.25.10.0",
+                    "Rarity": 60
                 }
             ]
         },
@@ -2839,7 +2959,8 @@
                     "Description": "ID of the flag to apply math to.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-math",
                     "Required": true,
-                    "Variable": "flag_A_ID"
+                    "Variable": "flag_A_ID",
+                    "Rarity": 0
                 },
                 {
                     "Key": "B_ID",
@@ -2849,7 +2970,8 @@
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-math",
                     "Variable": "flag_B_ID",
                     "ExclusiveWith": [ "B_Value" ],
-                    "Required": "#B_Value.Excluded"
+                    "Required": "#B_Value.Excluded",
+                    "Rarity": 0
                 },
                 {
                     "Key": "B_Value",
@@ -2859,7 +2981,8 @@
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-math",
                     "Variable": "defaultFlag_B_Value",
                     "ExclusiveWith": [ "B_ID" ],
-                    "Required": "#B_ID.Excluded"
+                    "Required": "#B_ID.Excluded",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Operation",
@@ -2868,7 +2991,8 @@
                     "Description": "Type of operation to perform on @A_ID.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-math",
                     "Variable": "operationType",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "TextFormat",
@@ -2877,7 +3001,8 @@
                     "Description": "When set to 'FlagValues', formats flag A value into {0} and flag B value (or default) into {1}.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#flag-math",
                     "Variable": "TextFormatMode",
-                    "Version": "3.25.8.0"
+                    "Version": "3.25.8.0",
+                    "Rarity": 20
                 }
             ]
         },
@@ -2900,7 +3025,8 @@
                     "Description": "Currency type to give the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#currency",
                     "Required": true,
-                    "Variable": "currency"
+                    "Variable": "currency",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Value",
@@ -2909,7 +3035,8 @@
                     "Description": "Amount of currency to give the player.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#currency",
                     "Required": true,
-                    "Variable": "value"
+                    "Variable": "value",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2933,7 +3060,8 @@
                     "Description": "Message to display on the hint popup. Better to store this value in localization instead.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#hint",
                     "Variable": "text",
-                    "ExclusiveWith": [ "TextId" ]
+                    "ExclusiveWith": [ "TextId" ],
+                    "Rarity": 20
                 },
                 {
                     "Key": "Duration",
@@ -2941,7 +3069,8 @@
                     "DefaultValue": 2,
                     "Description": "Number of seconds the hint will stay visible for.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#hint",
-                    "Variable": "duration"
+                    "Variable": "duration",
+                    "Rarity": 2
                 }
             ]
         },
@@ -2958,7 +3087,8 @@
                     "DefaultValue": null,
                     "Description": "The ID of the spawnpoint node to respawn the player at next time they die. Leave blank or exclude to reset the player's next spawnpoint back to a random one.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-spawnpoint",
-                    "Variable": "id"
+                    "Variable": "id",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2979,7 +3109,8 @@
                     "Description": "Applies a change in health to the player, either positive or negative.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-health",
                     "Variable": "value",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3000,7 +3131,8 @@
                     "Description": "Applies a change in food to the player, either positive or negative.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-food",
                     "Variable": "value",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3021,7 +3153,8 @@
                     "Description": "Applies a change in water to the player, either positive or negative.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-water",
                     "Variable": "value",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3042,7 +3175,8 @@
                     "Description": "Applies a change in immunity to the player, either positive or negative.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-virus",
                     "Variable": "value",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3064,7 +3198,8 @@
                     "Description": "A refernce to a reward list asset or a spawn table containing reward lists.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#rewards-list-asset",
                     "Variable": "assetRef",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3082,7 +3217,8 @@
                     "Description": "Whether or not cutscene mode should be active.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#cutscene-mode",
                     "Variable": "value",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3103,7 +3239,8 @@
                     "Description": "Applies a change in stamina to the player, either positive or negative.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#player-life-stamina",
                     "Variable": "value",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -3125,7 +3262,8 @@
                     "Description": "The effect to spawn.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#effect",
                     "Variable": "AssetRef",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "AtPlayerPosition",
@@ -3141,7 +3279,8 @@
                         "Comparand": true
                     },
                     "ExclusiveWith": [ "Spawnpoint" ],
-                    "Version": "3.25.8.4"
+                    "Version": "3.25.8.4",
+                    "Rarity": 30
                 },
                 {
                     "Key": "Spawnpoint",
@@ -3156,7 +3295,8 @@
                         "Operation": "neq",
                         "Comparand": true
                     },
-                    "ExclusiveWith": [ "AtPlayerPosition" ]
+                    "ExclusiveWith": [ "AtPlayerPosition" ],
+                    "Rarity": 2
                 },
                 {
                     "Key": "IsReliable",
@@ -3164,7 +3304,8 @@
                     "DefaultValue": true,
                     "Description": "Guarantees the effect is replicated in multiplayer, where it may be skipped because of packet loss.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#effect",
-                    "Variable": "IsReliable"
+                    "Variable": "IsReliable",
+                    "Rarity": 4
                 },
                 {
                     "Key": "RelevantDistance",
@@ -3174,7 +3315,8 @@
                     "Except": [ -1 ],
                     "Description": "Overrides the default relevant distance of 128m when in multiplayer.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#effect",
-                    "Variable": "OverrideRelevantDistance"
+                    "Variable": "OverrideRelevantDistance",
+                    "Rarity": 3
                 },
                 {
                     "Key": "OnlyRelevantToInstigator",
@@ -3183,7 +3325,8 @@
                     "Description": "Whether or not only the player triggering this reward will see the effect. Takes priority over @RelevantDistance.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html#effect",
                     "Variable": "IsOnlyRelevantToInstigator",
-                    "Version": "3.25.10.0"
+                    "Version": "3.25.10.0",
+                    "Rarity": 10
                 }
             ]
         },
@@ -3207,7 +3350,8 @@
                         "Operation": "eq",
                         "Comparand": true
                     },
-                    "ExclusiveWith": [ "Spawnpoint" ]
+                    "ExclusiveWith": [ "Spawnpoint" ],
+                    "Rarity": 0
                 },
                 {
                     "Key": "Cargo",
@@ -3224,7 +3368,8 @@
                         "Variable": "Use_Random_Airdrop_Node",
                         "Operation": "neq",
                         "Comparand": true
-                    }
+                    },
+                    "Rarity": 0
                 },
                 {
                     "Key": "Spawnpoint",
@@ -3244,7 +3389,8 @@
                             "Key": "Use_Random_Airdrop_Node",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 0
                 }
             ]
         },
@@ -3262,7 +3408,8 @@
                     "DefaultValue": "NONE",
                     "Description": "Type of zombie to spawn.",
                     "Variable": "ZombieSpeciality",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Spawnpoint",
@@ -3270,14 +3417,16 @@
                     "DefaultValue": null,
                     "Description": "ID corresponding one or more spawnpoint nodes placed in the editor to randomly spawn the zombies at.",
                     "Variable": "SpawnpointId",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "LevelTableOverride",
                     "Type": "ZombieTableId",
                     "DefaultValue": -1,
                     "Description": "Unique ID of a zombie type shown in the level editor. If set, the zombie spawned will use that type.",
-                    "Variable": "LevelTableUniqueId"
+                    "Variable": "LevelTableUniqueId",
+                    "Rarity": 10
                 },
                 {
                     "Key": "SpawnQuantity",
@@ -3285,14 +3434,16 @@
                     "DefaultValue": 1,
                     "Minimum": 1,
                     "Description": "Total number of zombies to spawn.",
-                    "Variable": "SpawnQuantity"
+                    "Variable": "SpawnQuantity",
+                    "Rarity": 1
                 },
                 {
                     "Key": "CooldownId",
                     "Type": "ZombieCooldownId",
                     "DefaultValue": null,
                     "Description": "If set, zombies will not spawn unless @CooldownDuration seconds have passed since last run. If @CooldownDuration is not set the cooldown will apply until the next restart.",
-                    "Variable": "CooldownId"
+                    "Variable": "CooldownId",
+                    "Rarity": 5
                 },
                 {
                     "Key": "CooldownDuration",
@@ -3314,7 +3465,8 @@
                                 "Comparand": true
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 5
                 }
             ]
         },
@@ -3331,21 +3483,24 @@
                     "Type": "SDG.Unturned.EZombieSpeciality, Assembly-CSharp",
                     "DefaultValue": "NONE",
                     "Description": "Type of zombie to remove, or @NONE to remove all zombie types.",
-                    "Variable": "ZombieSpeciality"
+                    "Variable": "ZombieSpeciality",
+                    "Rarity": 1
                 },
                 {
                     "Key": "LevelTable",
                     "Type": "ZombieTableId",
                     "DefaultValue": -1,
                     "Description": "Unique ID of a zombie type shown in the level editor. If set, only zombies using this table will be removed.",
-                    "Variable": "LevelTableUniqueId"
+                    "Variable": "LevelTableUniqueId",
+                    "Rarity": 10
                 },
                 {
                     "Key": "Nav",
                     "Type": "NavId",
                     "DefaultValue": 255,
                     "Description": "A reference to a navmesh placed in the map editor where zombies will be removed from. If not set, zombies will be removed from all regions.",
-                    "Variable": "NavmeshIndex"
+                    "Variable": "NavmeshIndex",
+                    "Rarity": 1
                 }
             ]
         },
@@ -3592,7 +3747,8 @@
                     "Required": true,
                     "Description": "The item or spawn table to spawn in. Legacy IDs will be interpreted as items.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties",
-                    "Variable": "assetRef"
+                    "Variable": "assetRef",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Amount",
@@ -3601,7 +3757,8 @@
                     "Minimum": 1,
                     "Description": "The total amount of @Asset items to give. If @Asset is a spawn table, it will be resolved once and the same item will be given this many times.",
                     "Variable": "amount",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Origin",
@@ -3609,7 +3766,8 @@
                     "DefaultValue": "WORLD",
                     "Description": "The origin of the item, which influences the state (attachments, water/fuel level, etc.) of the item when it's spawned in.",
                     "Variable": "origin",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties",
+                    "Rarity": 5
                 }
             ]
         },

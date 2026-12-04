@@ -226,6 +226,13 @@ public class DatProperty : IDatSpecificationObject
     /// <remarks>Corresponds to the <c>ConfigWarnIfTrue</c> property.</remarks>
     public bool ServerMenuWarnsForTrueValues { get; internal set; }
 
+    /// <summary>
+    /// How rare is it to use this property? Valid values are within the range <c>[0, 100]</c>.
+    /// Higher values are less common. For example, <c>GUID</c> would have a rarity of 0, where obscure properties may be closer to 80 or 90.
+    /// </summary>
+    /// <remarks>Used in auto-complete sorting heuristics.</remarks>
+    public int Rarity { get; internal set; } = 50;
+
     internal DatProperty(string key, DatTypeWithProperties owner, JsonElement element, SpecPropertyContext context)
     {
         Key = key;
@@ -557,7 +564,7 @@ public class DatProperty : IDatSpecificationObject
     }
 
     /// <summary>
-    /// Checks whether a not a property name could refer to this property.
+    /// Checks whether a not a property name could refer to this property. Also checks for the <see cref="AssetPosition"/>.
     /// </summary>
     /// <param name="candidateKey">The property name.</param>
     /// <param name="ctx">Workspace context.</param>
@@ -567,6 +574,12 @@ public class DatProperty : IDatSpecificationObject
     /// <returns>Whether or not a key was matched.</returns>
     public virtual bool MatchesKey(string candidateKey, ref FileEvaluationContext ctx, bool isCaseInsensitive, out KeyMatch match)
     {
+        if (this is not DatBundleAsset && !AssetPosition.IsValidPosition(ctx.RootPosition, ctx.FileHasAssetDictionary, ctx.FileHasMetadataDictionary))
+        {
+            match = KeyMatch.None;
+            return false;
+        }
+
         StringComparison comparison = isCaseInsensitive ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         if (Keys.IsDefaultOrEmpty)
         {

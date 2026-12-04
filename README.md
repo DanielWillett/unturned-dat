@@ -154,7 +154,7 @@ This is definately one of the more rediculous parts of the codebase but it conta
 
 The reasoning behind this is it would be very difficult to support different integer types without just doing all math with decimal values, which gets a bit difficult to keep the type correct, and has issues with division.
 
-It has a circular dependency with `UnturnedAssetSpec` so it has to be built twice to get all the features.
+It has a circular dependency with `UnturnedDat` so it has to be built twice to get all the features.
 
 ### [Code Fixes](https://github.com/DanielWillett/unturned-dat/tree/master/language-server/UnturnedDat/CodeFixes)
 Code fixes and quick actions are defined in this folder. [`IPerPropertyCodeFix`](https://github.com/DanielWillett/unturned-dat/blob/master/language-server/UnturnedDat/CodeFixes/System/PerPropertyCodeFix.cs) is a kind of code fix that operates on each property, which provides an optimization where we only have to enumerate all properties once instead of for each code fix that needs it.
@@ -223,7 +223,7 @@ Code style should follow the existing style in the repo.
 * No implicit typing (var, new(), etc).
 * Prefer collection initialization `[ ]`, include spacing between brackets and content (`[ 1, 2, 3 ]`).
 * Don't overcomment, write self-documenting code.
-* All new public members should have XML documenation in `UnturnedAssetSpec`. Use `<see langword="xyz"/>` for keywords.
+* All new public members should have XML documenation in `UnturnedDat`. Use `<see langword="xyz"/>` for keywords.
 * Use `System.Collections.Immutable` for public collections.
 * Use visitors over reflection for invoking generic members from non-generic context. `IType`, `IValue` both have an Accept function that takes a visitor.
 * Use value types for visitors.

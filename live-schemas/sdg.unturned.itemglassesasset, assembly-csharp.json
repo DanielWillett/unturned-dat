@@ -12,7 +12,8 @@
             "DefaultValue": "NONE",
             "Description": "Keeps the player's beard from being hidden while this item is equipped.",
             "Variable": "SDG.Unturned.ItemClothingAsset, Assembly-CSharp::beardVisible",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/glasses-asset.html#glasses-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/glasses-asset.html#glasses-asset-properties",
+            "Rarity": 2
         },
         {
             "Key": "SpotLight_Enabled",
@@ -25,7 +26,8 @@
             {
                 "Key": "Vision",
                 "Value": "HEADLAMP"
-            }
+            },
+            "Rarity": 2
         },
         {
             "Key": "SpotLight_Range",
@@ -38,7 +40,8 @@
             {
                 "Key": "Vision",
                 "Value": "HEADLAMP"
-            }
+            },
+            "Rarity": 2
         },
         {
             "Key": "SpotLight_Angle",
@@ -53,7 +56,8 @@
             {
                 "Key": "Vision",
                 "Value": "HEADLAMP"
-            }
+            },
+            "Rarity": 2
         },
         {
             "Key": "SpotLight_Intensity",
@@ -67,7 +71,8 @@
             {
                 "Key": "Vision",
                 "Value": "HEADLAMP"
-            }
+            },
+            "Rarity": 2
         },
         {
             "Key": "SpotLight_Color",
@@ -85,7 +90,8 @@
             {
                 "Key": "Vision",
                 "Value": "HEADLAMP"
-            }
+            },
+            "Rarity": 2
         },
         {
             "Key": "Nightvision_Color",
@@ -142,7 +148,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Nightvision_Fog_Intensity",
@@ -195,7 +202,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Nightvision_Allowed_In_ThirdPerson",
@@ -204,7 +212,7 @@
             "Description": "Whether or not the night vision works when the player is in third person.",
             "Variable": "isNightvisionAllowedInThirdPerson",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/glasses-asset.html#glasses-asset-properties",
-            "ExclusiveWith": 
+            "ExclusiveWith":
             [
                 {
                     "Key": "Vision",
@@ -225,7 +233,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "Blindfold",
@@ -233,7 +242,8 @@
             "DefaultValue": false,
             "Description": "Blackens the player's screen while this item is equipped.",
             "Variable": "isBlindfold",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/glasses-asset.html#glasses-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/glasses-asset.html#glasses-asset-properties",
+            "Rarity": 3
         }
     ],
     "BundleAssets":

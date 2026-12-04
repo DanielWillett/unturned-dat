@@ -20,7 +20,8 @@
             "DefaultValue": [ ],
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/outfit-asset.html#outfit-properties",
             "Description": "List of clothing items to be worn in the preview image.",
-            "Variable": "itemAssets"
+            "Variable": "itemAssets",
+            "Rarity": 0
         }
     ]
 }

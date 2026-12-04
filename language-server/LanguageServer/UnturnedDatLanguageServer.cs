@@ -13,6 +13,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
 using UnturnedDat.Data;
 using UnturnedDat.Data.CodeFixes;
 using UnturnedDat.Data.Parsing;
@@ -110,6 +111,10 @@ internal sealed class UnturnedDatLanguageServer
 
         _server = await OmniSharp.Extensions.LanguageServer.Server.LanguageServer.From(bldr =>
         {
+            // bldr.OnDidChangeConfiguration(c =>
+            // {
+            //     _logger.LogWarning("Config changed.");
+            // });
 #if ALLOW_TRACE
             bldr.OnSetTrace(trace =>
             {
@@ -127,7 +132,6 @@ internal sealed class UnturnedDatLanguageServer
                 }
             });
 #endif
-
             Console.InputEncoding = Encoding.UTF8;
             Console.OutputEncoding = Encoding.UTF8;
             bldr.ConfigureLogging(logr =>

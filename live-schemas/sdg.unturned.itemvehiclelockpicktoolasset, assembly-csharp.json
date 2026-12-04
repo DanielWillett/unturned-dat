@@ -17,7 +17,8 @@
             "Description": "Effect to play when lockpicking fails.",
             "DefaultValue": null,
             "Variable": "FailureEffect",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/vehicle-lockpick-tool-asset.html#vehicle-lockpick-tool-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/vehicle-lockpick-tool-asset.html#vehicle-lockpick-tool-asset-properties",
+            "Rarity": 6
         },
         {
             "Key": "FailureProbability",
@@ -27,7 +28,8 @@
             "Minimum": 0.0,
             "Maximum": 1.0,
             "Variable": "FailureProbability",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/vehicle-lockpick-tool-asset.html#vehicle-lockpick-tool-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/vehicle-lockpick-tool-asset.html#vehicle-lockpick-tool-asset-properties",
+            "Rarity": 4
         }
     ]
 }

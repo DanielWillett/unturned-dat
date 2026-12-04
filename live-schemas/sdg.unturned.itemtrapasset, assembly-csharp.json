@@ -14,7 +14,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "range2",
             "Required": "@Explosive",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 2
         },
         {
             "Key": "Player_Damage",
@@ -22,7 +23,8 @@
             "DefaultValue": 0.0,
             "Description": "Damage dealt to players caught within the area-of-effect explosion or who collide with the trap.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "playerDamage"
+            "Variable": "playerDamage",
+            "Rarity": 0
         },
         {
             "Key": "Zombie_Damage",
@@ -30,7 +32,8 @@
             "DefaultValue": 0.0,
             "Description": "Damage dealt to zombies caught within the area-of-effect explosion or who collide with the trap.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "zombieDamage"
+            "Variable": "zombieDamage",
+            "Rarity": 0
         },
         {
             "Key": "Animal_Damage",
@@ -38,7 +41,8 @@
             "DefaultValue": 0.0,
             "Description": "Damage dealt to animals caught within the area-of-effect explosion or who collide with the trap.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "animalDamage"
+            "Variable": "animalDamage",
+            "Rarity": 0
         },
         {
             "Key": "Barricade_Damage",
@@ -47,7 +51,8 @@
             "Description": "Damage dealt to barricades caught within the area-of-effect explosion.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "barricadeDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Structure_Damage",
@@ -56,7 +61,8 @@
             "Description": "Damage dealt to structures caught within the area-of-effect explosion.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "structureDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Vehicle_Damage",
@@ -65,7 +71,8 @@
             "Description": "Damage dealt to vehicles caught within the area-of-effect explosion.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "vehicleDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Resource_Damage",
@@ -74,7 +81,8 @@
             "Description": "Damage dealt to resources caught within the area-of-effect explosion.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "resourceDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Object_Damage",
@@ -84,7 +92,8 @@
             "Description": "Damage dealt to objects caught within the area-of-effect explosion.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "objectDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Trap_Setup_Delay",
@@ -92,7 +101,8 @@
             "DefaultValue": 0.25,
             "Description": "Number of seconds before a trap becomes active after being placed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "trapSetupDelay"
+            "Variable": "trapSetupDelay",
+            "Rarity": 2
         },
         {
             "Key": "Trap_Cooldown",
@@ -100,7 +110,8 @@
             "DefaultValue": 0.0,
             "Description": "Number of seconds after the trap is triggered before the trap is active again.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "trapCooldown"
+            "Variable": "trapCooldown",
+            "Rarity": 2
         },
         {
             "Key": "Explosion2",
@@ -113,7 +124,8 @@
             "Description": "Effect spawned when the trap explodes.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "trapDetonationEffectGuid",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 2
         },
         {
             "Key": "Explosion_Launch_Speed",
@@ -122,7 +134,8 @@
             "Description": "Launch speed of players caught within the area-of-effect explosion, in meters per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "explosionLaunchSpeed",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 6
         },
         {
             "Key": "Broken",
@@ -131,7 +144,8 @@
             "Description": "Players who trigger this trap will be inflicted with the Broken Bones status effect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
             "Variable": "isBroken",
-            "ExclusiveWith": [ "Explosive" ]
+            "ExclusiveWith": [ "Explosive" ],
+            "Rarity": 1
         },
         {
             "Key": "Explosive",
@@ -139,7 +153,8 @@
             "DefaultValue": false,
             "Description": "This trap should have an area-of-effect explosion when triggered.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "isExplosive"
+            "Variable": "isExplosive",
+            "Rarity": 1
         },
         {
             "Key": "Damage_Tires",
@@ -147,7 +162,8 @@
             "DefaultValue": false,
             "Description": "This trap can pop the tires of vehicles that drive over it.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "damageTires"
+            "Variable": "damageTires",
+            "Rarity": 3
         },
         {
             "Key": "Requires_Power",
@@ -155,7 +171,8 @@
             "DefaultValue": false,
             "Description": "Whether or not the trap requires power from a generator.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/trap-asset.html#trap-asset-properties",
-            "Variable": "requiresPower"
+            "Variable": "requiresPower",
+            "Rarity": 8
         }
     ]
 }

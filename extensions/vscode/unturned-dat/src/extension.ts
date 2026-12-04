@@ -1,7 +1,7 @@
 import { existsSync, accessSync, constants } from 'fs';
 import { join } from 'path';
-import { commands, Disposable, env, ExtensionContext, LogLevel, window, workspace, LogOutputChannel, ConfigurationTarget, MarkdownString } from 'vscode';
-import { ExecutableOptions, LanguageClient, LanguageClientOptions, ServerOptions, State, TransportKind } from 'vscode-languageclient/node';
+import { commands, Disposable, env, ExtensionContext, LogLevel, window, workspace, LogOutputChannel, ConfigurationTarget, MarkdownString, ConfigurationChangeEvent } from 'vscode';
+import { DidChangeConfigurationNotification, ExecutableOptions, LanguageClient, LanguageClientOptions, ServerOptions, State, TransportKind } from 'vscode-languageclient/node';
 
 import { execFile, execFileSync, spawnSync } from 'child_process';
 
@@ -294,7 +294,24 @@ export async function activate(context: ExtensionContext): Promise<void>
         await client.start();
 
         registrations.push(client.onRequest(GetDocumentText, handleGetDocumentText));
+
+        registrations.push(workspace.onDidChangeConfiguration(onConfigChanged))
     }
+}
+
+function onConfigChanged(e: ConfigurationChangeEvent)
+{
+    if (!e.affectsConfiguration(configSection)) {
+        return;
+    }
+
+    output?.info("Config changed: " + JSON.stringify(workspace.getConfiguration(configSection)));
+    // why tf doesn't this get handled automatically
+    client?.sendNotification("workspace/didChangeConfiguration", {
+        settings: {
+            [configSection]: workspace.getConfiguration(configSection)
+        }
+    });
 }
 
 export async function deactivate(): Promise<void>

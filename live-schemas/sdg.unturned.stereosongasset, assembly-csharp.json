@@ -52,7 +52,8 @@
                 "Comparand": "Dictionary"
             },
             "Variable": "titleText",
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         },
         {
             "Key": "Song",
@@ -65,7 +66,8 @@
             "Description": "The audio clip to play.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/stereo-song-asset.html#asset-properties-reference",
             "Variable": "songMbRef",
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         },
         {
             "Key": "Link_URL",
@@ -73,7 +75,8 @@
             "DefaultValue": null,
             "Description": "An external link for the song, usually used as credit.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/stereo-song-asset.html#asset-properties-reference",
-            "Variable": "linkURL"
+            "Variable": "linkURL",
+            "Rarity": 1
         },
         {
             "Key": "Is_Loop",
@@ -81,7 +84,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this song should restart when it's finished playing.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/stereo-song-asset.html#asset-properties-reference",
-            "Variable": "isLoop"
+            "Variable": "isLoop",
+            "Rarity": 1
         }
     ]
 }

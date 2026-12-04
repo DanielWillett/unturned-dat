@@ -12,7 +12,8 @@
             "DefaultValue": false,
             "Description": "This tactical has a toggleable laser.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#laser-flag",
-            "Variable": "isLaser"
+            "Variable": "isLaser",
+            "Rarity": 1
         },
         {
             "Key": "Light",
@@ -20,7 +21,8 @@
             "DefaultValue": false,
             "Description": "This tactical has a toggleable flashlight.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#light-flag",
-            "Variable": "isLight"
+            "Variable": "isLight",
+            "Rarity": 1
         },
         {
             "Key": "SpotLight_Enabled",
@@ -29,7 +31,8 @@
             "Description": "Whether or not the tactical light emits light when enabled.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/data/struct/playerspotlightconfig.html#spotlight-enabled-bool-true",
             "Variable": "lightConfig",
-            "InclusiveWith": [ "Light" ]
+            "InclusiveWith": [ "Light" ],
+            "Rarity": 3
         },
         {
             "Key": "SpotLight_Range",
@@ -38,7 +41,8 @@
             "Description": "Range of the tactical light's beam, measured in meters.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/data/struct/playerspotlightconfig.html#spotlight-range-float32-64",
             "Variable": "lightConfig",
-            "InclusiveWith": [ "Light" ]
+            "InclusiveWith": [ "Light" ],
+            "Rarity": 3
         },
         {
             "Key": "SpotLight_Angle",
@@ -49,7 +53,8 @@
             "Description": "Angle of the tactical light's beam, measured in degrees.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/data/struct/playerspotlightconfig.html#spotlight-angle-float32-90",
             "Variable": "lightConfig",
-            "InclusiveWith": [ "Light" ]
+            "InclusiveWith": [ "Light" ],
+            "Rarity": 3
         },
         {
             "Key": "SpotLight_Intensity",
@@ -59,7 +64,8 @@
             "Description": "Intensity of the tactical light's beam.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/data/struct/playerspotlightconfig.html#spotlight-intensity-float32-1-3",
             "Variable": "lightConfig",
-            "InclusiveWith": [ "Light" ]
+            "InclusiveWith": [ "Light" ],
+            "Rarity": 3
         },
         {
             "Key": "SpotLight_Color",
@@ -73,7 +79,8 @@
             "Description": "Color of the tactical light's beam.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/data/struct/playerspotlightconfig.html#spotlight-color-color-f5df93",
             "Variable": "lightConfig",
-            "InclusiveWith": [ "Light" ]
+            "InclusiveWith": [ "Light" ],
+            "Rarity": 3
         },
         {
             "Key": "Rangefinder",
@@ -81,7 +88,8 @@
             "DefaultValue": false,
             "Description": "This tactical has a toggleable rangefinder.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#rangefinder-flag",
-            "Variable": "isRangefinder"
+            "Variable": "isRangefinder",
+            "Rarity": 1
         },
         {
             "Key": "Melee",
@@ -89,7 +97,8 @@
             "DefaultValue": false,
             "Description": "This tactical has the ability to perform a 'jab' attack when equipped.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-flag",
-            "Variable": "isMelee"
+            "Variable": "isMelee",
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Damage",
@@ -98,7 +107,8 @@
             "Description": "Amount of damage that should be dealt to player entities, prior to modifiers such as limb multipliers.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Leg_Multiplier",
@@ -107,7 +117,8 @@
             "Description": "Multiplier on damage targeted against a player's legs.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Arm_Multiplier",
@@ -116,7 +127,8 @@
             "Description": "Multiplier on damage targeted against a player's arms.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Spine_Multiplier",
@@ -125,7 +137,8 @@
             "Description": "Multiplier on damage targeted against a player's torso.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Skull_Multiplier",
@@ -134,7 +147,8 @@
             "Description": "Multiplier on damage targeted against a player's head.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Damage_Bleeding",
@@ -143,7 +157,8 @@
             "Description": "Determines the effect the weapon has in relation to the Bleeding status effect.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Player_Damage_Bones",
@@ -152,7 +167,8 @@
             "Description": "Determines the effect the weapon has in relation to the Broken Bones status effect.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Zombie_Damage",
@@ -161,7 +177,8 @@
             "Description": "Amount of damage that should be dealt to zombie entities, prior to modifiers such as limb multipliers.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Zombie_Leg_Multiplier",
@@ -170,7 +187,8 @@
             "Description": "Multiplier on damage targeted against a zombie's legs.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Zombie_Arm_Multiplier",
@@ -179,7 +197,8 @@
             "Description": "Multiplier on damage targeted against a zombie's arms.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Zombie_Spine_Multiplier",
@@ -188,7 +207,8 @@
             "Description": "Multiplier on damage targeted against a zombie's torso.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Zombie_Skull_Multiplier",
@@ -197,7 +217,8 @@
             "Description": "Multiplier on damage targeted against a zombie's head.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Animal_Damage",
@@ -206,7 +227,8 @@
             "Description": "Amount of damage that should be dealt to animal entities, prior to modifiers such as limb multipliers.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Animal_Leg_Multiplier",
@@ -215,7 +237,8 @@
             "Description": "Multiplier on damage targeted against a animal's legs.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Animal_Spine_Multiplier",
@@ -224,7 +247,8 @@
             "Description": "Multiplier on damage targeted against a animal's torso.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Animal_Skull_Multiplier",
@@ -233,7 +257,8 @@
             "Description": "Multiplier on damage targeted against a animal's head.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Stun_Zombie_Always",
@@ -243,7 +268,8 @@
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
             "ExclusiveWith": [ "Melee_Stun_Zombie_Never" ],
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Stun_Zombie_Never",
@@ -253,7 +279,8 @@
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
             "ExclusiveWith": [ "Melee_Stun_Zombie_Always" ],
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Melee_Zombie_Ragdoll_Force_Multiplier",
@@ -262,7 +289,8 @@
             "Description": "Scales force applied to zombie ragdoll.",
             "Variable": "MeleeProperties",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#melee-specific-property-descriptions",
-            "InclusiveWith": [ "Melee" ]
+            "InclusiveWith": [ "Melee" ],
+            "Rarity": 6
         },
         {
             "Key": "Laser_Color",
@@ -276,7 +304,8 @@
             "Description": "The color of the tactical laser.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tactical-asset.html#laser-color-color-ff0000",
             "Variable": "laserColor",
-            "InclusiveWith": [ "Laser" ]
+            "InclusiveWith": [ "Laser" ],
+            "Rarity": 3
         }
     ],
     "BundleAssets":

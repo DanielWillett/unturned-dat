@@ -162,7 +162,7 @@ public sealed class LocalizationKeyType : BaseType<string, LocalizationKeyType>,
         value = key;
 
         ISourceFile file = args.ParentNode.File;
-        if (file is not IAssetSourceFile assetFile || assetFile.GetDefaultLocalizationFile() is not { } localFile)
+        if (file is not IAssetSourceFile assetFile || assetFile.GetDefaultLocalizationFile(ctx.Services) is not { } localFile)
         {
             args.DiagnosticSink?.UNT1030_Property(ref args, args.ReferenceNode);
             args.Result = TypeParserResult.Successful;

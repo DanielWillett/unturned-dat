@@ -13,7 +13,8 @@
             "Key": "Bypass_ID_Limit",
             "Type": "Flag",
             "DefaultValue": false,
-            "Description": "Allows IDs to be less than 200 if this isn't the vanilla bundle."
+            "Description": "Allows IDs to be less than 200 if this isn't the vanilla bundle.",
+            "Rarity": 5
         },
         {
             "Key": "OneShotAudio",
@@ -21,7 +22,8 @@
             "DefaultValue": null,
             "Description": "Specify an instance of OneShotAudioParameters for playing this effect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "gore"
+            "Variable": "OneShotAudio",
+            "Rarity": 10
         },
         {
             "Key": "Gore",
@@ -29,7 +31,8 @@
             "DefaultValue": false,
             "Description": "Prevents players with the gore option disabled from seeing particle emissions and splatter from this effect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "gore"
+            "Variable": "gore",
+            "Rarity": 2
         },
         {
             "Key": "Splatter",
@@ -38,7 +41,8 @@
             "Description": "Number of splatter variations available.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
             "Variable": "splatters",
-            "CountForTemplateGroup": "effect-splatters"
+            "CountForTemplateGroup": "effect-splatters",
+            "Rarity": 2
         },
         {
             "Key": "Splatters",
@@ -46,7 +50,8 @@
             "DefaultValue": 0,
             "Description": "Number of splatters to spawn. This is multiplied by 8 when the player has the 'Splatterific' skill boost applied unless @Splatter_Liquid is true.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
-            "Variable": "splatter"
+            "Variable": "splatter",
+            "Rarity": 2
         },
         {
             "Key": "Splatter_Liquid",
@@ -54,7 +59,8 @@
             "DefaultValue": false,
             "Description": "The splatter will be visible when effects are disabled by settings, and direction will be randomized.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
-            "Variable": "splatterLiquid"
+            "Variable": "splatterLiquid",
+            "Rarity": 4
         },
         {
             "Key": "Splatter_Temperature",
@@ -62,7 +68,8 @@
             "DefaultValue": "NONE",
             "Description": "The temperature effect created by the effect when it spawns. Players walking within range will be affected. The area of effect is based on the X-scale of the overall effect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
-            "Variable": "splatterTemperature"
+            "Variable": "splatterTemperature",
+            "Rarity": 4
         },
         {
             "Key": "Splatter_Lifetime",
@@ -72,7 +79,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
             "Minimum": "@Splatter_Lifetime_Spread",
             "Except": [ 0.0 ],
-            "Variable": "splatterLifetime"
+            "Variable": "splatterLifetime",
+            "Rarity": 4
         },
         {
             "Key": "Splatter_Lifetime_Spread",
@@ -83,7 +91,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
             "Minimum": 0,
             "Maximum": "@Splatter_Lifetime",
-            "Variable": "splatterLifetimeSpread"
+            "Variable": "splatterLifetimeSpread",
+            "Rarity": 5
         },
         {
             "Key": "Lifetime",
@@ -93,7 +102,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
             "Minimum": "@Lifetime_Spread",
             "Except": [ 0.0 ],
-            "Variable": "splatterLifetime"
+            "Variable": "splatterLifetime",
+            "Rarity": 1
         },
         {
             "Key": "Lifetime_Spread",
@@ -104,7 +114,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#splatters",
             "Minimum": 0,
             "Maximum": "@Lifetime",
-            "Variable": "splatterLifetimeSpread"
+            "Variable": "splatterLifetimeSpread",
+            "Rarity": 2
         },
         {
             "Key": "Static",
@@ -113,7 +124,8 @@
             "Description": "Disable sound effect pitch randomization.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
             "Variable": "isStatic",
-            "Version": "o:3.10.8.0"
+            "Version": "o:3.10.8.0",
+            "Rarity": 2
         },
         {
             "Key": "Is_Music",
@@ -121,7 +133,8 @@
             "DefaultValue": false,
             "Description": "Makes this effect silent if a player has music disabled.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "isMusic"
+            "Variable": "isMusic",
+            "Rarity": 3
         },
         {
             "Key": "Preload",
@@ -130,7 +143,8 @@
             "IncludedDefaultValue": 0,
             "Description": "Number of effects to cache and pool on startup.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "preload"
+            "Variable": "preload",
+            "Rarity": 8
         },
         {
             "Key": "Splatter_Preload",
@@ -151,7 +165,8 @@
                         "Comparand": 0
                     }
                 }
-            ]
+            ],
+            "Rarity": 8
         },
         {
             "Key": "Blast",
@@ -163,7 +178,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The blast-mark effect to spawn when the effect is spawned. This is only displayed if the player has blast-marks enabled and has the deferred render mode selected.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "blastmarkEffectGuid"
+            "Variable": "blastmarkEffectGuid",
+            "Rarity": 8
         },
         {
             "Key": "Relevant_Distance",
@@ -171,7 +187,8 @@
             "DefaultValue": 128,
             "Description": "The distance in meters that players can see this effect. Non-positive numbers will result in a radius of 128m.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "relevantDistance"
+            "Variable": "relevantDistance",
+            "Rarity": 35
         },
         {
             "Key": "Spawn_On_Dedicated_Server",
@@ -179,7 +196,8 @@
             "DefaultValue": false,
             "Description": "Whether or not the effect will also be instantiated on the dedicated server. This property has no effect on temperature effects.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "spawnOnDedicatedServer"
+            "Variable": "spawnOnDedicatedServer",
+            "Rarity": 25
         },
         {
             "Key": "Randomize_Rotation",
@@ -188,7 +206,8 @@
             "IncludedDefaultValue": false,
             "Description": "Whether or not the effect will be rotated around the hit axis.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#general-data",
-            "Variable": "spawnOnDedicatedServer"
+            "Variable": "spawnOnDedicatedServer",
+            "Rarity": 45
         },
         {
             "Key": "CameraShake_Radius",
@@ -196,7 +215,8 @@
             "DefaultValue": 0,
             "Description": "The distance from the effect where players' cameras will shake if camera shake is enabled.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#camera-shake",
-            "Variable": "cameraShakeRadius"
+            "Variable": "cameraShakeRadius",
+            "Rarity": 12
         },
         {
             "Key": "CameraShake_MagnitudeDegrees",
@@ -204,7 +224,8 @@
             "DefaultValue": 0,
             "Description": "The magnitude of the camera shake effect in degrees if camera shake is enabled.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/effect-asset.html#camera-shake",
-            "Variable": "cameraShakeMagnitudeDegrees"
+            "Variable": "cameraShakeMagnitudeDegrees",
+            "Rarity": 12
         }
     ],
     "Types":

@@ -1566,7 +1566,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         }
 
         string? localPath = LocalizationFilePath;
-        if (!File.Exists(localPath))
+        if (localPath == null || !File.Exists(localPath))
         {
             ResetLocalizationProperties();
             return;

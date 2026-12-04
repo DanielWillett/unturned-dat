@@ -4,7 +4,7 @@ using System.Diagnostics;
 namespace UnturnedDat.Data.Files;
 
 [DebuggerDisplay("{ToString(),nq}")]
-internal class WhitespaceNode : AnySourceNode, IWhiteSpaceSourceNode
+public class WhitespaceNode : AnySourceNode, IWhiteSpaceSourceNode
 {
     public int Lines { get; }
 

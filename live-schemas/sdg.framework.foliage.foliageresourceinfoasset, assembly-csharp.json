@@ -16,7 +16,8 @@
             "Required": true,
             "Description": "The resource to spawn when this foliage is placed.",
             "Variable": "resource",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
+            "Rarity": 30
         },
         {
             "Key": "Obstruction_Radius",
@@ -25,7 +26,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "The distance around a resource that needs to be clear for it to be placed. Snowshoe objects do not block resources.",
             "Variable": "obstructionRadius",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
+            "Rarity": 30
         },
         {
             "Key": "Legacy_Rotation_and_Scale",
@@ -34,7 +36,8 @@
             "Description": "If true, the legacy random rotation and scale properties from the resource are used.",
             "Variable": "UsesLegacyRotationAndScale",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 20
         }
     ]
 }

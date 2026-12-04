@@ -364,12 +364,16 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
 
         PropertyOrderFile? orderfile = null;
 
-        await ReadKnownFileAsync(_providers, _providersEnabled!, KnownConfigurationFile.Orderfile, async (stream, _, _) =>
+        await ReadKnownFileAsync(_providers, _providersEnabled!, KnownConfigurationFile.Orderfile, async (stream, _, token) =>
         {
             string fileContents;
             using (StreamReader sr = new StreamReader(stream, Encoding.UTF8))
             {
-                fileContents = await sr.ReadToEndAsync();
+                fileContents = await sr.ReadToEndAsync(
+#if NET9_0_OR_GREATER
+                    token
+#endif
+                );
             }
 
             using StaticSourceFile srcFile = StaticSourceFile.FromOtherFile(

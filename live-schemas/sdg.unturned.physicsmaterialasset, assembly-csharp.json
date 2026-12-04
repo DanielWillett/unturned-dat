@@ -18,7 +18,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "List of unity 'Physic Material' names this material represents. Each value must be unique to this asset.",
             "Variable": "physicMaterialNames",
-            "ExclusiveWith": [ "UnityName" ]
+            "ExclusiveWith": [ "UnityName" ],
+            "Rarity": 0
         },
         {
             "Key": "UnityName",
@@ -28,7 +29,8 @@
             "Description": "Unity 'Physic Material' name this material represents. Must be unique to this asset.",
             "Variable": "physicMaterialNames",
             "Required": "#UnityNames.Excluded",
-            "ExclusiveWith": [ "UnityName" ]
+            "ExclusiveWith": [ "UnityName" ],
+            "Rarity": 0
         },
         {
             "Key": "Fallback",
@@ -40,7 +42,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "Base physics material which will be used for any properties that haven't been explicitly set.",
-            "Variable": "fallbackRef"
+            "Variable": "fallbackRef",
+            "Rarity": 1
         },
         {
             "Key": "WipDoNotUseTemp_BulletImpactEffect",
@@ -52,7 +55,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The effect used for bullet impacts that hit a surface with this material. Currently experimental.",
             "Variable": "bulletImpactEffect",
-            "Experimental": true
+            "Experimental": true,
+            "Rarity": 5
         },
         {
             "Key": "TireMotionEffect",
@@ -64,7 +68,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "Effect to spawn underneath tires while driving on surfaces with this material.",
-            "Variable": "tireMotionEffect"
+            "Variable": "tireMotionEffect",
+            "Rarity": 2
         },
         {
             "Key": "Character_Friction_Mode",
@@ -72,7 +77,8 @@
             "DefaultValue": "ImmediatelyResponsive",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "Whether or not this material supplies custom acceleration/deceleration properties for characters walking on surfaces with this material.",
-            "Variable": "characterFrictionMode"
+            "Variable": "characterFrictionMode",
+            "Rarity": 10
         },
         {
             "Key": "Character_Acceleration_Multiplier",
@@ -88,7 +94,8 @@
                     "Key": "Character_Friction_Mode",
                     "Value": "Custom"
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "Character_Deceleration_Multiplier",
@@ -104,7 +111,8 @@
                     "Key": "Character_Friction_Mode",
                     "Value": "Custom"
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "Character_Max_Speed_Multiplier",
@@ -120,7 +128,8 @@
                     "Key": "Character_Friction_Mode",
                     "Value": "Custom"
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "IsArable",
@@ -129,7 +138,8 @@
             "IncludedDefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "Whether or not crops can be planted on surfaces with this material.",
-            "Variable": "isArable"
+            "Variable": "isArable",
+            "Rarity": 5
         },
         {
             "Key": "HasOil",
@@ -138,7 +148,8 @@
             "IncludedDefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html#properties",
             "Description": "Whether or not oil drills can be placed on surfaces with this material. Only applies to terrain materials.",
-            "Variable": "hasOil"
+            "Variable": "hasOil",
+            "Rarity": 5
         }
     ],
     "Types":

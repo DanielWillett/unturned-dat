@@ -2,6 +2,7 @@
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Collections.Immutable;
+using UnturnedDat.Data.Utility;
 using UnturnedDat.LanguageServer.Project;
 using FileSystemWatcher = System.IO.FileSystemWatcher;
 
@@ -19,6 +20,10 @@ internal class WorkspaceFolderTracker : IDisposable
     public WorkspaceFolder? Folder { get; }
     public bool IsActive { get; }
 
+    /// <summary>
+    /// All project files in this workspace.
+    /// </summary>
+    /// <remarks>Sorted by file path length descending.</remarks>
     public ImmutableArray<LspProjectFile> ProjectFiles { get; internal set; }
 
     internal bool IsWatchedByClient { get; set; }
@@ -128,9 +133,106 @@ internal class WorkspaceFolderTracker : IDisposable
         return Enumerable.Empty<string>();
     }
 
+    public bool ContainsFile(string file)
+    {
+        return IsActive && OSPathHelper.Contains(FilePath, file);
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
         Interlocked.Exchange(ref _watcher, null)?.Dispose();
     }
+
+    internal void AddProjectFileLocked(LspProjectFile file)
+    {
+        int l = file.FilePath.Length;
+        ImmutableArray<LspProjectFile> lspProjectFiles = ProjectFiles;
+        for (int i = 0; i < lspProjectFiles.Length; ++i)
+        {
+            if (lspProjectFiles[i].FilePath.Length >= l)
+                continue;
+
+            ProjectFiles = lspProjectFiles.Insert(i, file);
+            return;
+        }
+
+        ProjectFiles = lspProjectFiles.Add(file);
+    }
+
+    internal void RemoveProjectFileLocked(int index)
+    {
+        ImmutableArray<LspProjectFile> lspProjectFiles = ProjectFiles;
+        if (index < 0 || index >= lspProjectFiles.Length)
+        {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        ProjectFiles = lspProjectFiles.Length == 1
+            ? ImmutableArray<LspProjectFile>.Empty
+            : lspProjectFiles.RemoveAt(index);
+    }
+
+    internal int IndexOfProjectFileLocked(string fileName)
+    {
+        // assume: lock (tracker.ProjectFileLock) {
+
+        return GetProjectFile(fileName, out _);
+    }
+
+    public LspProjectFile? GetProjectFile(string fileName)
+    {
+        return GetProjectFile(fileName, out LspProjectFile? file) >= 0 ? file : null;
+    }
+
+    private int GetProjectFile(string fileName, out LspProjectFile? file)
+    {
+        ImmutableArray<LspProjectFile> projectFiles = ProjectFiles;
+        int low = 0, high = projectFiles.Length - 1;
+        while (low <= high)
+        {
+            int mid = low + (high - low) / 2;
+            LspProjectFile midVal = projectFiles[mid];
+            if (string.Equals(fileName, midVal.FilePath, OSPathHelper.PathComparison))
+            {
+                file = midVal;
+                return mid;
+            }
+
+            if (midVal.FilePath.Length > fileName.Length)
+            {
+                high = mid;
+            }
+            else if (midVal.FilePath.Length < fileName.Length)
+            {
+                low = mid;
+            }
+            else
+            {
+                // check surrounding with the same file length
+                for (int i = mid + 1; i < projectFiles.Length && projectFiles[i].FolderPath.Length == fileName.Length; ++i)
+                {
+                    if (!string.Equals(fileName, midVal.FilePath, OSPathHelper.PathComparison))
+                        continue;
+
+                    file = projectFiles[i];
+                    return i;
+                }
+                for (int i = mid - 1; i >= 0 && projectFiles[i].FolderPath.Length == fileName.Length; --i)
+                {
+                    if (!string.Equals(fileName, midVal.FilePath, OSPathHelper.PathComparison))
+                        continue;
+
+                    file = projectFiles[i];
+                    return i;
+                }
+
+                break;
+            }
+        }
+
+        file = null;
+        return -1;
+    }
+
 }

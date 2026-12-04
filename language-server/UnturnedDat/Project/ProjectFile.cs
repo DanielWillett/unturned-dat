@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;
 using UnturnedDat.Data.Diagnostics;
@@ -6,12 +7,18 @@ using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
+using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Project;
 
 public class ProjectFile(string filePath)
 {
+    /// <summary>
+    /// Whether or not this file was downloaded from the internet.
+    /// </summary>
+    public bool IsFromWeb { get; set; }
+
     public string FilePath { get; set; } = filePath;
 
     public string? Orderfile { get; set; }
@@ -19,6 +26,19 @@ public class ProjectFile(string filePath)
     public GuidStyle? GuidStyle { get; set; }
 
     public string? PreferredLanguage { get; set; }
+
+    public ImmutableArray<ushort?> BaseIds { get; set; }
+
+    public KeywordCasingStyle? KeywordCasingStyle { get; set; }
+
+    private void Reset()
+    {
+        PreferredLanguage = null;
+        GuidStyle = null;
+        Orderfile = null;
+        BaseIds = default;
+        KeywordCasingStyle = null;
+    }
 
     public static bool TryReadFromFile(
         ref FileEvaluationContext ctx,
@@ -60,16 +80,10 @@ public class ProjectFile(string filePath)
                     out _,
                     diagnosticSink,
                     referencedPropertySink,
-                    TypeParserMissingValueBehavior.FallbackToDefaultValue
+                    TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided
                 ))
             {
                 HandlePropertyValue(ref ctx, property, value);
-            }
-            else
-            {
-                ctx.Services.CreateLogger<ProjectFile>().LogWarning(
-                    $"Failed to parse project file \"{ctx.File.WorkspaceFile.File}\" property {ctx.RootBreadcrumbs.ToString(false, property.Key)}."
-                );
             }
         }
 
@@ -91,7 +105,7 @@ public class ProjectFile(string filePath)
             case "Guid_Style":
                 if (value.TryGetValueAs(ref ctx, out DatEnumValue? guidStyleValue) && guidStyleValue != null)
                 {
-                    GuidStyle = ProjectFileType.StyleEnumMap[guidStyleValue.Index];
+                    GuidStyle = ProjectFileType.GuidStyleEnumMap[guidStyleValue.Index];
                 }
 
                 break;
@@ -113,14 +127,48 @@ public class ProjectFile(string filePath)
                 }
 
                 break;
-        }
-    }
 
-    private void Reset()
-    {
-        PreferredLanguage = null;
-        GuidStyle = null;
-        Orderfile = null;
+            case "Base_IDs":
+                if (value.TryGetValueAs(ref ctx, out Optional<EquatableArray<DictionaryPair<ushort>>> elements) && elements.HasValue)
+                {
+                    DictionaryPair<ushort>[] dict = elements.Value.Array;
+
+                    int count = AssetCategoryValue.NPC.Index;
+
+                    ImmutableArray<ushort?>.Builder array = ImmutableArray.CreateBuilder<ushort?>(count);
+
+                    for (int i = 0; i < count; ++i)
+                    {
+                        AssetCategoryValue v = new AssetCategoryValue(i + 1);
+                        bool added = false;
+                        for (int k = 0; k < dict.Length; ++k)
+                        {
+                            ref DictionaryPair<ushort> pair = ref dict[k];
+                            if (!string.Equals(pair.Key, v.Value, StringComparison.OrdinalIgnoreCase))
+                                continue;
+
+                            array.Add(pair.Value);
+                            added = true;
+                            break;
+                        }
+
+                        if (!added)
+                            array.Add(null);
+                    }
+
+                    BaseIds = array.MoveToImmutable();
+                }
+
+                break;
+
+            case "Keyword_Casing":
+                if (value.TryGetValueAs(ref ctx, out DatEnumValue? keywordCasingValue) && keywordCasingValue != null)
+                {
+                    KeywordCasingStyle = ProjectFileType.KeywordCasingEnumMap[keywordCasingValue.Index];
+                }
+
+                break;
+        }
     }
 }
 
@@ -136,4 +184,20 @@ public enum GuidStyle
     ParenthesisUpper,
     HexLower,
     HexUpper
+}
+
+/// <summary>
+/// Defines the default casing style to use for keywords like <see langword="true"/>, <see langword="false"/>, and <see langword="this"/>.
+/// </summary>
+public enum KeywordCasingStyle
+{
+    /// <summary>
+    /// <c>true</c>, <c>false</c>, <c>this</c>
+    /// </summary>
+    LowerCase,
+
+    /// <summary>
+    /// <c>True</c>, <c>False</c>, <c>This</c>
+    /// </summary>
+    ProperCase
 }

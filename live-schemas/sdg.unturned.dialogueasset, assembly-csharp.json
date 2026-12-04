@@ -12,7 +12,8 @@
             "Key": "Bypass_ID_Limit",
             "Type": "Flag",
             "DefaultValue": false,
-            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle."
+            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle.",
+            "Rarity": 5
         },
         {
             "Key": "Messages",
@@ -25,7 +26,8 @@
             "DefaultValue": [ ],
             "Description": "List of messages defined in this dialogue. Messages are the entry-point of a dialogue, where the first message that passes it's condition check is shown to the player.",
             "Variable": "messages",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#messages"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#messages",
+            "Rarity": 0
         },
         {
             "Key": "Responses",
@@ -39,7 +41,8 @@
             "DefaultValue": [ ],
             "Description": "The number of responses defined in this dialogue. Messages can reference responses by index to indicate which responses are shown per message.",
             "Variable": "responses",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses",
+            "Rarity": 0
         }
     ],
     "Types":
@@ -71,7 +74,8 @@
                     "MaximumExclusive": "@(SDG.Unturned.DialogueAsset, Assembly-CSharp::Responses)",
                     "Description": "The localized text on each page of this message.",
                     "Variable": "pages",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#localization"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#localization",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Responses",
@@ -86,7 +90,8 @@
                     "Maximum": "@SDG.Unturned.DialogueAsset, Assembly-CSharp::Responses",
                     "Description": "List of responses for this message. Responses appear as buttons for the player to answer an NPC. Note that only either @(SDG.Unturned.DialogueMessage, Assembly-CSharp::Responses) or @(SDG.Unturned.DialogueResponse, Assembly-CSharp::Messages) can be used, not both.",
                     "Variable": "responses",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#messages"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#messages",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Prev",
@@ -98,7 +103,8 @@
                     "DefaultValue": "00000000-0000-0000-0000-000000000000",
                     "Description": "The GUID or short ID of the previous dialogue page of message #(This.Indices[0]). The player will be returned to this dialogue if no responses are available.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#messages",
-                    "Variable": "prevGuid"
+                    "Variable": "prevGuid",
+                    "Rarity": 1
                 },
                 {
                     "Key": "FaceOverride",
@@ -106,7 +112,8 @@
                     "DefaultValue": null,
                     "Description": "The index of an overridden face image to use during message #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#messages",
-                    "Variable": "faceOverride"
+                    "Variable": "faceOverride",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Conditions",
@@ -119,7 +126,8 @@
                     "DefaultValue": [ ],
                     "Description": "Conditions that must be met for message #(This.Indices[0]) to be shown.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
-                    "Variable": "conditions"
+                    "Variable": "conditions",
+                    "Rarity": 3
                 },
                 {
                     "Key": "Rewards",
@@ -132,7 +140,8 @@
                     "DefaultValue": [ ],
                     "Description": "Rewards applied before viewing message #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html",
-                    "Variable": "rewards"
+                    "Variable": "rewards",
+                    "Rarity": 3
                 }
             ]
         },
@@ -155,7 +164,8 @@
                     "Maximum": "@SDG.Unturned.DialogueAsset, Assembly-CSharp::Responses",
                     "Description": "List of messages this response should come after. Responses appear as buttons for the player to answer an NPC. Note that only either @(SDG.Unturned.DialogueMessage, Assembly-CSharp::Responses) or @(SDG.Unturned.DialogueResponse, Assembly-CSharp::Messages) can be used, not both.",
                     "Variable": "messages",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Dialogue",
@@ -168,7 +178,8 @@
                     "Description": "The dialogue to open after the player selects response @dialogue-responses.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses",
                     "Variable": "dialogueGuid",
-                    "ExclusiveWith": [ "Quest", "Vendor" ]
+                    "ExclusiveWith": [ "Quest", "Vendor" ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Quest",
@@ -181,7 +192,8 @@
                     "Description": "The quest to start after the player selects response @dialogue-responses.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses",
                     "Variable": "questGuid",
-                    "ExclusiveWith": [ "Dialogue", "Vendor" ]
+                    "ExclusiveWith": [ "Dialogue", "Vendor" ],
+                    "Rarity": 2
                 },
                 {
                     "Key": "Vendor",
@@ -194,7 +206,8 @@
                     "Description": "The vendor (shop) to open after the player selects response @dialogue-responses.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#responses",
                     "Variable": "vendorGuid",
-                    "ExclusiveWith": [ "Dialogue", "Quest" ]
+                    "ExclusiveWith": [ "Dialogue", "Quest" ],
+                    "Rarity": 2
                 },
                 {
                     "Key": "Conditions",
@@ -207,7 +220,8 @@
                     "DefaultValue": [ ],
                     "Description": "Conditions that must be met for response #(This.Indices[0]) to be shown.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
-                    "Variable": "conditions"
+                    "Variable": "conditions",
+                    "Rarity": 4
                 },
                 {
                     "Key": "Rewards",
@@ -220,7 +234,8 @@
                     "DefaultValue": [ ],
                     "Description": "Rewards applied before viewing response #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html",
-                    "Variable": "rewards"
+                    "Variable": "rewards",
+                    "Rarity": 4
                 }
             ],
             "Localization":
@@ -237,7 +252,8 @@
                     "Required": true,
                     "Description": "The text shown for response #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/dialogue-asset.html#localization",
-                    "Variable": "text"
+                    "Variable": "text",
+                    "Rarity": 0
                 }
             ]
         }

@@ -13,7 +13,8 @@
             "DefaultValue": 0.0,
             "Description": "Base number of foliage to spawn per m². This number is scaled by different weights in practice.",
             "Variable": "density",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
+            "Rarity": 0
         },
         {
             "Key": "Min_Normal_Position_Offset",
@@ -22,7 +23,8 @@
             "DefaultValue": 0.0,
             "Description": "Minimum change in the relative Y-position from the terrain's height (how far it is off the ground). A random value is chosen between @Min_Normal_Position_Offset and @Max_Normal_Position_Offset per foliage instance.",
             "Variable": "minNormalPositionOffset",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
+            "Rarity": 75
         },
         {
             "Key": "Max_Normal_Position_Offset",
@@ -31,7 +33,8 @@
             "Minimum": "@Min_Normal_Position_Offset",
             "Description": "Maximum change in the relative Y-position from the terrain's height (how far it is off the ground). A random value is chosen between @Min_Normal_Position_Offset and @Max_Normal_Position_Offset per foliage instance.",
             "Variable": "maxNormalPositionOffset",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
+            "Rarity": 75
         },
         {
             "Key": "Normal_Rotation_Offset",
@@ -43,7 +46,8 @@
             "DefaultValue": "(0, 0, 0)",
             "Description": "The rotation offset of all foliage relative to the angle of the terrain.",
             "Variable": "normalRotationOffset",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
+            "Rarity": 80
         },
         {
             "Key": "Normal_Rotation_Alignment",
@@ -54,7 +58,8 @@
             "Maximum": 1,
             "Description": "A value from 0 to 1 deterimining how close the rotation follows the angle of the terrain. A value of 1 means the rotation will be exactly the same as the terrain's angle, 0 means it's rotation will be (0, 0, 0). Other values will be linearly interpolated between (0, 0, 0) and the angle of the terrain.",
             "Variable": "normalRotationAlignment",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
+            "Rarity": 50
         },
         {
             "Key": "Min_Weight",
@@ -65,7 +70,8 @@
             "Description": "The minimum weight of a terrain material to allow placement of foliage. The weight is a value from 0 to 1 which is multiplied by the density to determine how many foliage instances are placed.",
             "Variable": "minSurfaceWeight",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
-            "InclusiveWith": [ "Max_Weight" ]
+            "InclusiveWith": [ "Max_Weight" ],
+            "Rarity": 5
         },
         {
             "Key": "Max_Weight",
@@ -75,7 +81,8 @@
             "Maximum": 1.0,
             "Description": "The maximum weight of a terrain material to allow placement of foliage. The weight is a value from 0 to 1 which is multiplied by the density to determine how many foliage instances are placed.",
             "Variable": "maxSurfaceWeight",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
+            "Rarity": 5
         },
         {
             "Key": "Min_Angle",
@@ -86,7 +93,8 @@
             "Description": "The minimum terrain surface angle to allow placement of the foliage. This is the angle in degrees between the Y-axis and the angle of the terrain (where an angle of 0 would be flat ground).",
             "Variable": "minSurfaceAngle",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
-            "InclusiveWith": [ "Max_Angle" ]
+            "InclusiveWith": [ "Max_Angle" ],
+            "Rarity": 80
         },
         {
             "Key": "Max_Angle",
@@ -97,7 +105,8 @@
             "Maximum": 90.0,
             "Description": "The maximum terrain surface angle to allow placement of the foliage. This is the angle in degrees between the positive Y-axis and the angle of the terrain (where an angle of 0 would be flat ground).",
             "Variable": "maxSurfaceAngle",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html#foliageresourceinfoasset-properties-reference",
+            "Rarity": 80
         },
         {
             "Key": "Min_Rotation",
@@ -111,7 +120,8 @@
             "Description": "The minimum rotation offset from the terrain's rotaiton. A random rotation is chosen between @Min_Rotation and @Max_Rotation.",
             "Variable": "minRotation",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "InclusiveWith": [ "Max_Rotation" ]
+            "InclusiveWith": [ "Max_Rotation" ],
+            "Rarity": 30
         },
         {
             "Key": "Max_Rotation",
@@ -124,7 +134,8 @@
             "Minimum": "@Min_Rotation",
             "Description": "The maximum rotation offset from the terrain's rotaiton. A random rotation is chosen between @Min_Rotation and @Max_Rotation.",
             "Variable": "maxRotation",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
+            "Rarity": 30
         },
         {
             "Key": "Min_Scale",
@@ -166,7 +177,8 @@
             "Description": "The minimum scale to draw the foliage at. A random scale is chosen between @Min_Scale and @Max_Scale.",
             "Variable": "minScale",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "InclusiveWith": [ "Max_Scale" ]
+            "InclusiveWith": [ "Max_Scale" ],
+            "Rarity": 20
         },
         {
             "Key": "Max_Scale",
@@ -207,7 +219,8 @@
             "Minimum": "@Min_Scale",
             "Description": "The maximum scale to draw the foliage at. A random scale is chosen between @Min_Scale and @Max_Scale.",
             "Variable": "maxScale",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
+            "Rarity": 20
         },
         {
             "Key": "Uniform_Scale",
@@ -215,7 +228,8 @@
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
             "Variable": "UniformScale",
-            "Version": "3.25.8.0"
+            "Version": "3.25.8.0",
+            "Rarity": 20
         }
     ]
 }

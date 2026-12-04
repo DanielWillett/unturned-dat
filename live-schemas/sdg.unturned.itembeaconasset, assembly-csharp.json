@@ -12,7 +12,8 @@
             "Description": "Number of zombies that need to be killed to complete the beacon, including the final mega zombie.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties",
             "Variable": "wave",
-            "DefaultValue": 0
+            "DefaultValue": 0,
+            "Rarity": 0
         },
         {
             "Key": "Rewards",
@@ -20,7 +21,8 @@
             "DefaultValue": 0,
             "Variable": "rewards",
             "Description": "Number of reward items to drop, potentially scaled by @Enable_Participant_Scaling.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties",
+            "Rarity": 0
         },
         {
             "Key": "Reward_ID",
@@ -32,7 +34,8 @@
             "DefaultValue": 0,
             "Description": "The short ID of a spawn table to use for the reward drops.",
             "Variable": "rewardID",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties",
+            "Rarity": 0
         },
         {
             "Key": "Enable_Participant_Scaling",
@@ -40,7 +43,8 @@
             "DefaultValue": true,
             "Description": "Zombie health and rewards will scale based on the number of players present. See docs for more details.",
             "Variable": "ShouldScaleWithNumberOfParticipants",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/beacon-asset.html#beacon-asset-properties",
+            "Rarity": 10
         }
     ]
 }

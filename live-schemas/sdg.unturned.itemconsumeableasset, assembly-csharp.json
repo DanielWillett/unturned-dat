@@ -15,7 +15,8 @@
             },
             "DefaultValue": null,
             "Variable": "use",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
+            "Rarity": 75
         },
         {
             "Key": "Randomize_Consume_Audio_Pitch",
@@ -23,7 +24,8 @@
             "DefaultValue": true,
             "Description": "Whether or not to randomize the pitch of the 'Use' sound.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "ShouldRandomizeUseAudioPitch"
+            "Variable": "ShouldRandomizeUseAudioPitch",
+            "Rarity": 5
         },
         {
             "Key": "Health",
@@ -31,7 +33,8 @@
             "DefaultValue": 0,
             "Description": "Amount of health restored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "health"
+            "Variable": "health",
+            "Rarity": 1
         },
         {
             "Key": "Food",
@@ -39,7 +42,8 @@
             "DefaultValue": 0,
             "Description": "Amount of food restored. If the amount of food to restore is larger than the amount of water to restore, then food constrains water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "food"
+            "Variable": "food",
+            "Rarity": 1
         },
         {
             "Key": "Water",
@@ -47,7 +51,8 @@
             "DefaultValue": 0,
             "Description": "Amount of water restored. If the amount of water to restore is larger than the amount of food to restore, then water constrains food.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "water"
+            "Variable": "water",
+            "Rarity": 1
         },
         {
             "Key": "Virus",
@@ -55,7 +60,8 @@
             "DefaultValue": 0,
             "Description": "Amount of immunity depleted.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "virus"
+            "Variable": "virus",
+            "Rarity": 1
         },
         {
             "Key": "Disinfectant",
@@ -63,7 +69,8 @@
             "DefaultValue": 0,
             "Description": "Amount of immunity restored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "disinfectant"
+            "Variable": "disinfectant",
+            "Rarity": 2
         },
         {
             "Key": "Energy",
@@ -71,7 +78,8 @@
             "DefaultValue": 0,
             "Description": "Amount of stamina restored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "energy"
+            "Variable": "energy",
+            "Rarity": 2
         },
         {
             "Key": "Vision",
@@ -79,7 +87,8 @@
             "DefaultValue": 0,
             "Description": "Length of hallucinations, in seconds. The length does not stack when consuming multiple hallucinogenics. Instead, the timer is reset to the longer value.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "vision"
+            "Variable": "vision",
+            "Rarity": 2
         },
         {
             "Key": "Oxygen",
@@ -87,7 +96,8 @@
             "DefaultValue": 0,
             "Description": "Amount of oxygen restored or depleted. Can be negative.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "oxygen"
+            "Variable": "oxygen",
+            "Rarity": 2
         },
         {
             "Key": "Warmth",
@@ -95,7 +105,8 @@
             "DefaultValue": 0,
             "Description": "Amount of warmth added.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "warmth"
+            "Variable": "warmth",
+            "Rarity": 2
         },
         {
             "Key": "Experience",
@@ -103,7 +114,8 @@
             "DefaultValue": 0,
             "Description": "Amount of experience added or removed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "experience"
+            "Variable": "experience",
+            "Rarity": 2
         },
         {
             "Key": "Bleeding",
@@ -112,7 +124,8 @@
             "Description": "Specifies that this item should heal the Bleeding status effect. Use @Bleeding_Modifier instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
             "Variable": "bleedingModifier",
-            "Deprecated": true
+            "Deprecated": true,
+            "Rarity": 35
         },
         {
             "Key": "Bleeding_Modifier",
@@ -134,7 +147,8 @@
                 {
                     "Value": "None"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Broken",
@@ -143,7 +157,8 @@
             "Description": "Specifies that this item should heal the Broken Bones status effect. Use @Bones_Modifier instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
             "Variable": "bonesModifier",
-            "Deprecated": true
+            "Deprecated": true,
+            "Rarity": 35
         },
         {
             "Key": "Bones_Modifier",
@@ -165,7 +180,8 @@
                 {
                     "Value": "None"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Aid",
@@ -173,7 +189,8 @@
             "DefaultValue": false,
             "Description": "Specifies that this item can be used on other players.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "hasAid"
+            "Variable": "hasAid",
+            "Rarity": 1
         },
         {
             "Key": "Should_Delete_After_Use",
@@ -181,7 +198,8 @@
             "DefaultValue": true,
             "Description": "If this item should be deleted after being consumed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "shouldDeleteAfterUse"
+            "Variable": "shouldDeleteAfterUse",
+            "Rarity": 20
         },
         {
             "Key": "Quest_Rewards",
@@ -194,7 +212,8 @@
             "DefaultValue": [ ],
             "Description": "Rewards applied when consuming this item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#rewards",
-            "Variable": "questRewardsList"
+            "Variable": "questRewardsList",
+            "Rarity": 25
         },
         {
             "Key": "Item_Reward_Spawn_ID",
@@ -206,7 +225,8 @@
             "DefaultValue": 0,
             "Description": "Spawn table used to reward items when consuming this item. A random amount of items between @Min_Item_Rewards and @Max_Item_Rewards will be given.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "itemRewards"
+            "Variable": "itemRewards",
+            "Rarity": 35
         },
         {
             "Key": "Min_Item_Rewards",
@@ -217,7 +237,8 @@
             "Description": "Minimum number of items from @Item_Reward_Spawn_ID to award when consuming this item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
             "Variable": "itemRewards",
-            "InclusiveWith": [ "Max_Item_Rewards" ]
+            "InclusiveWith": [ "Max_Item_Rewards" ],
+            "Rarity": 35
         },
         {
             "Key": "Max_Item_Rewards",
@@ -226,7 +247,8 @@
             "Minimum": "@Min_Item_Rewards",
             "Description": "Minimum number of items from @Item_Reward_Spawn_ID to award when consuming this item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "itemRewards"
+            "Variable": "itemRewards",
+            "Rarity": 35
         },
         {
             "Key": "Explosion",
@@ -238,7 +260,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "Effect to play when consuming this item, also causing the item to explode, instantly killing the player. The explosion strength is decided by the @(SDG.Unturned.ItemWeaponAsset, Assembly-CSharp::Range) and damage properties.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/consumeable-asset.html#consumeable-asset-properties",
-            "Variable": "ExplosionEffectGuid"
+            "Variable": "ExplosionEffectGuid",
+            "Rarity": 8
         }
     ],
     "Types":

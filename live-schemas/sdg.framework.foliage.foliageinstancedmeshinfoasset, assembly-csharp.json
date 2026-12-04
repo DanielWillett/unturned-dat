@@ -16,7 +16,8 @@
             },
             "Description": "The mesh to spawn where foliage is expected to be visible.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "mesh"
+            "Variable": "mesh",
+            "Rarity": 0
         },
         {
             "Key": "Material",
@@ -28,7 +29,8 @@
             },
             "Description": "The material to render the mesh with.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "material"
+            "Variable": "material",
+            "Rarity": 0
         },
         {
             "Key": "Cast_Shadows",
@@ -36,7 +38,8 @@
             "DefaultValue": false,
             "Description": "If the foliage should cast shadows onto the ground.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "castShadows"
+            "Variable": "castShadows",
+            "Rarity": 30
         },
         {
             "Key": "Tile_Dither",
@@ -54,7 +57,8 @@
             "DefaultValue": false,
             "Description": "If true, mesh is not loaded when clutter is turned off in graphics menu.",
             "Variable": "IsClutter",
-            "Version": "3.25.7.0"
+            "Version": "3.25.7.0",
+            "Rarity": 30
         },
         {
             "Key": "Draw_Distance",
@@ -65,7 +69,8 @@
             "Except": [ -1 ],
             "Description": "The maximum distance in foliage tiles from the player in which foliage will be drawn. Foliage tiles outside the player's foliage quality setting will not be rendered either way. -1 indicates an infinite range confined to the player's foliage quality setting.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "drawDistance"
+            "Variable": "drawDistance",
+            "Rarity": 40
         },
         {
             "Key": "Christmas_Redirect",
@@ -77,7 +82,8 @@
             "DefaultValue": null,
             "Description": "The foliage to spawn during the Christmas holiday.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "christmasRedirect"
+            "Variable": "christmasRedirect",
+            "Rarity": 50
         },
         {
             "Key": "Halloween_Redirect",
@@ -89,7 +95,8 @@
             "DefaultValue": null,
             "Description": "The foliage to spawn during the Halloween holiday.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
-            "Variable": "halloweenRedirect"
+            "Variable": "halloweenRedirect",
+            "Rarity": 50
         }
     ]
 }

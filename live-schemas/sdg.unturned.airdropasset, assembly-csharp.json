@@ -16,7 +16,8 @@
             "DefaultValue": "fe71781c60314468b22c6b0642a51cd9",
             "Description": "The barricade to spawn when the airdrop lands.",
             "Variable": "barricadeRef",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/airdrop-asset.html#airdrop-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/airdrop-asset.html#airdrop-assets",
+            "Rarity": 2
         },
         {
             "Key": "Carepackage_Prefab",
@@ -28,7 +29,8 @@
             "DefaultValue": "core.masterbundle:Level/Carepackage.prefab",
             "Description": "The game object that falls from the sky.",
             "Variable": "model",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/airdrop-asset.html#airdrop-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/airdrop-asset.html#airdrop-assets",
+            "Rarity": 20
         }
     ]
 }

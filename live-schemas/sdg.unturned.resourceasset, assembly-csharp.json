@@ -15,13 +15,15 @@
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Allows IDs to be less than 50 if this isn't the vanilla bundle.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
+            "Rarity": 5
         },
         {
             "Key": "Has_Clip_Prefab",
             "Type": "Boolean",
             "DefaultValue": true,
-            "Description": "Whether or not this resource defines separate prefabs (@($bndl$::Resource_Clip), @($bndl$::Stump_Clip)) to be loaded on the server. This is not required and should be set to false in most cases."
+            "Description": "Whether or not this resource defines separate prefabs (@($bndl$::Resource_Clip), @($bndl$::Stump_Clip)) to be loaded on the server. This is not required and should be set to false in most cases.",
+            "Rarity": 0
         },
         {
             "Key": "Auto_Skybox",
@@ -29,7 +31,8 @@
             "DefaultValue": false,
             "Description": "Automatically render a card texture on startup and apply the texture to the @($bndl$::Skybox) model ('Model_0').",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
-            "InclusiveWith": [ "$bndl$::Skybox" ]
+            "InclusiveWith": [ "$bndl$::Skybox" ],
+            "Rarity": 2
         },
         {
             "Key": "Health",
@@ -39,7 +42,8 @@
             "Required": true,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "The total health of this resource.",
-            "Variable": "health"
+            "Variable": "health",
+            "Rarity": 0
         },
         {
             "Key": "RandomAngleDeviation_Min",
@@ -49,7 +53,8 @@
             "DefaultValue": -5.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Minimum angle in degrees away from the up direction, where 0 is upright.",
-            "Variable": "MinRandomAngleDeviation"
+            "Variable": "MinRandomAngleDeviation",
+            "Rarity": 25
         },
         {
             "Key": "RandomAngleDeviation_Max",
@@ -59,7 +64,8 @@
             "DefaultValue": 5.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Maximum angle in degrees away from the up direction, where 0 is upright.",
-            "Variable": "MaxRandomAngleDeviation"
+            "Variable": "MaxRandomAngleDeviation",
+            "Rarity": 25
         },
         {
             "Key": "Scale",
@@ -82,9 +88,10 @@
                 }
             ],
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
-            "Description": "The tree's in-game scale is a random number between 1.1 and the result of 1.1 + (Scale * 2).",
+            "Description": "The tree's in-game scale is a random number between 1.1 and the result of 1.1 + (Scale * 2). Use RandomUniformScale instead.",
             "Variable": "scale",
-            "ExclusiveWith": [ "RandomUniformScale_Min", "RandomUniformScale_Max" ]
+            "ExclusiveWith": [ "RandomUniformScale_Min", "RandomUniformScale_Max" ],
+            "Rarity": 35
         },
         {
             "Key": "RandomUniformScale_Min",
@@ -93,7 +100,8 @@
             "DefaultValue": 1.1,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Minimum scale. The same randomized value is used for all axes (uniform).",
-            "Variable": "MinRandomUniformScale"
+            "Variable": "MinRandomUniformScale",
+            "Rarity": 1
         },
         {
             "Key": "RandomUniformScale_Max",
@@ -116,7 +124,8 @@
             ],
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Maximum scale. The same randomized value is used for all axes (uniform).",
-            "Variable": "MaxRandomUniformScale"
+            "Variable": "MaxRandomUniformScale",
+            "Rarity": 1
         },
         {
             "Key": "Vertical_Offset",
@@ -124,7 +133,8 @@
             "DefaultValue": -0.75,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "A vertical offset above or below wherever this resource is placed, in meters.",
-            "Variable": "verticalOffset"
+            "Variable": "verticalOffset",
+            "Rarity": 7
         },
         {
             "Key": "Debris_Vertical_Offset",
@@ -132,7 +142,8 @@
             "DefaultValue": 1.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Distance along tree's local up axis to offset debris spawn position.",
-            "Variable": "DebrisVerticalOffset"
+            "Variable": "DebrisVerticalOffset",
+            "Rarity": 4
         },
         {
             "Key": "Explosion",
@@ -144,7 +155,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Effect to play when this resource is destroyed.",
-            "Variable": "explosionGuid"
+            "Variable": "explosionGuid",
+            "Rarity": 1
         },
         {
             "Key": "Log",
@@ -157,7 +169,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "ID of an item that should be dropped when the resource is destroyed. Before multipliers, this item is dropped in bunches of 3 to 7. This is also the item that is given to the player when this resource is foraged.",
             "Variable": "log",
-            "ExclusiveWith": [ "Reward_ID" ]
+            "ExclusiveWith": [ "Reward_ID" ],
+            "Rarity": 5
         },
         {
             "Key": "Stick",
@@ -177,7 +190,8 @@
                     "Key": "Forage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Reward_ID",
@@ -190,7 +204,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "ID of an item spawn table to pull items from that should be dropped when this resource is destroyed or foraged.",
             "Variable": "rewardID",
-            "ExclusiveWith": [ "Log", "Stick" ]
+            "ExclusiveWith": [ "Log", "Stick" ],
+            "Rarity": 2
         },
         {
             "Key": "Reward_XP",
@@ -205,7 +220,8 @@
                     "Key": "Forage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Reward_Min",
@@ -234,7 +250,8 @@
                     "Key": "Forage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Reward_Max",
@@ -264,7 +281,8 @@
                     "Key": "Forage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "BladeID",
@@ -272,7 +290,8 @@
             "DefaultValue": 0,
             "Description": "An arbitrary ID that weapons must also define to be able to damage this resource.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
-            "Variable": "bladeID"
+            "Variable": "bladeID",
+            "Rarity": 10
         },
         {
             "Key": "Vulnerable_To_Fists",
@@ -280,7 +299,8 @@
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Whether or not this resource can be damaged by punching.",
-            "Variable": "vulnerableToFists"
+            "Variable": "vulnerableToFists",
+            "Rarity": 15
         },
         {
             "Key": "Vulnerable_To_All_Melee_Weapons",
@@ -288,7 +308,8 @@
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Whether or not this resource can be damaged by melee weapons that don't share a blade ID with this resource.",
-            "Variable": "vulnerableToAllMeleeWeapons"
+            "Variable": "vulnerableToAllMeleeWeapons",
+            "Rarity": 15
         },
         {
             "Key": "Ignore_Collision_Between_Stump_And_Debris",
@@ -296,7 +317,8 @@
             "DefaultValue": true,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Whether or not the @($bndl$::Stump) and @($bndl$::Debris) prefabs should be able to pass through each other.",
-            "Variable": "ShouldIgnoreCollisionBetweenStumpAndDebris"
+            "Variable": "ShouldIgnoreCollisionBetweenStumpAndDebris",
+            "Rarity": 3
         },
         {
             "Key": "Reset",
@@ -304,7 +326,8 @@
             "DefaultValue": 0.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Number of seconds after this resource is destroyed when it respawn.",
-            "Variable": "reset"
+            "Variable": "reset",
+            "Rarity": 0
         },
         {
             "Key": "Forage",
@@ -312,7 +335,8 @@
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Whether or not this resource can be interacted with to collect rewards.",
-            "Variable": "isForage"
+            "Variable": "isForage",
+            "Rarity": 1
         },
         {
             "Key": "Forage_Reward_Experience",
@@ -327,7 +351,8 @@
                     "Key": "Forage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 10
         },
         {
             "Key": "No_Debris",
@@ -335,7 +360,8 @@
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
             "Description": "Indicates that this resource does not have debris that should appear when it has been destroyed. This also affects item and explosion effect spawn positions.",
-            "Variable": "hasDebris"
+            "Variable": "hasDebris",
+            "Rarity": 4
         },
         {
             "Key": "Holiday_Restriction",
@@ -343,7 +369,8 @@
             "DefaultValue": "NONE",
             "Description": "When set, the only holiday during which this resource will be visible.",
             "Variable": "holidayRestriction",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
+            "Rarity": 25
         },
         {
             "Key": "Christmas_Redirect",
@@ -355,7 +382,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The resource to replace this resource with during the 'Christmas' holiday.",
             "Variable": "christmasRedirect",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
+            "Rarity": 15
         },
         {
             "Key": "Halloween_Redirect",
@@ -367,7 +395,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The resource to replace this resource with during the 'Halloween' holiday.",
             "Variable": "halloweenRedirect",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
+            "Rarity": 15
         },
         {
             "Key": "Chart",
@@ -375,7 +404,8 @@
             "DefaultValue": "NONE",
             "Description": "Overrides the material used for this resource when rendering the level chart.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
-            "Variable": "chart"
+            "Variable": "chart",
+            "Rarity": 2
         },
         {
             "Key": "Exclude_From_Level_Batching",
@@ -383,7 +413,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this resource is excluded from the level batching process.",
             "Variable": "shouldExcludeFromLevelBatching",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#resource-properties",
+            "Rarity": 15
         },
         {
             "Key": "Armor_FalloffMaxRange",
@@ -394,7 +425,8 @@
             "Description": "Ranged damage (guns) from greater than this distance finishes decreasing toward falloff multiplier. -1 indicates that falloff should be ignored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMaxRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         },
         {
             "Key": "Armor_FalloffRange",
@@ -406,7 +438,8 @@
             "Description": "Ranged damage (guns) from greater than this distance begins decreasing toward falloff multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         },
         {
             "Key": "Armor_FalloffMultiplier",
@@ -418,7 +451,8 @@
             "Description": "Percentage of incoming damage to apply past @Armor_FalloffMaxRange.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMultiplier",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         }
     ],
     "Localization":
@@ -434,7 +468,8 @@
             "DefaultValue": "Name",
             "Description": "Localized display name of the resource.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#localization",
-            "Variable": "resourceName"
+            "Variable": "resourceName",
+            "Rarity": 0
         },
         {
             "Key": "Interact",
@@ -444,7 +479,7 @@
                 "SupportsRichText": true,
                 "FormatArguments": 1
             },
-            "DefaultValue": "Interact",
+            "DefaultValue": "Forage [{0}]",
             "Description": "Localized text displayed when the character looks at this resource. The keybind is formatted into '{0}'.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/resource-asset.html#localization",
             "Variable": "interactabilityText",
@@ -454,7 +489,8 @@
                     "Key": "Forage",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 10
         }
     ],
     "BundleAssets":

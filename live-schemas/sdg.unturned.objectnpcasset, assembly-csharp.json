@@ -17,7 +17,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Shirt for the NPC to wear.",
-            "Variable": "shirtGuid"
+            "Variable": "shirtGuid",
+            "Rarity": 0
         },
         {
             "Key": "Pants",
@@ -29,7 +30,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Pants for the NPC to wear.",
-            "Variable": "pantsGuid"
+            "Variable": "pantsGuid",
+            "Rarity": 0
         },
         {
             "Key": "Hat",
@@ -41,7 +43,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Hat for the NPC to wear.",
-            "Variable": "hatGuid"
+            "Variable": "hatGuid",
+            "Rarity": 0
         },
         {
             "Key": "Backpack",
@@ -53,7 +56,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Backpack for the NPC to wear.",
-            "Variable": "backpackGuid"
+            "Variable": "backpackGuid",
+            "Rarity": 0
         },
         {
             "Key": "Vest",
@@ -65,7 +69,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Vest for the NPC to wear.",
-            "Variable": "vestGuid"
+            "Variable": "vestGuid",
+            "Rarity": 0
         },
         {
             "Key": "Mask",
@@ -77,7 +82,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Mask for the NPC to wear.",
-            "Variable": "maskGuid"
+            "Variable": "maskGuid",
+            "Rarity": 0
         },
         {
             "Key": "Glasses",
@@ -89,14 +95,16 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#clothing",
             "Description": "Glasses for the NPC to wear.",
-            "Variable": "glassesGuid"
+            "Variable": "glassesGuid",
+            "Rarity": 0
         },
         {
             "Key": "Has_Halloween_Outfit",
             "Type": "Boolean",
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#holiday-outfits",
-            "Description": "Whether or not this NPC defines a set of clothes to wear during the 'Halloween' holiday."
+            "Description": "Whether or not this NPC defines a set of clothes to wear during the 'Halloween' holiday.",
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Shirt",
@@ -115,7 +123,8 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Pants",
@@ -134,7 +143,8 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Hat",
@@ -153,7 +163,8 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Backpack",
@@ -172,7 +183,8 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Vest",
@@ -191,7 +203,8 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Mask",
@@ -210,7 +223,8 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Halloween_Glasses",
@@ -229,14 +243,16 @@
                     "Key": "Has_Halloween_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Has_Christmas_Outfit",
             "Type": "Boolean",
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#holiday-outfits",
-            "Description": "Whether or not this NPC defines a set of clothes to wear during the 'Christmas' holiday."
+            "Description": "Whether or not this NPC defines a set of clothes to wear during the 'Christmas' holiday.",
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Shirt",
@@ -255,7 +271,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Pants",
@@ -274,7 +291,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Hat",
@@ -293,7 +311,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Backpack",
@@ -312,7 +331,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Vest",
@@ -331,7 +351,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Mask",
@@ -350,7 +371,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Christmas_Glasses",
@@ -369,7 +391,8 @@
                     "Key": "Has_Christmas_Outfit",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Face",
@@ -377,7 +400,8 @@
             "DefaultValue": 0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "The default face the NPC displays.",
-            "Variable": "face"
+            "Variable": "face",
+            "Rarity": 0
         },
         {
             "Key": "Hair",
@@ -385,7 +409,8 @@
             "DefaultValue": 0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "The default hair the NPC displays.",
-            "Variable": "hair"
+            "Variable": "hair",
+            "Rarity": 0
         },
         {
             "Key": "Beard",
@@ -393,7 +418,8 @@
             "DefaultValue": 0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "The default beard the NPC displays.",
-            "Variable": "beard"
+            "Variable": "beard",
+            "Rarity": 0
         },
         {
             "Key": "Color_Skin",
@@ -406,7 +432,8 @@
             "DefaultValue": "ffffff",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "The NPC's skin color.",
-            "Variable": "skin"
+            "Variable": "skin",
+            "Rarity": 0
         },
         {
             "Key": "Color_Hair",
@@ -419,7 +446,8 @@
             "DefaultValue": "ffffff",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "The NPC's hair color.",
-            "Variable": "color"
+            "Variable": "color",
+            "Rarity": 0
         },
         {
             "Key": "Color_Beard",
@@ -428,7 +456,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "The NPC's beard color.",
             "Variable": "BeardColor",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 5
         },
         {
             "Key": "Backward",
@@ -436,7 +465,8 @@
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#appearance",
             "Description": "Indicates that the NPC is left-handed.",
-            "Variable": "IsLeftHanded"
+            "Variable": "IsLeftHanded",
+            "Rarity": 8
         },
         {
             "Key": "Primary",
@@ -448,7 +478,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "The weapon that's carried on the NPC's back.",
-            "Variable": "primaryWeaponGuid"
+            "Variable": "primaryWeaponGuid",
+            "Rarity": 1
         },
         {
             "Key": "Secondary",
@@ -460,7 +491,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "The weapon that's carried on the NPC's hip.",
-            "Variable": "secondaryWeaponGuid"
+            "Variable": "secondaryWeaponGuid",
+            "Rarity": 2
         },
         {
             "Key": "Tertiary",
@@ -472,7 +504,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "Another item the NPC can carry.",
-            "Variable": "tertiaryWeaponGuid"
+            "Variable": "tertiaryWeaponGuid",
+            "Rarity": 3
         },
         {
             "Key": "Equipped",
@@ -481,7 +514,8 @@
             "Except": [ "ANY" ],
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "The item in the specified slot will be held in the character's hands, rather than carried.",
-            "Variable": "equipped"
+            "Variable": "equipped",
+            "Rarity": 2
         },
         {
             "Key": "Dialogue",
@@ -493,7 +527,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "The dialogue to use when first interacting with the NPC.",
-            "Variable": "dialogueGuid"
+            "Variable": "dialogueGuid",
+            "Rarity": 1
         },
         {
             "Key": "Pose",
@@ -501,7 +536,8 @@
             "DefaultValue": "STAND",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "The idle animation used for the NPC.",
-            "Variable": "pose"
+            "Variable": "pose",
+            "Rarity": 2
         },
         {
             "Key": "Pose_Lean",
@@ -511,7 +547,8 @@
             "DefaultValue": 0.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "How far the NPC leans left or right, as a number from -1 to 1. Positive numbers learn to the NPC's left, while negative numbers lean to the NPC's right.",
-            "Variable": "poseLean"
+            "Variable": "poseLean",
+            "Rarity": 15
         },
         {
             "Key": "Pose_Pitch",
@@ -521,7 +558,8 @@
             "DefaultValue": 90.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "How far the NPC leans forward or backward, in degrees. Numbers greater than 90 lean forward, while numbers less than 90 lean backward.",
-            "Variable": "posePitch"
+            "Variable": "posePitch",
+            "Rarity": 15
         },
         {
             "Key": "Pose_Head_Offset",
@@ -544,7 +582,8 @@
             "IncludedDefaultValue": 0.0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#pose",
             "Description": "Offset of the NPC's head from their body, in meters. Positive numbers offset it forward, while negative numbers offset it backward.",
-            "Variable": "poseHeadOffset"
+            "Variable": "poseHeadOffset",
+            "Rarity": 15
         },
         {
             "Key": "PlayerKnowsNameFlagID",
@@ -552,7 +591,8 @@
             "DefaultValue": 0,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#npc-character-assets",
             "Description": "The flag that must be set to true using a Flag_Bool reward for the player to be able to see the NPC's name. If the condition isn't met their name will display as '???'.",
-            "Variable": "playerKnowsNameFlagId"
+            "Variable": "playerKnowsNameFlagId",
+            "Rarity": 10
         }
     ],
     "Localization":
@@ -568,7 +608,8 @@
             "Description": "Localized name of the NPC.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/npc-asset.html#localization",
             "Variable": "npcName",
-            "Required": true
+            "Required": true,
+            "Rarity": 0
         }
     ],
     "Types":

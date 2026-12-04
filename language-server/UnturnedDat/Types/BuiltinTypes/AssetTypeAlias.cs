@@ -19,7 +19,7 @@ namespace UnturnedDat.Data.Types;
 #endif
 public sealed class AssetTypeAlias : DatEnumType
 {
-    public const string TypeId = "UnturnedDat.Data.Types.AssetTypeAlias, UnturnedAssetSpec";
+    public const string TypeId = "UnturnedDat.Data.Types.AssetTypeAlias, DanielWillett.UnturnedDat";
 
     /// <summary>
     /// Factory method for the <see cref="AssetTypeAlias"/> type.

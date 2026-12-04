@@ -13,7 +13,8 @@
             "DefaultValue": 1,
             "Description": "Number of pellets from each bullet/shell.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#pellets-uint8-1",
-            "Variable": "pellets"
+            "Variable": "pellets",
+            "Rarity": 2
         },
         {
             "Key": "Stuck",
@@ -21,7 +22,8 @@
             "DefaultValue": 0,
             "Description": "The amount of quality that should be lost after the projectile hits something.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#stuck-uint8-0",
-            "Variable": "stuck"
+            "Variable": "stuck",
+            "Rarity": 3
         },
         {
             "Key": "Projectile_Damage_Multiplier",
@@ -29,7 +31,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier on the damage dealt by explosive projectiles fired from weapons. Doesn't have any effect when used in a ballistic gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#projectile-damage-multiplier-float32-1",
-            "Variable": "projectileDamageMultiplier"
+            "Variable": "projectileDamageMultiplier",
+            "Rarity": 15
         },
         {
             "Key": "Projectile_Blast_Radius_Multiplier",
@@ -37,7 +40,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier on the blast radius of explosive projectiles fired from weapons. Doesn't have any effect when used in a ballistic gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#projectile-blast-radius-multiplier-float32-1",
-            "Variable": "projectileBlastRadiusMultiplier"
+            "Variable": "projectileBlastRadiusMultiplier",
+            "Rarity": 15
         },
         {
             "Key": "Projectile_Launch_Force_Multiplier",
@@ -45,7 +49,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier on the player launch force of explosive projectiles fired from weapons. Doesn't have any effect when used in a ballistic gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#projectile-launch-force-multiplier-float32-1",
-            "Variable": "projectileLaunchForceMultiplier"
+            "Variable": "projectileLaunchForceMultiplier",
+            "Rarity": 15
         },
         {
             "Key": "Range",
@@ -54,7 +59,8 @@
             "Description": "Range (in meters) of the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#pellets-uint8-1",
             "Variable": "range",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 3
         },
         {
             "Key": "Player_Damage",
@@ -63,7 +69,8 @@
             "Description": "Damage dealt to players from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#player-damage-float32-0",
             "Variable": "playerDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Zombie_Damage",
@@ -72,7 +79,8 @@
             "Description": "Damage dealt to zombies from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#zombie-damage-float32-0",
             "Variable": "zombieDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Animal_Damage",
@@ -81,7 +89,8 @@
             "Description": "Damage dealt to animals from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#animal-damage-float32-0",
             "Variable": "animalDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Barricade_Damage",
@@ -90,7 +99,8 @@
             "Description": "Damage dealt to barricades from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#barricade-damage-float32-0",
             "Variable": "barricadeDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Structure_Damage",
@@ -99,7 +109,8 @@
             "Description": "Damage dealt to structures from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#structure-damage-float32-0",
             "Variable": "structureDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Vehicle_Damage",
@@ -108,7 +119,8 @@
             "Description": "Damage dealt to vehicles from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#vehicle-damage-float32-0",
             "Variable": "vehicleDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Resource_Damage",
@@ -117,7 +129,8 @@
             "Description": "Damage dealt to resources from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#resource-damage-float32-0",
             "Variable": "resourceDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Explosion_Launch_Speed",
@@ -126,7 +139,8 @@
             "Description": "Player launch speed of the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#explosion-launch-speed-float32",
             "Variable": "explosionLaunchSpeed",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 7
         },
         {
             "Key": "Explosion_Plays_Impact_Effects",
@@ -136,7 +150,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#explosion-plays-impact-effects-bool-true",
             "Variable": "ExplosionPlaysImpactEffects",
             "InclusiveWith": [ "Explosive" ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         },
         {
             "Key": "Explosion_Penetrate_Buildables",
@@ -146,7 +161,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#explosion-plays-impact-effects-bool-true",
             "Variable": "ExplosionPenetratesBuildables",
             "InclusiveWith": [ "Explosive" ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 10
         },
         {
             "Key": "Explosion",
@@ -158,7 +174,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "GUID or legacy ID of the explosion set off by when a bullet lands if the @Explosive flag is present, or when a projectile explodes, overriding the explosion effect set in the gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#explosion-doc-data-guid-or-uint16-0",
-            "Variable": "explosionEffectGuid"
+            "Variable": "explosionEffectGuid",
+            "Rarity": 4
         },
         {
             "Key": "Object_Damage",
@@ -168,7 +185,8 @@
             "Description": "Damage dealt to objects from the explosion set off when a bullet lands if the @Explosive flag is present. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#object-damage-float32",
             "Variable": "objectDamage",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 0
         },
         {
             "Key": "Tracer",
@@ -180,7 +198,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "GUID or legacy ID of the effect used for the bullet tracer. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#tracer-doc-data-guid-or-uint16-0",
-            "Variable": "tracerEffectGuid"
+            "Variable": "tracerEffectGuid",
+            "Rarity": 1
         },
         {
             "Key": "Impact",
@@ -192,7 +211,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "GUID or legacy ID of the effect used for the bullet impact. Doesn't have any effect when used in a projectile gun. The default bullet impact effect is fetched from the impacted physics material.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#impact-doc-data-guid-or-uint16-0",
-            "Variable": "ImpactEffectGuid"
+            "Variable": "ImpactEffectGuid",
+            "Rarity": 3
         },
         {
             "Key": "Speed",
@@ -201,7 +221,8 @@
             "DefaultValue": 1.0,
             "Description": "Reload and hammer speed multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#speed-float32-1",
-            "Variable": "speed"
+            "Variable": "speed",
+            "Rarity": 6
         },
         {
             "Key": "Explosive",
@@ -209,7 +230,8 @@
             "DefaultValue": false,
             "Description": "This magazine's bullets will create an explosion when they land. Doesn't have any effect when used in a projectile gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#explosive-flag",
-            "Variable": "isExplosive"
+            "Variable": "isExplosive",
+            "Rarity": 4
         },
         {
             "Key": "Spawn_Explosion_On_Dedicated_Server",
@@ -217,7 +239,8 @@
             "DefaultValue": false,
             "Description": "This magazine's @Explosion effect will be spawned on dedicated servers.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#spawn-explosion-on-dedicated-server-flag",
-            "Variable": "spawnExplosionOnDedicatedServer"
+            "Variable": "spawnExplosionOnDedicatedServer",
+            "Rarity": 45
         },
         {
             "Key": "Should_Fill_After_Detach",
@@ -225,7 +248,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this magazine should be refilled when removed from a gun.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/magazine-asset.html#should-fill-after-detach-bool-false",
-            "Variable": "shouldFillAfterDetach"
+            "Variable": "shouldFillAfterDetach",
+            "Rarity": 50
         }
     ],
     "BundleAssets":

@@ -889,7 +889,7 @@ public class ListType<TCountType, TElementType>
             {
                 SpecPropertyContext.Localization or SpecPropertyContext.CrossReferenceLocalization
                     => args.ParentNode.File is IAssetSourceFile asset
-                        ? asset.GetDefaultLocalizationFile()
+                        ? asset.GetDefaultLocalizationFile(ctx.Services)
                         : defaultDictionary,
 
                 SpecPropertyContext.Property or SpecPropertyContext.CrossReferenceProperty

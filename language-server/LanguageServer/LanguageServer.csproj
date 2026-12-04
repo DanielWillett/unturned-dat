@@ -13,6 +13,7 @@
     <ApplicationIcon>favicon.ico</ApplicationIcon>
 
     <AssemblyName>DanielWillett.UnturnedDat.LanguageServer</AssemblyName>
+    <!--<TreatWarningsAsErrors>True</TreatWarningsAsErrors>-->
   </PropertyGroup>
 
   <PropertyGroup Condition="exists($(StrongNameKeyPath))">

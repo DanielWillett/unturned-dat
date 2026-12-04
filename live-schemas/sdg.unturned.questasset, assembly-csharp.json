@@ -13,7 +13,8 @@
             "Key": "Bypass_ID_Limit",
             "Type": "Flag",
             "DefaultValue": false,
-            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle."
+            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle.",
+            "Rarity": 5
         },
         {
             "Key": "Conditions",
@@ -26,7 +27,8 @@
             "DefaultValue": [ ],
             "Description": "Conditions that must be met for this quest to be able to be turned in.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/quest-asset.html#conditions-and-rewards",
-            "Variable": "conditionsList"
+            "Variable": "conditionsList",
+            "Rarity": 0
         },
         {
             "Key": "Rewards",
@@ -39,7 +41,8 @@
             "DefaultValue": [ ],
             "Description": "Rewards granted when a player turns in this quest.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/quest-asset.html#conditions-and-rewards",
-            "Variable": "rewardsList"
+            "Variable": "rewardsList",
+            "Rarity": 0
         },
         {
             "Key": "AbandonmentRewards",
@@ -52,7 +55,8 @@
             "DefaultValue": [ ],
             "Description": "Rewards granted when a player abandons the quest without completing it.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/quest-asset.html#conditions-and-rewards",
-            "Variable": "abandonmentRewardsList"
+            "Variable": "abandonmentRewardsList",
+            "Rarity": 25
         }
     ],
     "Localization":
@@ -68,7 +72,8 @@
             "DefaultValue": "Name",
             "Description": "Localized display name of the quest.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/quest-asset.html#localization",
-            "Variable": "questName"
+            "Variable": "questName",
+            "Rarity": 0
         },
         {
             "Key": "Description",
@@ -82,7 +87,8 @@
             "DefaultValue": "Description",
             "Description": "Localized description of the quest.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/quest-asset.html#localization",
-            "Variable": "questDescription"
+            "Variable": "questDescription",
+            "Rarity": 0
         }
     ]
 }

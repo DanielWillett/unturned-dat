@@ -206,7 +206,7 @@ public static class SourceNodeExtensions
             if (property.File is not IAssetSourceFile)
                 return AssetDatPropertyPosition.Root;
 
-            for (IParentSourceNode node = property.Parent;; node = node.Parent)
+            for (IParentSourceNode node = property;; node = node.Parent)
             {
                 if (node == node.File)
                 {

@@ -42,7 +42,7 @@ internal class InlayHintsHandler : IInlayHintsHandler
         await _startupWait.WaitForStartupAsync();
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (!_fileTracker.Files.TryGetValue(request.TextDocument.Uri, out OpenedFile? file))
+        if (!_fileTracker.TryGetFile(request.TextDocument.Uri, out OpenedFile? file))
         {
             return new InlayHintContainer();
         }

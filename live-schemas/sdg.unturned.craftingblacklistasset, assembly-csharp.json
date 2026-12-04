@@ -19,7 +19,8 @@
             },
             "Description": "Blueprints using any items in this list will not be able to be crafted.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/crafting-blacklist-asset.html#crafting-blacklist-assets",
-            "Variable": "inputItems"
+            "Variable": "inputItems",
+            "Rarity": 0
         },
         {
             "Key": "Output_Items",
@@ -34,7 +35,8 @@
             },
             "Description": "Blueprints producing any items in this list will not be able to be crafted.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/crafting-blacklist-asset.html#crafting-blacklist-assets",
-            "Variable": "outputItems"
+            "Variable": "outputItems",
+            "Rarity": 0
         },
         {
             "Key": "Blueprints",
@@ -45,7 +47,8 @@
             },
             "Description": "List of specific blueprints to disable.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/crafting-blacklist-asset.html#crafting-blacklist-assets",
-            "Variable": "blueprints"
+            "Variable": "blueprints",
+            "Rarity": 0
         },
         {
             "Key": "Allow_Core_Blueprints",
@@ -53,7 +56,8 @@
             "DefaultValue": true,
             "Description": "Set to false to disable all assets defined by vanilla items.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/crafting-blacklist-asset.html#crafting-blacklist-assets",
-            "Variable": "allowCoreBlueprints"
+            "Variable": "allowCoreBlueprints",
+            "Rarity": 1
         }
     ],
     "Types":

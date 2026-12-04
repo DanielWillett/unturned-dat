@@ -150,7 +150,7 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
             return false;
         }
 
-        MemoryStream stream = new MemoryStream(_mergedFile.GetBuffer(), entry.Offset, entry.Length);
+        MemoryStream stream = new MemoryStream(_mergedFile!.GetBuffer(), entry.Offset, entry.Length);
         try
         {
             await action(stream, state, token).ConfigureAwait(false);

@@ -13,7 +13,8 @@
             "Required": true,
             "Description": "Maximum units of liquid that can be stored in the tank. One unit of water is the equivalent of one usage of a water canister.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tank-asset.html#tank-asset-properties",
-            "Variable": "resource"
+            "Variable": "resource",
+            "Rarity": 0
         },
         {
             "Key": "Source",
@@ -22,7 +23,8 @@
             "Required": true,
             "Description": "The type of liquid stored in this tank.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/tank-asset.html#tank-asset-properties",
-            "Variable": "source"
+            "Variable": "source",
+            "Rarity": 0
         }
     ],
     "Types":

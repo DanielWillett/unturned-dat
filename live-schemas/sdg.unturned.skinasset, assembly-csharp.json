@@ -13,14 +13,16 @@
             "Key": "Bypass_ID_Limit",
             "Type": "Flag",
             "DefaultValue": false,
-            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle."
+            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle.",
+            "Rarity": 5
         },
         {
             "Key": "Pattern",
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Indicates that the material should be instantiated for each skin, allowing special properties to be different depending on the situation (like LightingTime and item base textures).",
-            "Variable": "isPattern"
+            "Variable": "isPattern",
+            "Rarity": 1
         },
         {
             "Key": "LightingTime",
@@ -29,63 +31,72 @@
             "IncludedDefaultValue": "DAWN",
             "Description": "Sets '_SunColor', '_RaysColor', '_SkyColor', '_EquatorColor', and '_GroundColor' on the skin's material to the current map's color settings for the given time of day.",
             "Variable": "lightingTime",
-            "InclusiveWith": [ "Pattern" ]
+            "InclusiveWith": [ "Pattern" ],
+            "Rarity": 15
         },
         {
             "Key": "Sight",
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Indicates that this skin can be applied to paintable sight attachments.",
-            "Variable": "hasSight"
+            "Variable": "hasSight",
+            "Rarity": 1
         },
         {
             "Key": "Tactical",
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Indicates that this skin can be applied to paintable tactical attachments.",
-            "Variable": "hasTactical"
+            "Variable": "hasTactical",
+            "Rarity": 1
         },
         {
             "Key": "Grip",
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Indicates that this skin can be applied to paintable grip attachments.",
-            "Variable": "hasGrip"
+            "Variable": "hasGrip",
+            "Rarity": 1
         },
         {
             "Key": "Barrel",
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Indicates that this skin can be applied to paintable barrel attachments.",
-            "Variable": "hasBarrel"
+            "Variable": "hasBarrel",
+            "Rarity": 1
         },
         {
             "Key": "Magazine",
             "Type": "Flag",
             "DefaultValue": false,
             "Description": "Indicates that this skin can be applied to paintable magazines.",
-            "Variable": "hasMagazine"
+            "Variable": "hasMagazine",
+            "Rarity": 1
         },
         {
             "Key": "Hide_Magazine",
             "Type": "Boolean",
             "DefaultValue": false,
             "Description": "Whether or not the magazine should be hidden when this skin is applied to a gun.",
-            "Variable": "ShouldHideMagazine"
+            "Variable": "ShouldHideMagazine",
+            "Rarity": 7
         },
         {
             "Key": "Ragdoll_Effect",
             "Type": "SDG.Unturned.ERagdollEffect, Assembly-CSharp",
             "DefaultValue": "NONE",
             "Description": "The material to use for a solid statue ragdoll, if any.",
-            "Variable": "ragdollEffect"
+            "Variable": "ragdollEffect",
+            "Rarity": 12
         },
         {
             "Key": "SpecialAudioOverrideDef",
             "Type": "AudioReference",
             "DefaultValue": null,
             "Description": "Overrides the impact sound to play when this skin is applied to a melee weapon.",
-            "Variable": "specialAudioOverride"
+            "Variable": "specialAudioOverride",
+            "Rarity": 8
         },
         {
             "Key": "Secondary_Skins",
@@ -105,7 +116,8 @@
             "DefaultValue": 0,
             "Description": "The item IDs of attachments for which this skin provides a custom material for. The material should be named 'Skin_Secondary_#' where # would be the value of this property.",
             "Variable": "secondarySkins",
-            "CountForTemplateGroup": "skin-secondary"
+            "CountForTemplateGroup": "skin-secondary",
+            "Rarity": 2
         },
         {
             "Key": "Override_Meshes",
@@ -113,7 +125,8 @@
             "DefaultValue": 0,
             "Description": "The number of mesh overrides defined in the bundle, which will replace the meshes (in order of LOD levels) on the item or vehicle this skin is applied to.",
             "Variable": "overrideMeshes",
-            "CountForTemplateGroup": "skin-meshes"
+            "CountForTemplateGroup": "skin-meshes",
+            "Rarity": 3
         },
         {
             "Key": "Is_Legacy_Canned_Beans",
@@ -123,7 +136,8 @@
             "Description": "Indicates this skin has an @Animations prefab that overrides the @($bndl$::SDG.Unturned.ItemAsset, Assembly-CSharp::Animations)",
             "Required": "#$bndl$::Animations.Included",
             "Variable": "overrideAnimations",
-            "Version": "3.26.3.7"
+            "Version": "3.26.3.7",
+            "Rarity": 15
         }
     ],
     "Types":

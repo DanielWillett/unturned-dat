@@ -13,7 +13,8 @@
             "Required": true,
             "Description": "The localizable name of this curated list.",
             "Variable": "Name",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#name-string"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#name-string",
+            "Rarity": 0
         },
         {
             "Key": "IconURL",
@@ -21,7 +22,8 @@
             "SpecialTypes": [ "image/png", "image/jpeg" ],
             "Description": "Defines a public URL to the image for this curation list. Must be a PNG or JPEG/JPG file.",
             "Variable": "IconUrl",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#iconurl-string"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#iconurl-string",
+            "Rarity": 1
         },
         {
             "Key": "Labels",
@@ -33,7 +35,8 @@
             "DefaultValue": [ ],
             "Description": "Defines a list of labels that can be applied by rules.",
             "Variable": "labels",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#labels-list-of-dictionaries"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#labels-list-of-dictionaries",
+            "Rarity": 0
         },
         {
             "Key": "Rules",
@@ -45,7 +48,8 @@
             "Description": "Defines a list of rules that are applied to each discovered server in order.",
             "Variable": "rules",
             "Required": true,
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#rules-list-of-dictionaries"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/server-browser-curation.html#rules-list-of-dictionaries",
+            "Rarity": 0
         }
     ],
     "Types":
@@ -62,18 +66,21 @@
                     "Type": "String",
                     "Description": "Identifier used to refer to this label from a rule.",
                     "Required": true,
-                    "DefaultValue": null
+                    "DefaultValue": null,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Text",
                     "Type":
                     {
                         "Type": "LocalizableString",
-                        "LocalizationKeyOverride": "=CAT(Label_ @Name)"
+                        "LocalizationKeyOverride": "=CAT(Label_ @Name)",
+                        "SupportsRichText": true
                     },
                     "Description": "The display name of this label.",
                     "DefaultValue": null,
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },
@@ -89,7 +96,8 @@
                     "Description": "Determines the kind of matching condition to use to match servers.",
                     "Required": true,
                     "DefaultValue": "Name",
-                    "Variable": "ruleType"
+                    "Variable": "ruleType",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Action",
@@ -97,7 +105,8 @@
                     "Description": "Determines what happens when this rule matches a server.",
                     "Required": true,
                     "DefaultValue": "Label",
-                    "Variable": "action"
+                    "Variable": "action",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Regexes",
@@ -137,7 +146,8 @@
                             }
                         }
                     ],
-                    "Variable": "regexes"
+                    "Variable": "regexes",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Regex",
@@ -173,7 +183,8 @@
                             }
                         }
                     ],
-                    "Variable": "regexes"
+                    "Variable": "regexes",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Filters",
@@ -213,7 +224,8 @@
                             }
                         }
                     ],
-                    "Variable": "ipv4Filters"
+                    "Variable": "ipv4Filters",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Filter",
@@ -249,7 +261,8 @@
                             }
                         }
                     ],
-                    "Variable": "ipv4Filters"
+                    "Variable": "ipv4Filters",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Values",
@@ -293,7 +306,8 @@
                             }
                         }
                     ],
-                    "Variable": "steamIds"
+                    "Variable": "steamIds",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Value",
@@ -333,7 +347,8 @@
                             }
                         }
                     ],
-                    "Variable": "steamIds"
+                    "Variable": "steamIds",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Label",
@@ -348,7 +363,8 @@
                         "Comparand": "Label"
                     },
                     "DefaultValue": null,
-                    "Variable": "label"
+                    "Variable": "label",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Description",
@@ -356,7 +372,8 @@
                     "ListReference": "SDG.Unturned.ServerListCurationFile, Assembly-CSharp::Labels!",
                     "Description": "The human-readable description of what this rule does. Not localizable.",
                     "DefaultValue": "=CAT((Default description for rule at index ) #(This.Indices[0]))",
-                    "Variable": "description"
+                    "Variable": "description",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Inverted",
@@ -364,7 +381,8 @@
                     "ListReference": "SDG.Unturned.ServerListCurationFile, Assembly-CSharp::Labels!",
                     "Description": "Whether or not to negate if this rule matches. (Ex. match all servers that don't use this IP range).",
                     "DefaultValue": false,
-                    "Variable": "inverted"
+                    "Variable": "inverted",
+                    "Rarity": 5
                 }
             ]
         },

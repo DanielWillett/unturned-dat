@@ -2,7 +2,7 @@
 
 namespace UnturnedDat.Data.Files;
 
-internal abstract class AnySourceNode : ISourceNode
+public abstract class AnySourceNode : ISourceNode
 {
     public abstract SourceNodeType Type { get; }
 
@@ -139,7 +139,7 @@ internal abstract class AnySourceNode : ISourceNode
 #endif
     ;
 }
-internal struct AnySourceNodeProperties
+public struct AnySourceNodeProperties
 {
     public int Depth;
     public FileRange Range;

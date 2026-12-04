@@ -1,7 +1,17 @@
 using System;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Utility;
 
 namespace UnturnedDat.Data.Project;
+
+/// <summary>
+/// Delegate type for <see cref="IWorkspaceEnvironment.ForEachOpenFile{TState}"/>.
+/// </summary>
+/// <typeparam name="TState">Type of generic data passed by-reference from the caller.</typeparam>
+/// <param name="file">The file currently being operated on.</param>
+/// <param name="state">Generic data passed by-reference from the caller.</param>
+/// <returns><see langword="true"/> to continue to the next file, <see langword="false"/> to break.</returns>
+public delegate bool ForEachFileWhileHandle<TState>(IWorkspaceFile file, ref TState state);
 
 public interface IWorkspaceEnvironment
 {
@@ -17,6 +27,15 @@ public interface IWorkspaceEnvironment
     /// </summary>
     /// <remarks>Doesn't take <see cref="Comment.DifficultyAdditionalProperty"/> into account.</remarks>
     bool TryGetFileDifficulty(string file, out ServerDifficulty difficulty);
+
+    /// <summary>
+    /// Invoke a function for each file that's currently opened.
+    /// </summary>
+    /// <typeparam name="TState">Type of generic data passed by-reference to the function.</typeparam>
+    /// <param name="state">Generic data passed by-reference to the function.</param>
+    /// <param name="action">The function to invoke for each opened file. Return <see langword="false"/> to break.</param>
+    /// <returns>The number of files this was invoked on.</returns>
+    int ForEachOpenFile<TState>(ref TState state, ForEachFileWhileHandle<TState> action);
 }
 
 /// <summary>

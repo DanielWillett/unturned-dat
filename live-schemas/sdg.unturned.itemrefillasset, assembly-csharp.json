@@ -16,7 +16,8 @@
             "Description": "The sound played when this item is drank from.",
             "DefaultValue": null,
             "Variable": "use",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
+            "Rarity": 55
         },
         {
             "Key": "Water",
@@ -27,7 +28,8 @@
             "Maximum": 100.0,
             "Description": "The amount of water restored when drinking clean water. Use @Clean_Water instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanWater"
+            "Variable": "cleanWater",
+            "Rarity": 30
         },
         {
             "Key": "Clean_Health",
@@ -37,7 +39,8 @@
             "Maximum": 100.0,
             "Description": "The amount of health restored when drinking clean water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanHealth"
+            "Variable": "cleanHealth",
+            "Rarity": 2
         },
         {
             "Key": "Salty_Health",
@@ -47,7 +50,8 @@
             "Maximum": 100.0,
             "Description": "The amount of health restored when drinking salty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "saltyHealth"
+            "Variable": "saltyHealth",
+            "Rarity": 2
         },
         {
             "Key": "Dirty_Health",
@@ -57,7 +61,8 @@
             "Maximum": 100.0,
             "Description": "The amount of health restored when drinking dirty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "dirtyHealth"
+            "Variable": "dirtyHealth",
+            "Rarity": 2
         },
         {
             "Key": "Clean_Food",
@@ -67,7 +72,8 @@
             "Maximum": 100.0,
             "Description": "The amount of food restored when drinking clean water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanFood"
+            "Variable": "cleanFood",
+            "Rarity": 2
         },
         {
             "Key": "Salty_Food",
@@ -77,7 +83,8 @@
             "Maximum": 100.0,
             "Description": "The amount of food restored when drinking salty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "saltyFood"
+            "Variable": "saltyFood",
+            "Rarity": 2
         },
         {
             "Key": "Dirty_Food",
@@ -87,7 +94,8 @@
             "Maximum": 100.0,
             "Description": "The amount of food restored when drinking dirty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "dirtyFood"
+            "Variable": "dirtyFood",
+            "Rarity": 2
         },
         {
             "Key": "Clean_Water",
@@ -97,7 +105,8 @@
             "Maximum": 100.0,
             "Description": "The amount of water restored when drinking clean water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanWater"
+            "Variable": "cleanWater",
+            "Rarity": 0
         },
         {
             "Key": "Salty_Water",
@@ -107,7 +116,8 @@
             "Maximum": 100.0,
             "Description": "The amount of water restored when drinking salty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "saltyWater"
+            "Variable": "saltyWater",
+            "Rarity": 1
         },
         {
             "Key": "Dirty_Water",
@@ -117,7 +127,8 @@
             "Maximum": 100.0,
             "Description": "The amount of water restored when drinking dirty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "dirtyWater"
+            "Variable": "dirtyWater",
+            "Rarity": 1
         },
         {
             "Key": "Clean_Virus",
@@ -127,7 +138,8 @@
             "Maximum": 100.0,
             "Description": "The amount of virus restored when drinking clean water. Negative values infect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanVirus"
+            "Variable": "cleanVirus",
+            "Rarity": 2
         },
         {
             "Key": "Salty_Virus",
@@ -137,7 +149,8 @@
             "Maximum": 100.0,
             "Description": "The amount of virus restored when drinking salty water. Negative values infect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "saltyVirus"
+            "Variable": "saltyVirus",
+            "Rarity": 2
         },
         {
             "Key": "Dirty_Virus",
@@ -147,7 +160,8 @@
             "Maximum": 100.0,
             "Description": "The amount of virus restored when drinking dirty water. Negative values infect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "dirtyVirus"
+            "Variable": "dirtyVirus",
+            "Rarity": 2
         },
         {
             "Key": "Clean_Stamina",
@@ -157,7 +171,8 @@
             "Maximum": 100.0,
             "Description": "The amount of stamina restored when drinking clean water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanStamina"
+            "Variable": "cleanStamina",
+            "Rarity": 2
         },
         {
             "Key": "Salty_Stamina",
@@ -167,7 +182,8 @@
             "Maximum": 100.0,
             "Description": "The amount of stamina restored when drinking salty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "saltyStamina"
+            "Variable": "saltyStamina",
+            "Rarity": 2
         },
         {
             "Key": "Dirty_Stamina",
@@ -177,7 +193,8 @@
             "Maximum": 100.0,
             "Description": "The amount of stamina restored when drinking dirty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "dirtyStamina"
+            "Variable": "dirtyStamina",
+            "Rarity": 2
         },
         {
             "Key": "Clean_Oxygen",
@@ -187,7 +204,8 @@
             "Maximum": 100.0,
             "Description": "The amount of oxygen restored when drinking clean water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "cleanOxygen"
+            "Variable": "cleanOxygen",
+            "Rarity": 4
         },
         {
             "Key": "Salty_Oxygen",
@@ -197,7 +215,8 @@
             "Maximum": 100.0,
             "Description": "The amount of oxygen restored when drinking salty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "saltyOxygen"
+            "Variable": "saltyOxygen",
+            "Rarity": 4
         },
         {
             "Key": "Dirty_Oxygen",
@@ -207,7 +226,8 @@
             "Maximum": 100.0,
             "Description": "The amount of oxygen restored when drinking dirty water.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/refill-asset.html#refill-asset-properties",
-            "Variable": "dirtyOxygen"
+            "Variable": "dirtyOxygen",
+            "Rarity": 4
         }
     ],
     "BundleAssets":

@@ -421,6 +421,15 @@ namespace UnturnedDat.Data.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Failed to read Rarity in file &quot;{0}&quot;. Expected a value between {1} and {2} (inclusive)..
+        /// </summary>
+        internal static string JsonException_RarityOutOfRange {
+            get {
+                return ResourceManager.GetString("JsonException_RarityOutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Required property &quot;{0}&quot; for type &quot;{1}&quot; missing in file &quot;{2}&quot;..
         /// </summary>
         internal static string JsonException_RequiredTypePropertyMissing {

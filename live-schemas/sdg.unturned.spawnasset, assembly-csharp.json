@@ -17,7 +17,8 @@
             },
             "DefaultValue": [ ],
             "Description": "Roots specify a list of other spawns where this spawn table will be inserted into with the given weight.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/spawn-asset.html#roots"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/spawn-asset.html#roots",
+            "Rarity": 1
         },
         {
             "Key": "Tables",
@@ -29,7 +30,8 @@
             },
             "DefaultValue": [ ],
             "Description": "A list of items or spawns that can be resolved from this spawn asset.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/spawn-asset.html#tables"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/spawn-asset.html#tables",
+            "Rarity": 0
         }
     ],
     "Types":

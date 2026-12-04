@@ -5,7 +5,7 @@ using UnturnedDat.Data.Utility;
 namespace UnturnedDat.Data.Files;
 
 [DebuggerDisplay("{ToString(),nq}")]
-internal sealed class CommentOnlyNode : AnySourceNode, ICommentSourceNode
+public sealed class CommentOnlyNode : AnySourceNode, ICommentSourceNode
 {
     public Comment Comment { get; set; }
 

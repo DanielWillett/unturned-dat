@@ -25,7 +25,8 @@
                         "Comparand": true
                     }
                 }
-            ]
+            ],
+            "Rarity": 12
         },
         {
             "Key": "Fallback_Shirt",
@@ -45,7 +46,8 @@
                     "Key": "Has_Fallback_Shirt",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 12
         }
     ],
     "BundleAssets":

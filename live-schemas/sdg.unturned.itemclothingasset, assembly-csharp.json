@@ -13,7 +13,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#armor-float32-1",
             "Variable": "armor",
             "DefaultValue": 1.0,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 2
         },
         {
             "Key": "Armor_Explosion",
@@ -23,7 +24,8 @@
             "Variable": "explosionArmor",
             "DefaultValue": "@Armor",
             "IncludedDefaultValue": 0.0,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 10
         },
         {
             "Key": "Falling_Damage_Multiplier",
@@ -32,7 +34,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#falling-damage-multiplier-float32-1",
             "Variable": "fallingDamageMultiplier",
             "DefaultValue": 1.0,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 15
         },
         {
             "Key": "Proof_Water",
@@ -41,7 +44,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#proof-water-flag",
             "Variable": "proofWater",
             "DefaultValue": false,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 4
         },
         {
             "Key": "Proof_Fire",
@@ -50,7 +54,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#proof-fire-flag",
             "Variable": "proofFire",
             "DefaultValue": false,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 4
         },
         {
             "Key": "Proof_Radiation",
@@ -59,7 +64,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#proof-radiation-flag",
             "Variable": "proofRadiation",
             "DefaultValue": false,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 4
         },
         {
             "Key": "Prevents_Falling_Broken_Bones",
@@ -68,7 +74,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#prevents-falling-broken-bones-bool-false",
             "Variable": "preventsFallingBrokenBones",
             "DefaultValue": false,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 15
         },
         {
             "Key": "Movement_Speed_Multiplier",
@@ -77,7 +84,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#movement-speed-multiplier-float32-1",
             "Variable": "movementSpeedMultiplier",
             "DefaultValue": 1.0,
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 20
         },
         {
             "Key": "Visible_On_Ragdoll",
@@ -111,7 +119,8 @@
                 {
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 70
         },
         {
             "Key": "Hair_Visible",
@@ -145,7 +154,8 @@
                 {
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Beard_Visible",
@@ -153,7 +163,8 @@
             "Description": "Whether or not the player's beard should be visible when this item is equipped.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#beard-visible-bool-true",
             "Variable": "beardVisible",
-            "DefaultValue": true
+            "DefaultValue": true,
+            "Rarity": 25
         },
         {
             "Key": "Mirror_Left_Handed_Model",
@@ -183,7 +194,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "WearAudio",
@@ -212,7 +224,8 @@
                 {
                     "Value": "core.masterbundle:Sounds/Sleeve.mp3"
                 }
-            ]
+            ],
+            "Rarity": 55
         },
         {
             "Key": "Destroy_Clothing_Colliders",
@@ -242,7 +255,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 60
         },
         {
             "Key": "Priority_Over_Cosmetic",
@@ -285,7 +299,8 @@
                 {
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "Skin_Override",
@@ -293,7 +308,8 @@
             "Variable": "skinOverride",
             "Description": "Optional name of a renderer that should use the player's skin material.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/clothing-asset.html#skin-override-string",
-            "DefaultValue": null
+            "DefaultValue": null,
+            "Rarity": 75
         }
     ],
     "BundleAssets":

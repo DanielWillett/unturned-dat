@@ -444,7 +444,7 @@ public class DatEnumType : DatType,
         ref FileEvaluationContext ctx,
         IList<AutoCompleteResult> results,
         ReadOnlyMemory<char> alreadyTypedPortion,
-        IValueSourceNode? valueNode,
+        ISourceNode? valueNode,
         IParentSourceNode parentNode,
         int insertIndex,
         in AutoCompleteContext keyContext
@@ -484,6 +484,12 @@ public class DatEnumType : DatType,
                 continue;
             }
 
+            if (parentNode is IDictionarySourceNode dict && dict.ContainsProperty(value.Value))
+            {
+                // dont show dictionary keys that have already been defined
+                continue;
+            }
+
             AutoCompleteResult result = new AutoCompleteResult(
                 needsSpaceBeforeMember ? " " + value.Casing : value.Casing,
                 AutoCompleteResultType.Value,
@@ -493,9 +499,10 @@ public class DatEnumType : DatType,
                 ValueType = this,
                 Description = value.Description,
                 Flags = value.Deprecated ? AutoCompleteFlags.Deprecated : 0,
-                InlineDescription = value.NumericValue?.ToString(),
+                InlineDescription = value.Abbreviation ?? value.NumericValue?.ToString(),
                 UnformattedLabel = value.Casing,
-                Value = value
+                Value = value,
+                SortingKey = value.Index.ToString("D3")
             };
 
             results.Add(result);

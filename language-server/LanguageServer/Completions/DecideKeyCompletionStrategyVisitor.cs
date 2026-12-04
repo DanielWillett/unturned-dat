@@ -8,7 +8,19 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
 
     private IParentSourceNode? _lastContainer;
 
-    protected override bool IgnoreMetadata => true;
+    protected override bool IgnoreMetadata => false;
+    protected override void AcceptCommentOnly(ICommentSourceNode node)
+    {
+        FileRange range = node.Range;
+        range = new FileRange(range.Start.Line, range.Start.Character, range.End.Line, range.End.Character + 1);
+        if (range.Start > position || range.End < position)
+            return;
+
+        Strategy = null;
+        throw new BreakException();
+    }
+
+    protected override void AcceptWhiteSpace(IWhiteSpaceSourceNode node) { }
 
     protected override void AcceptNode(ISourceNode node)
     {
@@ -86,15 +98,6 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
 
         Strategy = new ListValueCompletionStrategy(node, null, node.Count);
         throw new BreakException();
-
-        for (IParentSourceNode? parent = node.ParentOrNull; parent != null; parent = parent.ParentOrNull)
-        {
-            if (parent.Type is not (SourceNodeType.List or SourceNodeType.Dictionary))
-                continue;
-
-            _lastContainer = parent;
-            break;
-        }
     }
 
     protected override void AcceptDictionary(IDictionarySourceNode node)
@@ -115,19 +118,5 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
 
         Strategy = new PropertyKeyCompletionStrategy(node, null, node.Count);
         throw new BreakException();
-
-        for (IParentSourceNode? parent = node.ParentOrNull; parent != null; parent = parent.ParentOrNull)
-        {
-            if (parent.Type is not (SourceNodeType.List or SourceNodeType.Dictionary))
-                continue;
-
-            _lastContainer = parent;
-            break;
-        }
-
-        if (node.IsRootNode && position >= node.Range.End)
-        {
-            Strategy = new PropertyKeyCompletionStrategy(node, null, node.Count);
-        }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using UnturnedDat.Data.Utility;
@@ -6,7 +7,7 @@ using UnturnedDat.Data.Utility;
 namespace UnturnedDat.Data.Files;
 
 [DebuggerDisplay("{ToString(),nq}")]
-internal class DictionaryNode : AnySourceNode, IDictionarySourceNode
+public class DictionaryNode : AnySourceNode, IDictionarySourceNode
 {
     private StringDictionary<IPropertySourceNode>? _properties;
 
@@ -23,7 +24,7 @@ internal class DictionaryNode : AnySourceNode, IDictionarySourceNode
     internal void RebuildProperties()
     {
         if (_properties == null)
-            _properties = new StringDictionary<IPropertySourceNode>(Count);
+            _properties = new StringDictionary<IPropertySourceNode>(Count, keyComparer: StringComparer.OrdinalIgnoreCase);
         else
             _properties.Clear();
 

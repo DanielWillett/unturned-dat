@@ -20,6 +20,9 @@
 
     <StrongNameKeyPath>C:\Strong Name Keys\UnturnedAssetSpec\UnturnedAssetSpec.dll.snk</StrongNameKeyPath>
     <GenerateDependencyFile>False</GenerateDependencyFile>
+
+    <NoWarn>CS8002</NoWarn>
+    <!--<TreatWarningsAsErrors>True</TreatWarningsAsErrors>-->
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0' And exists($(StrongNameKeyPath))">
@@ -27,6 +30,11 @@
     <SignAssembly>True</SignAssembly>
     <AssemblyOriginatorKeyFile>$(StrongNameKeyPath)</AssemblyOriginatorKeyFile>
     <DelaySign>False</DelaySign>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <!-- Disable nullable warnings in NS2.0 -->
+    <NoWarn>$(NoWarn);CS8625;CS8618;CS8607;CS8605;CS8604;CS8603;CS8602;CS8601;CS8600</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

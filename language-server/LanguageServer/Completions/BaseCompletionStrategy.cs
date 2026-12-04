@@ -29,6 +29,8 @@ internal abstract class BaseCompletionStrategy
     protected bool SupportsInsertReplace;
     protected bool SupportsCommitChars;
 
+    protected static readonly CompletionList NoResults = new CompletionList();
+
     public abstract CompletionList GetCompletions(in CompletionStrategyContext context);
 
     protected void ApplyContext(in CompletionStrategyContext context)
@@ -90,7 +92,8 @@ internal abstract class BaseCompletionStrategy
             Documentation = string.IsNullOrEmpty(result.Description) ? null : result.DescriptionIsMarkdown
                                 ? new MarkupContent { Value = result.Description, Kind = MarkupKind.Markdown }
                                 : result.Description,
-            SortText = result.UnformattedLabel,
+            SortText = result.SortingKey ?? result.UnformattedLabel,
+            FilterText = result.SearchKey,
             Detail = result.ValueType?.DisplayName,
             LabelDetails = string.IsNullOrEmpty(result.InlineDescription) ? null : new CompletionItemLabelDetails
             {

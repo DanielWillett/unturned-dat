@@ -178,10 +178,10 @@ internal class DiagnosticsManager : IDisposable
 
         FileDiagnostics newDiagnostics = new FileDiagnostics(filePath, uri ?? DocumentUri.File(filePath), this, Services.Database);
         d = _diagnostics.GetOrAdd(filePath, newDiagnostics);
-        if (ReferenceEquals(d, newDiagnostics) && _fileTracker.Files.TryGetValue(newDiagnostics.Uri, out OpenedFile? openedFile))
+        if (ReferenceEquals(d, newDiagnostics) && _fileTracker.TryGetFile(newDiagnostics.Uri, out OpenedFile? openedFile))
         {
             newDiagnostics.SetOpenedFile(openedFile, null);
-            if (!_fileTracker.Files.ContainsKey(newDiagnostics.Uri))
+            if (!_fileTracker.TryGetFile(newDiagnostics.Uri, out _))
                 newDiagnostics.SetOpenedFile(null, openedFile);
         }
 

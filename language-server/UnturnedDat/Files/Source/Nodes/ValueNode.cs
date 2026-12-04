@@ -5,7 +5,7 @@ using UnturnedDat.Data.Utility;
 namespace UnturnedDat.Data.Files;
 
 [DebuggerDisplay("{ToString(),nq}")]
-internal class ValueNode : AnySourceNode, IValueSourceNode
+public class ValueNode : AnySourceNode, IValueSourceNode
 {
     public override SourceNodeType Type => SourceNodeType.Value;
 

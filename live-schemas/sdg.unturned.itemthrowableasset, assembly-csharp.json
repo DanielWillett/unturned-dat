@@ -17,7 +17,8 @@
             "Description": "Explosion effect to play upon detonation.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
             "Variable": "explosionEffectGuid",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 1
         },
         {
             "Key": "Explosive",
@@ -25,7 +26,8 @@
             "DefaultValue": false,
             "Description": "Specified if the throwable should have an area-of-effect explosion.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
-            "Variable": "isExplosive"
+            "Variable": "isExplosive",
+            "Rarity": 2
         },
         {
             "Key": "Flash",
@@ -33,7 +35,8 @@
             "DefaultValue": false,
             "Description": "Specified if the throwable should cause a flashbang effect for players caught within the area-of-effect.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
-            "Variable": "isFlash"
+            "Variable": "isFlash",
+            "Rarity": 2
         },
         {
             "Key": "Sticky",
@@ -41,7 +44,8 @@
             "DefaultValue": false,
             "Description": "Specified if the throwable should stick to the environment, barricades, and structures.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
-            "Variable": "isSticky"
+            "Variable": "isSticky",
+            "Rarity": 2
         },
         {
             "Key": "Explode_On_Impact",
@@ -72,7 +76,8 @@
                     }
                 }
             ],
-            "Version": "o:3.23.8.0"
+            "Version": "o:3.23.8.0",
+            "Rarity": 2
         },
         {
             "Key": "Explode_On_Impact_Destroy_On_Client",
@@ -81,7 +86,8 @@
             "Description": "Whether or not clients destroy 'Throwable' prefab upon collision.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
             "Variable": "ExplodeOnImpactDestroyOnClient",
-            "Version": "3.25.8.0"
+            "Version": "3.25.8.0",
+            "Rarity": 15
         },
         {
             "Key": "Fuse_Length",
@@ -112,7 +118,8 @@
             "Description": "A timer, in seconds, for the fuse length (how long the throwable lasts).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
             "Variable": "fuseLength",
-            "Version": "o:3.23.8.0"
+            "Version": "o:3.23.8.0",
+            "Rarity": 3
         },
         {
             "Key": "Explosion_Launch_Speed",
@@ -122,7 +129,8 @@
             "Description": "Velocity at which players are launched by area-of-effect explosions.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
             "Variable": "explosionLaunchSpeed",
-            "InclusiveWith": [ "Explosive" ]
+            "InclusiveWith": [ "Explosive" ],
+            "Rarity": 6
         },
         {
             "Key": "Strong_Throw_Force",
@@ -131,7 +139,8 @@
             "Minimum": 0.0,
             "Description": "The amount of force throwables are thrown with when performing a strong throw, measured in Newtons.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
-            "Variable": "strongThrowForce"
+            "Variable": "strongThrowForce",
+            "Rarity": 3
         },
         {
             "Key": "Weak_Throw_Force",
@@ -140,7 +149,8 @@
             "Minimum": 0.0,
             "Description": "The amount of force throwables are thrown with when performing a weak throw, measured in Newtons.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
-            "Variable": "weakThrowForce"
+            "Variable": "weakThrowForce",
+            "Rarity": 3
         },
         {
             "Key": "Boost_Throw_Force_Multiplier",
@@ -149,7 +159,8 @@
             "Minimum": 0.0,
             "Description": "A multiplier on the amount of throwing force when the player has the \"Olympic\" random boost.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/throwable-asset.html#throwable-asset-properties",
-            "Variable": "boostForceMultiplier"
+            "Variable": "boostForceMultiplier",
+            "Rarity": 4
         }
     ],
     "BundleAssets":

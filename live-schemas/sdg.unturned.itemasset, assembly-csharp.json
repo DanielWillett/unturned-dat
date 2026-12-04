@@ -14,7 +14,8 @@
             "Key": "Bypass_ID_Limit",
             "Type": "Flag",
             "DefaultValue": false,
-            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle."
+            "Description": "Allows IDs to be less than 2000 if this isn't the vanilla bundle.",
+            "Rarity": 5
         },
         {
             "Key": "Pro",
@@ -22,7 +23,8 @@
             "DefaultValue": false,
             "Description": "Indicates an item on the Steam Marketplace.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#pro-flag",
-            "Variable": "isPro"
+            "Variable": "isPro",
+            "Rarity": 20
         },
         {
             "Key": "Instantiated_Item_Name_Override",
@@ -30,7 +32,8 @@
             "DefaultValue": "@ID",
             "Description": "The GameObject name of the item when held or spawned in-game. By default this is the @ID of the item but may be changed for sharing animations.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#instantiated-item-name-override-string",
-            "Variable": "instantiatedItemName"
+            "Variable": "instantiatedItemName",
+            "Rarity": 15
         },
         {
             "Key": "Type",
@@ -38,7 +41,8 @@
             "Required": true,
             "Description": "The type of item to create.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#type-doc-data-eitemtype",
-            "Variable": "type"
+            "Variable": "type",
+            "Rarity": 0
         },
         {
             "Key": "Rarity",
@@ -46,7 +50,8 @@
             "DefaultValue": "COMMON",
             "Description": "Indicates how rare the item is, which influences it's name's color.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#rarity-doc-data-eitemrarity-common",
-            "Variable": "rarity"
+            "Variable": "rarity",
+            "Rarity": 0
         },
         {
             "Key": "Econ_Icon_Use_Id",
@@ -61,7 +66,8 @@
             "DefaultValue": false,
             "Description": "Instructs the item icon generator to use the item's ID to lookup an icon instead of it's @GUID or special path.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#pro-flag",
-            "Variable": "econIconUseId"
+            "Variable": "econIconUseId",
+            "Rarity": 90
         },
         {
             "Key": "Size_X",
@@ -70,7 +76,8 @@
             "Minimum": 1,
             "Description": "The width in tiles of the item in the inventory.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#size-x-uint8-1",
-            "Variable": "size_x"
+            "Variable": "size_x",
+            "Rarity": 1
         },
         {
             "Key": "Size_Y",
@@ -79,7 +86,8 @@
             "Minimum": 1,
             "Description": "The height in tiles of the item in the inventory.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#size-y-uint8-1",
-            "Variable": "size_y"
+            "Variable": "size_y",
+            "Rarity": 1
         },
         {
             "Key": "Size_Z",
@@ -96,7 +104,8 @@
             ],
             "Description": "Overrides the orthoganal size of the camera that captures the item icon. This is half of the vertical height of the camera's view.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#size-z-float32-1",
-            "Variable": "iconCameraOrthographicSize"
+            "Variable": "iconCameraOrthographicSize",
+            "Rarity": 60
         },
         {
             "Key": "Use_Auto_Icon_Measurements",
@@ -104,7 +113,8 @@
             "DefaultValue": true,
             "Description": "Enables automatic icon zoom measurement instead of using @Size_Z for icon zoom.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#use-auto-icon-measurements-bool-true",
-            "Variable": "isEligibleForAutomaticIconMeasurements"
+            "Variable": "isEligibleForAutomaticIconMeasurements",
+            "Rarity": 60
         },
         {
             "Key": "Size2_Z",
@@ -112,16 +122,10 @@
             "DefaultValue": -1,
             "MinimumExclusive": 0,
             "Except": [ -1 ],
-            "InclusiveWith":
-            [
-                {
-                    "Key": "Pro",
-                    "Value": true
-                }
-            ],
-            "Description": "Overrides the orthoganal size of the camera that captures the economy icon. This is half of the vertical height of the camera's view.",
+            "Description": "Overrides the orthoganal size of the camera that captures the economy icon for when this item has a skin equipped. This is half of the vertical height of the camera's view.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#size2-z-float32-1",
-            "Variable": "econIconCameraOrthographicSize"
+            "Variable": "econIconCameraOrthographicSize",
+            "Rarity": 25
         },
         {
             "Key": "Shared_Skin_Lookup_ID",
@@ -133,7 +137,8 @@
             "DefaultValue": "@ID",
             "Description": "The item who's skins can be used for this item. Usually this is the same ID as the current item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#shared-skin-lookup-id-uint16",
-            "Variable": "sharedSkinLookupID"
+            "Variable": "sharedSkinLookupID",
+            "Rarity": 85
         },
         {
             "Key": "Shared_Skin_Apply_Visuals",
@@ -141,7 +146,8 @@
             "DefaultValue": true,
             "Description": "Should visuals (such as the item skin) be applied when @Shared_Skin_Lookup_ID is a different item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#shared-skin-apply-visuals-bool-true",
-            "Variable": "SharedSkinShouldApplyVisuals"
+            "Variable": "SharedSkinShouldApplyVisuals",
+            "Rarity": 85
         },
         {
             "Key": "Amount",
@@ -150,7 +156,8 @@
             "Minimum": 1,
             "Description": "Maximum amount of items in a stackable item (like a magazine or ammo crate).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#amount-uint8-1",
-            "Variable": "amount"
+            "Variable": "amount",
+            "Rarity": 3
         },
         {
             "Key": "Count_Min",
@@ -162,7 +169,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#count-min-uint8-1",
             "Variable": "countMin",
             "InclusiveWith": [ "Count_Max" ],
-            "Version": "o:3.9.7.0"
+            "Version": "o:3.9.7.0",
+            "Rarity": 3
         },
         {
             "Key": "Count_Max",
@@ -172,7 +180,8 @@
             "Description": "Maximum number of items to spawn in a stackable item (like a magazine or ammo crate) when spawning naturally.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#count-max-uint8-1",
             "Variable": "countMax",
-            "Version": "o:3.9.7.0"
+            "Version": "o:3.9.7.0",
+            "Rarity": 3
         },
         {
             "Key": "Quality_Min",
@@ -184,7 +193,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#quality-min-uint8-10",
             "Variable": "qualityMin",
             "InclusiveWith": [ "Quality_Max" ],
-            "Version": "o:3.9.6.0"
+            "Version": "o:3.9.6.0",
+            "Rarity": 3
         },
         {
             "Key": "Quality_Max",
@@ -196,7 +206,8 @@
             "Description": "Maximum quality/durability level to naturally spawn the item at.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#quality-max-uint8-90",
             "Variable": "qualityMax",
-            "Version": "o:3.9.6.0"
+            "Version": "o:3.9.6.0",
+            "Rarity": 3
         },
         {
             "Key": "EquipableModelParent",
@@ -205,7 +216,8 @@
             "ExclusiveWith": [ "Backward" ],
             "Description": "Which of the player's bone the item will be attached to.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#equipablemodelparent-eequipablemodelparent",
-            "Variable": "EquipableModelParent"
+            "Variable": "EquipableModelParent",
+            "Rarity": 15
         },
         {
             "Key": "Backward",
@@ -215,7 +227,8 @@
             "Description": "If the item will be attached to the player's left hand instead of their right hand. '@EquipableModelParent LeftHook' should be used instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#equipablemodelparent-eequipablemodelparent",
             "Variable": "EquipableModelParent",
-            "Deprecated": true
+            "Deprecated": true,
+            "Rarity": 35
         },
         {
             "Key": "Left_Handed_Characters_Mirror_Equipable",
@@ -223,7 +236,8 @@
             "DefaultValue": true,
             "Description": "If the model of the item should be mirrored for left handed characters.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#left-handed-characters-mirror-equipable-bool-true",
-            "Variable": "shouldLeftHandedCharactersMirrorEquippedItem"
+            "Variable": "shouldLeftHandedCharactersMirrorEquippedItem",
+            "Rarity": 15
         },
         {
             "Key": "Use_Auto_Stat_Descriptions",
@@ -231,7 +245,8 @@
             "DefaultValue": true,
             "Description": "If item stats should be automatically added to the description.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#use-auto-stat-descriptions-bool-true",
-            "Variable": "isEligibleForAutoStatDescriptions"
+            "Variable": "isEligibleForAutoStatDescriptions",
+            "Rarity": 65
         },
         {
             "Key": "Description_Excludes",
@@ -247,7 +262,8 @@
                     "Value": true
                 }
             ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 65
         },
         {
             "Key": "Description_Includes",
@@ -263,7 +279,8 @@
                     "Value": false
                 }
             ],
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 65
         },
         {
             "Key": "Procedurally_Animate_Inertia",
@@ -271,7 +288,8 @@
             "DefaultValue": true,
             "Description": "If first-person animations should procedurally be given extra inertia to improve low-quality animations.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#procedurally-animate-inertia-bool-true",
-            "Variable": "shouldProcedurallyAnimateInertia"
+            "Variable": "shouldProcedurallyAnimateInertia",
+            "Rarity": 40
         },
         {
             "Key": "Useable",
@@ -284,7 +302,8 @@
             "DefaultValue": null,
             "Description": "The type of Useable object to create when this item is equipped.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#useable-doc-item-asset-intro-euseabletype-none",
-            "Variable": "useable"
+            "Variable": "useable",
+            "Rarity": 1
         },
         {
             "Key": "Can_Player_Equip",
@@ -306,7 +325,8 @@
             ],
             "Description": "If players are allowed to equip this item. When set to false only sentries can equip it.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#can-player-equip-bool",
-            "Variable": "canPlayerEquip"
+            "Variable": "canPlayerEquip",
+            "Rarity": 3
         },
         {
             "Key": "Equipable_Movement_Speed_Multiplier",
@@ -314,7 +334,8 @@
             "DefaultValue": 1,
             "Description": "Speed multiplier for how fast the player can move on foot. May get combined with attachments if applicable.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#equipable-movement-speed-multiplier-float32-1",
-            "Variable": "equipableMovementSpeedMultiplier"
+            "Variable": "equipableMovementSpeedMultiplier",
+            "Rarity": 8
         },
         {
             "Key": "EquipAudioClip",
@@ -333,7 +354,8 @@
             ],
             "Description": "Redirects the @Equip sound to another asset or masterbundle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#equipaudioclip-master-bundle-pointer-equip",
-            "Variable": "equip"
+            "Variable": "equip",
+            "Rarity": 65
         },
         {
             "Key": "InspectAudioDef",
@@ -348,7 +370,8 @@
             ],
             "Description": "Specify the sound played when inspecting this item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#inspectaudiodef-master-bundle-pointer",
-            "Variable": "inspectAudio"
+            "Variable": "inspectAudio",
+            "Rarity": 65
         },
         {
             "Key": "EquipablePrefab",
@@ -367,7 +390,8 @@
             ],
             "Description": "Overrides the item held by the player when equipped.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#equipableprefab-master-bundle-pointer",
-            "Variable": "equipablePrefab"
+            "Variable": "equipablePrefab",
+            "Rarity": 25
         },
         {
             "Key": "InventoryAudio",
@@ -377,7 +401,7 @@
                 {
                     "When":
                     {
-                        "Variable": "Type",
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                         "Operation": "assignable-to",
                         "Comparand": "SDG.Unturned.ItemBarricadeAsset, Assembly-CSharp"
                     },
@@ -441,7 +465,7 @@
                 {
                     "When":
                     {
-                        "Variable": "Type",
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                         "Operation": "assignable-to",
                         "Comparand": "SDG.Unturned.ItemBackpackAsset, Assembly-CSharp"
                     },
@@ -487,7 +511,7 @@
                 {
                     "Case":
                     {
-                        "Variable": "Type",
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                         "Operation": "assignable-to",
                         "Comparand": "SDG.Unturned.ItemCaliberAsset, Assembly-CSharp"
                     },
@@ -496,7 +520,7 @@
                 {
                     "When":
                     {
-                        "Variable": "Type",
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                         "Operation": "assignable-to",
                         "Comparand": "SDG.Unturned.ItemClothingAsset, Assembly-CSharp"
                     },
@@ -542,7 +566,7 @@
                 {
                     "When":
                     {
-                        "Variable": "Type",
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                         "Operation": "assignable-to",
                         "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                     },
@@ -602,7 +626,7 @@
                 {
                     "When":
                     {
-                        "Variable": "Type",
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                         "Operation": "assignable-to",
                         "Comparand": "SDG.Unturned.ItemStructureAsset, Assembly-CSharp"
                     },
@@ -677,7 +701,8 @@
             "IncludedDefaultValue": null,
             "Description": "Overrides the sound the item makes when being manipulated in the inventory.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#inventoryaudio-master-bundle-pointer",
-            "Variable": "inventoryAudio"
+            "Variable": "inventoryAudio",
+            "Rarity": 25
         },
         {
             "Key": "Slot",
@@ -685,7 +710,8 @@
             "DefaultValue": "NONE",
             "Description": "Specifies which of the primary and secondary slots an item can be placed in.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#slot-doc-data-eslottype-none",
-            "Variable": "slot"
+            "Variable": "slot",
+            "Rarity": 2
         },
         {
             "Key": "Can_Use_Underwater",
@@ -707,7 +733,8 @@
             ],
             "Description": "If the item can be equipped while the player is swimming underwater.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#can-use-underwater-bool",
-            "Variable": "canUseUnderwater"
+            "Variable": "canUseUnderwater",
+            "Rarity": 50
         },
         {
             "Key": "Blueprints",
@@ -721,7 +748,8 @@
             "DefaultValue": [ ],
             "Description": "Blueprints defined for this item. Blueprints are crafting recipes that either consume this item or produce this item.",
             "Variable": "blueprints",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#blueprints-int-0"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#blueprints-int-0",
+            "Rarity": 3
         },
         {
             "Key": "Actions",
@@ -735,7 +763,8 @@
             "DefaultValue": [ ],
             "Description": "Context menu actions defined for this item.",
             "Variable": "actions",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#actions-int-0"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#actions-int-0",
+            "Rarity": 3
         },
         {
             "Key": "Add_Default_Actions",
@@ -756,7 +785,8 @@
                 {
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Bypass_Hash_Verification",
@@ -765,7 +795,8 @@
             "Variable": "shouldVerifyHash",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#bypass-hash-verification-bool-false",
             "Description": "Disables the hash verification check between the client and server.",
-            "Version": "o:3.14.7.0"
+            "Version": "o:3.14.7.0",
+            "Rarity": 85
         },
         {
             "Key": "Override_Show_Quality",
@@ -773,7 +804,8 @@
             "DefaultValue": false,
             "Variable": "overrideShowQuality",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#override-show-quality-bool-false",
-            "Description": "Forces the item quality to be shown on items that usually don't show it."
+            "Description": "Forces the item quality to be shown on items that usually don't show it.",
+            "Rarity": 55
         },
         {
             "Key": "Should_Drop_On_Death",
@@ -781,7 +813,8 @@
             "DefaultValue": true,
             "Variable": "shouldDropOnDeath",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#should-drop-on-death-bool-true",
-            "Description": "If this item should be dropped when the player dies."
+            "Description": "If this item should be dropped when the player dies.",
+            "Rarity": 70
         },
         {
             "Key": "Allow_Manual_Drop",
@@ -789,7 +822,8 @@
             "DefaultValue": true,
             "Variable": "allowManualDrop",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#allow-manual-drop-bool-true",
-            "Description": "If this item can be dropped by the player."
+            "Description": "If this item can be dropped by the player.",
+            "Rarity": 70
         },
         {
             "Key": "Should_Delete_At_Zero_Quality",
@@ -797,7 +831,8 @@
             "DefaultValue": false,
             "Variable": "shouldDeleteAtZeroQuality",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#should-delete-at-zero-quality-bool-false",
-            "Description": "If this item should be destroyed when it reaches 0% quality."
+            "Description": "If this item should be destroyed when it reaches 0% quality.",
+            "Rarity": 75
         },
         {
             "Key": "Deleted_At_Zero_Quality_Effect",
@@ -815,7 +850,8 @@
                     "Key": "Should_Delete_At_Zero_Quality",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 85
         },
         {
             "Key": "Deleted_At_Zero_Quality_Rewards",
@@ -835,7 +871,8 @@
                     "Key": "Should_Delete_At_Zero_Quality",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 90
         },
         {
             "Key": "Destroy_Item_Colliders",
@@ -843,7 +880,8 @@
             "DefaultValue": true,
             "Variable": "shouldDestroyItemColliders",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#destroy-item-colliders-bool-true",
-            "Description": "If any colliders attached to the @Item prefab should be destroyed when attached to the character (like when it's held)."
+            "Description": "If any colliders attached to the @Item prefab should be destroyed when attached to the character (like when it's held).",
+            "Rarity": 75
         },
         {
             "Key": "Should_Delete_At_Zero_Amount",
@@ -854,7 +892,7 @@
                     "Or":
                     [
                         {
-                            "Variable": "Type",
+                            "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                             "Operation": "neq",
                             "Comparand": "SDG.Unturned.ItemMagazineAsset, Assembly-CSharp"
                         },
@@ -873,23 +911,45 @@
             "ExclusiveWith": [ "Delete_Empty" ],
             "Variable": "ShouldDeleteAtZeroAmount",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#should-delete-at-zero-amount-bool-true",
-            "Description": "If any colliders attached to the @Item prefab should be destroyed when attached to the character (like when it's held)."
+            "Description": "Whether or not this item should be deleted when its amount reaches zero.",
+            "Rarity": 15
         },
         {
             "Key": "Delete_Empty",
             "Type": "Flag",
+            "DefaultValue":
+            {
+                "And":
+                [
+                    {
+                        "Variable": "SDG.Unturned.Asset, Assembly-CSharp::Type",
+                        "Operation": "eq",
+                        "Comparand": "SDG.Unturned.ItemMagazineAsset, Assembly-CSharp"
+                    },
+                    {
+                        "Variable": "#Should_Delete_At_Zero_Amount.Included",
+                        "Operation": "eq",
+                        "Comparand": true
+                    },
+                    {
+                        "Variable": "@Should_Delete_At_Zero_Amount",
+                        "Operation": "eq",
+                        "Comparand": true
+                    }
+                ]
+            },
             "ExclusiveWith": [ "Should_Delete_At_Zero_Amount" ],
-            "DefaultValue": "@Should_Delete_At_Zero_Amount",
             "InclusiveWith":
             [
                 {
-                    "Key": "Type",
+                    "Key": "SDG.Unturned.Asset, Assembly-CSharp::Type",
                     "Value": "SDG.Unturned.ItemMagazineAsset, Assembly-CSharp"
                 }
             ],
             "Variable": "ShouldDeleteAtZeroAmount",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#delete-empty-flag",
-            "Description": "When used on a magazine, deletes the magazine when it runs out of ammo."
+            "Description": "When used on a magazine, deletes the magazine when it runs out of ammo.",
+            "Rarity": 15
         },
         {
             "Key": "Fishing_Catchable",
@@ -901,7 +961,8 @@
             },
             "Description": "Overrides settings used when this item is caught by a fishing rod.",
             "Variable": "FishingCatchable",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 35
         }
     ],
     "Localization":
@@ -912,7 +973,8 @@
             "DefaultValue": "Name",
             "Description": "Localized name of the item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#localization",
-            "Variable": "itemName"
+            "Variable": "itemName",
+            "Rarity": 0
         },
         {
             "Key": "Description",
@@ -925,7 +987,8 @@
             "DefaultValue": "Description",
             "Description": "Localized description of the item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/introduction.html#localization",
-            "Variable": "itemDescription"
+            "Variable": "itemDescription",
+            "Rarity": 0
         }
     ],
     "Types":
@@ -1119,7 +1182,8 @@
                     "Description": "The item that is consumed, or 'this' to refer to the current item.",
                     "Required": true,
                     "DefaultValue": 0,
-                    "Variable": "ItemRef"
+                    "Variable": "ItemRef",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Critical",
@@ -1127,7 +1191,8 @@
                     "DefaultValue": "@(SDG.Unturned.Blueprint, Assembly-CSharp::InputItems_Critical)",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#critical-bool-false",
                     "Description": "The player has to already have this supply to see the blueprint.",
-                    "Variable": "isCritical"
+                    "Variable": "isCritical",
+                    "Rarity": 2
                 },
                 {
                     "Key": "CountEmptyAsOne",
@@ -1135,7 +1200,8 @@
                     "DefaultValue": false,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#countemptyasone-bool-false",
                     "Description": "The player has to already have this supply to see the blueprint.",
-                    "Variable": "ShouldCountEmptyAsOne"
+                    "Variable": "ShouldCountEmptyAsOne",
+                    "Rarity": 5
                 },
                 {
                     "Key": "AllowEmpty",
@@ -1143,7 +1209,8 @@
                     "DefaultValue": "@CountEmptyAsOne",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#allowempty-bool-false",
                     "Description": "Items with a zero amount like empty magazines are treated as having an amount of 1.",
-                    "Variable": "ShouldIncludeEmptyAmount"
+                    "Variable": "ShouldIncludeEmptyAmount",
+                    "Rarity": 6
                 },
                 {
                     "Key": "Delete",
@@ -1151,7 +1218,8 @@
                     "DefaultValue": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#delete-bool-true",
                     "Description": "The player has to already have this supply to see the blueprint.",
-                    "Variable": "ShouldConsume"
+                    "Variable": "ShouldConsume",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Prioritization",
@@ -1173,7 +1241,8 @@
                     ],
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#prioritization-ecraftinginputprioritization",
                     "Description": "Determines which items are consumed first when fulfilling blueprints.",
-                    "Variable": "Prioritization"
+                    "Variable": "Prioritization",
+                    "Rarity": 3
                 },
                 {
                     "Key": "CountingMethod",
@@ -1202,7 +1271,8 @@
                     ],
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#countingmethod-ecraftinginputcountingmethod",
                     "Description": "Determines how the available amount of this input is calculated.",
-                    "Variable": "CountingMethod"
+                    "Variable": "CountingMethod",
+                    "Rarity": 10
                 },
                 {
                     "Key": "Amount",
@@ -1210,7 +1280,8 @@
                     "Minimum": 1,
                     "DefaultValue": 1,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#amount-uint8-1",
-                    "Variable": "amount"
+                    "Variable": "amount",
+                    "Rarity": 1
                 },
                 {
                     "Key": "AllowFull",
@@ -1218,7 +1289,8 @@
                     "DefaultValue": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#delete-bool-true",
                     "Description": "If false, items with an 'amount' greather than or equal to their maximum amount are ignored. Otherwise, they are eligible (default).",
-                    "Variable": "ShouldExcludeFullAmount"
+                    "Variable": "ShouldExcludeFullAmount",
+                    "Rarity": 10
                 },
                 {
                     "Key": "AllowMaxQuality",
@@ -1226,7 +1298,8 @@
                     "DefaultValue": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints_inputitem.html#delete-bool-true",
                     "Description": "If true, items with quality of 100% are eligible (default). Otherwise, they are ignored.",
-                    "Variable": "ShouldIncludeMaxQuality"
+                    "Variable": "ShouldIncludeMaxQuality",
+                    "Rarity": 10
                 }
             ]
         },
@@ -1249,7 +1322,8 @@
                     "Description": "The item that is produced, or 'this' to refer to the current item.",
                     "Required": true,
                     "DefaultValue": 0,
-                    "Variable": "ItemRef"
+                    "Variable": "ItemRef",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Amount",
@@ -1258,7 +1332,8 @@
                     "Minimum": 1,
                     "DefaultValue": 1,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#blueprint-output-amount-uint8-0",
-                    "Variable": "amount"
+                    "Variable": "amount",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Origin",
@@ -1266,7 +1341,8 @@
                     "Description": "Origin of the items given, which determines how full the item is.",
                     "DefaultValue": "CRAFT",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#blueprint-output-origin-doc-data-eitemorigin-craft",
-                    "Variable": "origin"
+                    "Variable": "origin",
+                    "Rarity": 5
                 }
             ]
         },
@@ -1283,7 +1359,8 @@
                     "DefaultValue": "NONE",
                     "Deprecated": true,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#type-eblueprinttype",
-                    "Variable": "type"
+                    "Variable": "type",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Operation",
@@ -1315,7 +1392,8 @@
                     ],
                     "Description": "Controls what this blueprint does with input items.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#operation-eblueprintoperation-none",
-                    "Variable": "Operation"
+                    "Variable": "Operation",
+                    "Rarity": 3
                 },
                 {
                     "Key": "InputItems",
@@ -1397,7 +1475,8 @@
                     "DefaultValue": [ ],
                     "Description": "Input items defined for this blueprint.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#inputitems-list-of-doc-item-asset-blueprints-inputitem",
-                    "Variable": "supplies"
+                    "Variable": "supplies",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Tool",
@@ -1410,7 +1489,8 @@
                     "KeyLegacyExpansionFilter": "Legacy",
                     "Description": "Adds an extra supply that won't be consumed when the item is crafted.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#blueprint-tool-uint16-0",
-                    "Variable": "supplies"
+                    "Variable": "supplies",
+                    "Rarity": 3
                 },
                 {
                     "Key": "Tool_Critical",
@@ -1431,7 +1511,8 @@
                                 "Comparand": 0
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 6
                 },
                 {
                     "Key": "OutputItems",
@@ -1482,7 +1563,8 @@
                     ],
                     "Description": "Output items defined for this blueprint.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#outputitems-list-of-doc-item-asset-blueprints-outputitem",
-                    "Variable": "outputs"
+                    "Variable": "outputs",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Product",
@@ -1507,7 +1589,8 @@
                                 "Comparand": 0
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 0
                 },
                 {
                     "Key": "Products",
@@ -1529,7 +1612,8 @@
                                 "Comparand": 0
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 0
                 },
                 {
                     "Key": "Origin",
@@ -1550,7 +1634,8 @@
                                 "Comparand": 0
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 10
                 },
                 {
                     "Key": "Effect",
@@ -1570,7 +1655,8 @@
                     "DefaultValue": "00000000-0000-0000-0000-000000000000",
                     "Description": "Reference to an effect that will be spawned when this blueprint is crafted.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#effect-asset-pointer-to-doc-assets-effect",
-                    "Variable": "effectAssetRef"
+                    "Variable": "effectAssetRef",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Skill_Level",
@@ -1622,7 +1708,8 @@
                                 "Comparand": "NONE"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Skill",
@@ -1676,7 +1763,8 @@
                                 "Comparand": 0
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "StateTransfer",
@@ -1720,7 +1808,8 @@
                     ],
                     "Variable": "transferState",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#statetransfer-bool-false",
-                    "Description": "Transfers special states of some items to the output, like fuel level, gun info, amount, quality, etc."
+                    "Description": "Transfers special states of some items to the output, like fuel level, gun info, amount, quality, etc.",
+                    "Rarity": 6
                 },
                 {
                     "Key": "StateTransfer_DeleteAttachments",
@@ -1743,7 +1832,8 @@
                             "Key": "StateTransfer",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 8
                 },
                 {
                     "Key": "Map",
@@ -1751,7 +1841,8 @@
                     "DefaultValue": null,
                     "Variable": "map",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#map-string",
-                    "Description": "A map name where this blueprint will only be visible on. Ignored if left blank."
+                    "Description": "A map name where this blueprint will only be visible on. Ignored if left blank.",
+                    "Rarity": 10
                 },
                 {
                     "Key": "Conditions",
@@ -1764,7 +1855,8 @@
                     "Description": "Conditions that must be met for this blueprint to be visible and craftable.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
                     "Variable": "questConditionsList",
-                    "Version": "o:3.21.4.0"
+                    "Version": "o:3.21.4.0",
+                    "Rarity": 15
                 },
                 {
                     "Key": "Rewards",
@@ -1777,7 +1869,8 @@
                     "Description": "Rewards applied after crafting this blueprint.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html",
                     "Variable": "questRewardsList",
-                    "Version": "o:3.21.4.0"
+                    "Version": "o:3.21.4.0",
+                    "Rarity": 15
                 },
                 {
                     "Key": "Searchable",
@@ -1785,7 +1878,8 @@
                     "DefaultValue": true,
                     "Variable": "canBeVisibleWhenSearchedWithoutRequiredItems",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#searchable-bool-true",
-                    "Description": "Used to make this blueprint not visible by search when missing critical items."
+                    "Description": "Used to make this blueprint not visible by search when missing critical items.",
+                    "Rarity": 15
                 },
                 {
                     "Key": "VisibleWithUnmetConditions",
@@ -1794,7 +1888,8 @@
                     "KeyLegacyExpansionFilter": "Modern",
                     "Variable": "CanBeVisibleWithUnmetConditions",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#visiblewithunmetconditions-bool-false",
-                    "Description": "Makes this blueprint visible in the crafting menu even when conditions aren't met."
+                    "Description": "Makes this blueprint visible in the crafting menu even when conditions aren't met.",
+                    "Rarity": 20
                 },
                 {
                     "Key": "Name",
@@ -1803,7 +1898,8 @@
                     "Variable": "Name",
                     "KeyLegacyExpansionFilter": "Modern",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#name-string",
-                    "Description": "Case-sensitive unique identifier for this blueprint. Used to reference blueprints from other assets or options, such as @(SDG.Unturned.ItemAsset, Assembly-CSharp::Actions)."
+                    "Description": "Case-sensitive unique identifier for this blueprint. Used to reference blueprints from other assets or options, such as @(SDG.Unturned.ItemAsset, Assembly-CSharp::Actions).",
+                    "Rarity": 3
                 },
                 {
                     "Key": "RequiresNearbyCraftingTags",
@@ -1858,7 +1954,8 @@
                     ],
                     "Variable": "RequiresNearbyCraftingTags",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#requiresnearbycraftingtags-list-of-asset-pointer-to-doc-assets-tag",
-                    "Description": "List of tags that all need to be available nearby to craft this blueprint."
+                    "Description": "List of tags that all need to be available nearby to craft this blueprint.",
+                    "Rarity": 5
                 },
                 {
                     "Key": "RequiresStaticTags",
@@ -1876,7 +1973,8 @@
                     "Variable": "RequiresStaticTags",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#requiresstatictags-list-of-asset-pointer-to-doc-assets-tag",
                     "Description": "Similar to @RequiresNearbyCraftingTags, but only checked once during level startup. Can test for LevelAsset Tags.",
-                    "Version": "3.25.10.0"
+                    "Version": "3.25.10.0",
+                    "Rarity": 30
                 },
                 {
                     "Key": "CategoryTag",
@@ -2015,7 +2113,8 @@
                     ],
                     "Description": "Determines which category this blueprint falls under.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#categorytag-asset-pointer-to-doc-assets-tag",
-                    "Variable": "_categoryTagRef"
+                    "Variable": "_categoryTagRef",
+                    "Rarity": 1
                 },
                 {
                     "Key": "RequiresHeat",
@@ -2058,7 +2157,8 @@
                     "Deprecated": true,
                     "Description": "If included and @RequiresNearbyCraftingTags is exlcuded, adds the heat tag to @RequiresNearbyCraftingTags.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html#requiresnearbycraftingtags-list-of-asset-pointer-to-doc-assets-tag",
-                    "Variable": "TargetItem"
+                    "Variable": "TargetItem",
+                    "Rarity": 30
                 },
                 {
                     "Key": "InputItems_Critical",
@@ -2066,7 +2166,8 @@
                     "DefaultValue": false,
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/blueprints.html",
                     "Description": "The default value for the @(SDG.Unturned.BlueprintSupply, Assembly-CSharp::Critical) property of all input items, allowing the use of the shorthand format for critical items.",
-                    "Version": "3.25.7.0"
+                    "Version": "3.25.7.0",
+                    "Rarity": 2
                 }
             ]
         },
@@ -2096,7 +2197,8 @@
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#action-type-eactiontype",
                     "Description": "The type of action to create.",
                     "Variable": "type",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "BlueprintName",
@@ -2111,7 +2213,8 @@
                         "Comparand": false
                     },
                     "DefaultValue": null,
-                    "KeyLegacyExpansionFilter": "Modern"
+                    "KeyLegacyExpansionFilter": "Modern",
+                    "Rarity": 1
                 },
                 {
                     "Key": "BlueprintOwner",
@@ -2155,7 +2258,8 @@
                     "DefaultValue": "@SDG.Unturned.Asset, Assembly-CSharp::GUID",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#action-source-uint16",
                     "Description": "The asset this action's @BlueprintName is on, defaulting to this item.",
-                    "Variable": "blueprintOwnerRef"
+                    "Variable": "blueprintOwnerRef",
+                    "Rarity": 3
                 },
                 {
                     "Key": "BlueprintLink",
@@ -2164,7 +2268,8 @@
                     "KeyLegacyExpansionFilter": "Modern",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#action-blueprint-link-flag",
                     "Description": "Pressing this action will take the user to the crafting menu instead of instantly crafting the item.",
-                    "Variable": "isLink"
+                    "Variable": "isLink",
+                    "Rarity": 5
                 },
                 {
                     "Key": "CommonTextId",
@@ -2179,7 +2284,8 @@
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#action-key-string",
                     "Description": "The key of a pre-existing button name in the PlayerDashboardInventory.dat localization file.",
                     "Variable": "key",
-                    "ExclusiveWith": [ "TextId", "TooltipId" ]
+                    "ExclusiveWith": [ "TextId", "TooltipId" ],
+                    "Rarity": 2
                 },
                 {
                     "Key": "TextId",
@@ -2206,7 +2312,8 @@
                     "Description": "Name of the button in the context menu for this action.",
                     "Variable": "text",
                     "ExclusiveWith": [ "CommonTextId" ],
-                    "InclusiveWith": [ "TooltipId" ]
+                    "InclusiveWith": [ "TooltipId" ],
+                    "Rarity": 3
                 },
                 {
                     "Key": "TooltipId",
@@ -2233,7 +2340,8 @@
                     "Description": "Text displayed when hovering over the button in the context menu for this action.",
                     "Variable": "tooltip",
                     "ExclusiveWith": [ "CommonTextId" ],
-                    "InclusiveWith": [ "TextId" ]
+                    "InclusiveWith": [ "TextId" ],
+                    "Rarity": 3
                 },
                 {
                     "Key": "Blueprints",
@@ -2277,7 +2385,8 @@
                     ],
                     "KeyLegacyExpansionFilter": "Legacy",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/items/actions.html#action-blueprints-uint8-0",
-                    "Variable": "blueprints"
+                    "Variable": "blueprints",
+                    "Rarity": 2
                 }
             ]
         },
@@ -2313,7 +2422,8 @@
                     ],
                     "Description": "Index of a blueprint that this action should perform. Better to use @Name instead.",
                     "Variable": "Index",
-                    "ExclusiveWith": [ "Name" ]
+                    "ExclusiveWith": [ "Name" ],
+                    "Rarity": 0
                 },
                 {
                     "Key": "Name",
@@ -2329,7 +2439,8 @@
                         "Variable": "Index",
                         "Operation": "lt",
                         "Comparand": 0
-                    }
+                    },
+                    "Rarity": 0
                 },
                 {
                     "Key": "Link",
@@ -2338,7 +2449,8 @@
                     "KeyLegacyExpansionFilter": "Legacy",
                     "DefaultValue": false,
                     "Description": "Indicates that this action should redirect to the associated blueprint listing in the crafting menu, rather than immediately craft the item.",
-                    "Variable": "isLink"
+                    "Variable": "isLink",
+                    "Rarity": 1
                 }
             ]
         },

@@ -167,7 +167,7 @@ public sealed class CommaDelimitedStringType : ITypeFactory
                     throw new JsonException(
                         string.Format(
                             Resources.JsonException_FailedToParseEnum,
-                            nameof(ListMode),
+                            nameof(StringSplitOptions),
                             element.GetString(),
                             Context.Length != 0 ? $"{Owner.FullName}.{Context}.Mode" : $"{Owner.FullName}.Mode"
                         )
@@ -198,7 +198,9 @@ public sealed class CommaDelimitedStringType : ITypeFactory
 /// <remarks>Use the factory methods in <see cref="CommaDelimitedStringType"/> to create a list type.</remarks>
 /// <typeparam name="TElementType">The type of values to read from the elements of the list.</typeparam>
 public class CommaDelimitedStringType<TElementType>
-    : BaseType<EquatableArray<TElementType>, CommaDelimitedStringType<TElementType>>, ITypeParser<EquatableArray<TElementType>>, IReferencingType
+    : BaseType<EquatableArray<TElementType>, CommaDelimitedStringType<TElementType>>,
+        ITypeParser<EquatableArray<TElementType>>,
+        IReferencingType
     where TElementType : IEquatable<TElementType>
 {
     private readonly IType<TElementType> _subType;

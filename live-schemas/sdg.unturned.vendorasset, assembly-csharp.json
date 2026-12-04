@@ -135,7 +135,8 @@
                     "DefaultValue": null,
                     "Description": "If set, overrides item description shown in the vendor menu. I.e., how the vendor would describe the item rather than how the player would.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#localization",
-                    "Variable": "descriptionOverride"
+                    "Variable": "descriptionOverride",
+                    "Rarity": 2
                 }
             ]
         },
@@ -451,7 +452,8 @@
                     "DefaultValue": null,
                     "Description": "If set, overrides item description shown in the vendor menu. I.e., how the vendor would describe the item rather than how the player would.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#localization",
-                    "Variable": "descriptionOverride"
+                    "Variable": "descriptionOverride",
+                    "Rarity": 2
                 }
             ]
         },
@@ -485,7 +487,8 @@
             "DefaultValue": "Name",
             "Description": "Localized name of the vendor shop.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#localization",
-            "Variable": "vendorName"
+            "Variable": "vendorName",
+            "Rarity": 0
         },
         {
             "Key": "Description",
@@ -498,7 +501,8 @@
             "DefaultValue": "Description",
             "Description": "Localized description of the vendor shop.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#localization",
-            "Variable": "vendorDescription"
+            "Variable": "vendorDescription",
+            "Rarity": 0
         }
     ]
 }

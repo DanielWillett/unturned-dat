@@ -13,7 +13,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier for how quickly deadzones deplete a gasmask's filter quality. Higher is faster.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/mask-asset.html#mask-asset-properties",
-            "Variable": "FilterDegradationRateMultiplier"
+            "Variable": "FilterDegradationRateMultiplier",
+            "Rarity": 2
         },
         {
             "Key": "Earpiece",
@@ -22,7 +23,8 @@
             "Description": "This mask allows communication over the walkie-talkie system.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/mask-asset.html#mask-asset-properties",
             "Variable": "isEarpiece",
-            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ]
+            "ExclusiveWith": [ "SDG.Unturned.ItemAsset, Assembly-CSharp::Pro" ],
+            "Rarity": 2
         },
         {
             "Key": "CosmeticPreviewMythicId",
@@ -34,7 +36,8 @@
             "DefaultValue": 0,
             "Experimental": true,
             "Description": "Overrides the mythical effect to use when rendering promotional material.",
-            "Variable": "cosmeticPreviewMythicId"
+            "Variable": "cosmeticPreviewMythicId",
+            "Rarity": 50
         }
     ],
     "BundleAssets":

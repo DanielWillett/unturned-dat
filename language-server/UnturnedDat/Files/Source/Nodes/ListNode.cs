@@ -6,7 +6,7 @@ using UnturnedDat.Data.Utility;
 namespace UnturnedDat.Data.Files;
 
 [DebuggerDisplay("{ToString(),nq}")]
-internal class ListNode : AnySourceNode, IListSourceNode
+public class ListNode : AnySourceNode, IListSourceNode
 {
     private readonly ISourceNode[] _values;
 

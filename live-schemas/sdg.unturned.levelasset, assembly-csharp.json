@@ -16,7 +16,8 @@
             },
             "DefaultValue": null,
             "Description": "The default gamemode to use when loading this map.",
-            "Variable": "defaultGameMode"
+            "Variable": "defaultGameMode",
+            "Rarity": 2
         },
         {
             "Key": "Supported_Game_Modes",
@@ -33,7 +34,8 @@
             "DefaultValue": [ ],
             "Description": "List of gamemodes supported by this map. Doesn't appear to be used by the game.",
             "Deprecated": true,
-            "Variable": "supportedGameModes"
+            "Variable": "supportedGameModes",
+            "Rarity": 2
         },
         {
             "Key": "Dropship",
@@ -45,7 +47,8 @@
             "DefaultValue": "core.masterbundle:Level/Dropship.prefab",
             "Description": "The object to use for the airdrop plane.",
             "Variable": "dropshipPrefab",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 4
         },
         {
             "Key": "Airdrop",
@@ -57,7 +60,8 @@
             "DefaultValue": "229440c249dc490ba26ce71e8a59d5c6",
             "Description": "The default airdrop to use for the carepackage.",
             "Variable": "airdropRef",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 4
         },
         {
             "Key": "Crafting_Blacklists",
@@ -73,7 +77,8 @@
             "DefaultValue": [ ],
             "Description": "List of crafting blacklists applied to this level by default.",
             "Variable": "craftingBlacklists",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 10
         },
         {
             "Key": "Weather_Types",
@@ -86,7 +91,8 @@
             "DefaultValue": [ ],
             "Variable": "schedulableWeathers",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "ExclusiveWith": [ "Perpetual_Weather_Asset" ]
+            "ExclusiveWith": [ "Perpetual_Weather_Asset" ],
+            "Rarity": 1
         },
         {
             "Key": "Perpetual_Weather_Asset",
@@ -99,7 +105,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Variable": "perpetualWeatherRef",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "ExclusiveWith": [ "Weather_Types" ]
+            "ExclusiveWith": [ "Weather_Types" ],
+            "Rarity": 1
         },
         {
             "Key": "Loading_Screen_Music",
@@ -111,7 +118,8 @@
             "Description": "List of loading screen music options. A random clip will be chosen from the list.",
             "DefaultValue": [ ],
             "Variable": "loadingScreenMusic",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 1
         },
         {
             "Key": "Death_Music",
@@ -123,7 +131,8 @@
             "Description": "Audio clip played after death.",
             "DefaultValue": "core.masterbundle:Music/Death.mp3",
             "Variable": "DeathMusicRef",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 1
         },
         {
             "Key": "Should_Animate_Background_Image",
@@ -131,7 +140,8 @@
             "Description": "Whether or not the background image moves left/right with loading progress.",
             "DefaultValue": false,
             "Variable": "shouldAnimateBackgroundImage",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 10
         },
         {
             "Key": "Global_Weather_Mask",
@@ -140,7 +150,8 @@
             "DefaultValue": 4294967295,
             "IncludedDefaultValue": 0,
             "Variable": "globalWeatherMask",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 25
         },
         {
             "Key": "Skills",
@@ -152,7 +163,8 @@
             "Description": "List of skill rules that take effect on this level.",
             "DefaultValue": [ ],
             "Variable": "skillRules",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 3
         },
         {
             "Key": "Min_Stealth_Radius",
@@ -161,7 +173,8 @@
             "DefaultValue": 0.0,
             "Minimum": 0.0,
             "Variable": "minStealthRadius",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 8
         },
         {
             "Key": "Fall_Damage_Speed_Threshold",
@@ -170,7 +183,8 @@
             "DefaultValue": 22.0,
             "Minimum": 0.01,
             "Variable": "fallDamageSpeedThreshold",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 8
         },
         {
             "Key": "Enable_Admin_Faster_Salvage_Duration",
@@ -179,7 +193,8 @@
             "DefaultValue": true,
             "IncludedDefaultValue": false,
             "Variable": "enableAdminFasterSalvageDuration",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 45
         },
         {
             "Key": "Has_Clouds",
@@ -188,7 +203,8 @@
             "DefaultValue": true,
             "IncludedDefaultValue": false,
             "Variable": "hasClouds",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 9
         },
         {
             "Key": "CloudOverride_Prefab",
@@ -201,7 +217,8 @@
             "DefaultValue": null,
             "Variable": "CloudOverridePrefab",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties",
-            "Version": "3.25.8.0"
+            "Version": "3.25.8.0",
+            "Rarity": 18
         },
         {
             "Key": "CloudOverride_ParticleSystems",
@@ -214,7 +231,8 @@
             "DefaultValue": [ ],
             "Variable": "CloudOverrideParticleSystemPaths",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties",
-            "Version": "3.25.8.0"
+            "Version": "3.25.8.0",
+            "Rarity": 18
         },
         {
             "Key": "TerrainColors",
@@ -226,7 +244,8 @@
             "Description": "Specifies which colors are too similar to terrain colors.",
             "DefaultValue": [ ],
             "Variable": "terrainColorRules",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
+            "Rarity": 1
         },
         {
             "Key": "Skillset_Loadouts",
@@ -246,7 +265,8 @@
             "Version": "3.25.8.2",
             "Variable": "DefaultSkillsetLoadouts",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties",
-            "Description": "Set of default items to grant when a given skillset spawns in."
+            "Description": "Set of default items to grant when a given skillset spawns in.",
+            "Rarity": 7
         },
         {
             "Key": "UnderwaterFogDensity",
@@ -255,7 +275,8 @@
             "Version": "3.25.10.0",
             "Variable": "UnderwaterFogDensity",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skillset-loadout-properties",
-            "Description": "Overrides fog effect intensity while the camera is underwater."
+            "Description": "Overrides fog effect intensity while the camera is underwater.",
+            "Rarity": 4
         },
         {
             "Key": "ZombieDifficultyAssetPrioritization",
@@ -264,7 +285,8 @@
             "Variable": "ZombieDifficultyAssetPrioritization",
             "Description": "Describes the prioritization of per-navmesh and per-table Zombie Difficulty Assets.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 45
         },
         {
             "Key": "Allow_Building_In_Safezone_In_Singleplayer",
@@ -273,7 +295,8 @@
             "Variable": "ShouldAllowBuildingInSafezonesInSingleplayer",
             "Description": "Whether or not to bypass SafezoneNode's no-buildables mode in singleplayer.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 12
         },
         {
             "Key": "Tags",
@@ -290,7 +313,8 @@
             "Variable": "Tags",
             "Description": "Blueprints can test for these tags as an alternative to Map name check.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         },
         {
             "Key": "Supports_Fishing_Volumes",
@@ -299,7 +323,8 @@
             "Variable": "SupportsFishingVolumes",
             "Description": "Whether or not this level has assigned fishing spawn tables to water volumes (or set the default table).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 2
         },
         {
             "Key": "Default_Fish_Spawn_Table",
@@ -317,7 +342,8 @@
             "Variable": "SupportsFishingVolumes",
             "Description": "A spawn table for fishing rods using per-water-volume spawn tables to fall back on. If a water volume doesn't define a spawn table, this one will be used.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#level-assets",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 20
         }
     ],
     "Types":
@@ -339,7 +365,8 @@
                     "DefaultValue": null,
                     "Description": "The weather this entry is scheduling.",
                     "Variable": "assetRef",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Min_Frequency",
@@ -350,7 +377,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Number of in-game days until the weather starts after the last scheduled weather ends. A random value between @Min_Frequency and @Max_Frequency will be chosen.",
                     "Variable": "minFrequency",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Max_Frequency",
@@ -360,7 +388,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Number of in-game days until the weather starts after the last scheduled weather ends. A random value between @Min_Frequency and @Max_Frequency will be chosen.",
                     "Variable": "minFrequency",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Min_Duration",
@@ -371,7 +400,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Number of in-game days until the weather ends after it starts. A random value between @Min_Duration and @Max_Duration will be chosen.",
                     "Variable": "minDuration",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Max_Duration",
@@ -381,7 +411,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Number of in-game days until the weather ends after it starts. A random value between @Min_Duration and @Max_Duration will be chosen.",
                     "Variable": "maxDuration",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#schedulable-weather-properties",
+                    "Rarity": 0
                 }
             ]
         },
@@ -401,7 +432,8 @@
                     "DefaultValue": null,
                     "Description": "Looping audio clip played until loading finishes.",
                     "Variable": "loopRef",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Outro",
@@ -413,7 +445,8 @@
                     "DefaultValue": null,
                     "Description": "Audio clip played once loading finishes.",
                     "Variable": "outroRef",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Loop_Volume",
@@ -423,7 +456,8 @@
                     "IncludedDefaultValue": 0.0,
                     "Description": "Volume multiplier for @Loop.",
                     "Variable": "loopVolume",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Outro_Volume",
@@ -433,7 +467,8 @@
                     "IncludedDefaultValue": 0.0,
                     "Description": "Volume multiplier for @Outro.",
                     "Variable": "outroVolume",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#music-properties",
+                    "Rarity": 1
                 }
             ]
         },
@@ -449,7 +484,8 @@
                     "DefaultValue": null,
                     "Required": true,
                     "Description": "Name of the skill.",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Default_Level",
@@ -462,7 +498,8 @@
                     "DefaultValue": 0,
                     "Description": "The default skill level for new players.",
                     "Variable": "defaultLevel",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Max_Unlockable_Level",
@@ -476,7 +513,8 @@
                     "IncludedDefaultValue": 0,
                     "Description": "Maximum skill level attainable through gameplay. Levels exceeding the usual maximum level do not have any effect.",
                     "Variable": "maxUnlockableLevel",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Cost_Multiplier",
@@ -485,7 +523,8 @@
                     "IncludedDefaultValue": 0.0,
                     "Description": "Multiplier for XP upgrade cost.",
                     "Variable": "costMultiplier",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Base_Cost",
@@ -495,7 +534,8 @@
                     "Description": "Overrides the cost of upgrading a skill to level 1.",
                     "Variable": "baseCostOverride",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties",
-                    "Version": "3.25.8.2"
+                    "Version": "3.25.8.2",
+                    "Rarity": 3
                 },
                 {
                     "Key": "Per_Level_Cost_Increase",
@@ -505,7 +545,8 @@
                     "Description": "Overrides the amount the cost of upgrading a skill increases each level (@Base_Cost + (toLevel - 1) * @Per_Level_Cost_Increase).",
                     "Variable": "perLevelCostIncreaseOverride",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#skill-rule-properties",
-                    "Version": "3.25.8.2"
+                    "Version": "3.25.8.2",
+                    "Rarity": 3
                 }
             ]
         },
@@ -521,7 +562,8 @@
                     "DefaultValue": "000000",
                     "Required": true,
                     "Description": "Actual base color/albedo of terrain material. Players will be kicked from multiplayer servers if their customized skin color is too similar to the value of this property.",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "HueThreshold",
@@ -532,7 +574,8 @@
                     "Required": true,
                     "Description": "If the difference between hues is greater than this threshold, the colors are not too similar.",
                     "Variable": "hueThreshold",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "SaturationThreshold",
@@ -543,7 +586,8 @@
                     "Required": true,
                     "Description": "If the difference between saturations is greater than this threshold, the colors are not too similar.",
                     "Variable": "saturationThreshold",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "ValueThreshold",
@@ -554,7 +598,8 @@
                     "Required": true,
                     "Description": "If the difference between values is greater than this threshold, the colors are not too similar.",
                     "Variable": "valueThreshold",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#terrain-color-properties",
+                    "Rarity": 0
                 }
             ]
         },
@@ -572,7 +617,8 @@
                     "Required": true,
                     "Description": "Path to a Particle System component relative to @CloudOverride_Prefab. This renderer should likely use the Unturned \"Particles/Standard Surface (ZClip False)\" shader to prevent a harsh transition with low max draw distance.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties",
-                    "Variable": "ComponentPath"
+                    "Variable": "ComponentPath",
+                    "Rarity": 0
                 },
                 {
                     "Key": "RateOverTimeScale",
@@ -581,7 +627,8 @@
                     "Required": true,
                     "Description": "Particle System's emission rate is multiplied by current time of day's cloud slider value (between zero and one) scaled by this value.",
                     "Variable": "RateOverTimeScale",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties"
+                    "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaterialColorPropertyNames",
@@ -593,7 +640,8 @@
                     "DefaultValue": [ "_Color" ],
                     "Variable": "MaterialColorPropertyNames",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties",
-                    "Description": "The particle system's material instance will have these color properties set to the level's cloud color."
+                    "Description": "The particle system's material instance will have these color properties set to the level's cloud color.",
+                    "Rarity": 10
                 },
                 {
                     "Key": "WarmupTime",
@@ -603,7 +651,8 @@
                     "Variable": "WarmupTime",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/level-asset.html#cloud-override-properties",
                     "Description": "When restarting the particle system it is simulated this number of seconds.",
-                    "Version": "3.25.8.4"
+                    "Version": "3.25.8.4",
+                    "Rarity": 5
                 }
             ]
         },

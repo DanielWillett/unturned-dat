@@ -15,7 +15,8 @@
             "DefaultValue": null,
             "Description": "The albedo texture of the terrain.",
             "Variable": "texture",
-            "Docs": "https://docs.unity3d.com/2021.3/Documentation/ScriptReference/TerrainLayer.html"
+            "Docs": "https://docs.unity3d.com/2021.3/Documentation/ScriptReference/TerrainLayer.html",
+            "Rarity": 0
         },
         {
             "Key": "Mask",
@@ -27,7 +28,8 @@
             "DefaultValue": null,
             "Description": "The normal map texture of the terrain.",
             "Variable": "mask",
-            "Docs": "https://docs.unity3d.com/2021.3/Documentation/ScriptReference/TerrainLayer.html"
+            "Docs": "https://docs.unity3d.com/2021.3/Documentation/ScriptReference/TerrainLayer.html",
+            "Rarity": 2
         },
         {
             "Key": "Physics_Material",
@@ -35,7 +37,8 @@
             "DefaultValue": null,
             "Description": "The physics material used by this material.",
             "Variable": "physicsMaterialName",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/physics-material-asset.html",
+            "Rarity": 1
         },
         {
             "Key": "Foliage",
@@ -46,7 +49,8 @@
             },
             "DefaultValue": null,
             "Description": "The default foliage to spawn on this material when baking it.",
-            "Variable": "foliage"
+            "Variable": "foliage",
+            "Rarity": 1
         },
         {
             "Key": "Christmas_Redirect",
@@ -58,7 +62,8 @@
             },
             "DefaultValue": null,
             "Description": "Replacement for this material during the 'Christmas' holiday.",
-            "Variable": "christmasRedirect"
+            "Variable": "christmasRedirect",
+            "Rarity": 8
         },
         {
             "Key": "Halloween_Redirect",
@@ -70,7 +75,8 @@
             },
             "DefaultValue": null,
             "Description": "Replacement for this material during the 'Halloween' holiday.",
-            "Variable": "halloweenRedirect"
+            "Variable": "halloweenRedirect",
+            "Rarity": 8
         },
         {
             "Key": "AprilFools_Redirect",
@@ -82,7 +88,8 @@
             },
             "DefaultValue": null,
             "Description": "Replacement for this material during the 'April Fools' holiday.",
-            "Variable": "aprilFoolsRedirect"
+            "Variable": "aprilFoolsRedirect",
+            "Rarity": 9
         },
         {
             "Key": "Use_Auto_Slope",
@@ -167,7 +174,8 @@
                         "Comparand": false
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Min_Angle_Begin",
@@ -183,7 +191,8 @@
                     "Key": "Use_Auto_Slope",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Min_Angle_End",
@@ -199,7 +208,8 @@
                     "Key": "Use_Auto_Slope",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Max_Angle_Begin",
@@ -215,7 +225,8 @@
                     "Key": "Use_Auto_Slope",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Max_Angle_End",
@@ -231,7 +242,8 @@
                     "Key": "Use_Auto_Slope",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Use_Auto_Foundation",
@@ -298,7 +310,8 @@
                         "Comparand": false
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Ray_Radius",
@@ -313,7 +326,8 @@
                     "Key": "Use_Auto_Foundation",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Ray_Length",
@@ -328,7 +342,8 @@
                     "Key": "Use_Auto_Foundation",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Auto_Ray_Mask",
@@ -342,7 +357,8 @@
                     "Key": "Use_Auto_Foundation",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         }
     ],
     "Types":

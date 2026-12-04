@@ -12,7 +12,8 @@
             "DefaultValue": true,
             "Description": "Whether or not this item is eligible for zombies to detect and attack when stuck.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
-            "Variable": "CanZombiesTarget"
+            "Variable": "CanZombiesTarget",
+            "Rarity": 6
         },
         {
             "Key": "Items_Recovered_On_Salvage",
@@ -23,7 +24,8 @@
             "Description": "Number of items from @SalvageItem to recover when this item is salvaged at less than full health.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "MinItemsRecoveredOnSalvage",
-            "ExclusiveWith": [ "Min_Items_Recovered_On_Salvage", "Max_Items_Recovered_On_Salvage" ]
+            "ExclusiveWith": [ "Min_Items_Recovered_On_Salvage", "Max_Items_Recovered_On_Salvage" ],
+            "Rarity": 8
         },
         {
             "Key": "Min_Items_Recovered_On_Salvage",
@@ -33,7 +35,8 @@
             "DefaultValue": "@Items_Recovered_On_Salvage",
             "Description": "Minimum number of items from @SalvageItem to recover when this item is salvaged at less than full health. A random value will be chosen between this and @Max_Items_Recovered_On_Salvage.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
-            "Variable": "MinItemsRecoveredOnSalvage"
+            "Variable": "MinItemsRecoveredOnSalvage",
+            "Rarity": 8
         },
         {
             "Key": "Max_Items_Recovered_On_Salvage",
@@ -43,7 +46,8 @@
             "DefaultValue": "@Items_Recovered_On_Salvage",
             "Description": "Maximum number of items from @SalvageItem to recover when this item is salvaged at less than full health. A random value will be chosen between @Min_Items_Recovered_On_Salvage and this.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
-            "Variable": "MaxItemsRecoveredOnSalvage"
+            "Variable": "MaxItemsRecoveredOnSalvage",
+            "Rarity": 8
         },
         {
             "Key": "SalvageItem",
@@ -56,7 +60,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The item or spawn to give when salvaging this item at less than full health. Defaults to a random supply from the first blueprint on this asset that outputs only this item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
-            "Variable": "SalvageItemRef"
+            "Variable": "SalvageItemRef",
+            "Rarity": 8
         },
         {
             "Key": "Items_Recovered_On_Salvage_Full_Health",
@@ -68,7 +73,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "MinItemsRecoveredOnSalvageFullHealth",
             "ExclusiveWith": [ "Min_Items_Recovered_On_Salvage_Full_Health", "Max_Items_Recovered_On_Salvage_Full_Health" ],
-            "Version": "3.26.1.0"
+            "Version": "3.26.1.0",
+            "Rarity": 9
         },
         {
             "Key": "Min_Items_Recovered_On_Salvage_Full_Health",
@@ -79,7 +85,8 @@
             "Description": "Minimum number of items from @SalvageItem_FullHealth to recover when this item is salvaged at full health. A random value will be chosen between this and @Max_Items_Recovered_On_Salvage_Full_Health.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "MinItemsRecoveredOnSalvageFullHealth",
-            "Version": "3.26.1.0"
+            "Version": "3.26.1.0",
+            "Rarity": 9
         },
         {
             "Key": "Max_Items_Recovered_On_Salvage_Full_Health",
@@ -90,7 +97,8 @@
             "Description": "Maximum number of items from @SalvageItem_FullHealth to recover when this item is salvaged at full health. A random value will be chosen between @Min_Items_Recovered_On_Salvage_Full_Health and this.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "MaxItemsRecoveredOnSalvageFullHealth",
-            "Version": "3.26.1.0"
+            "Version": "3.26.1.0",
+            "Rarity": 9
         },
         {
             "Key": "SalvageItem_FullHealth",
@@ -103,7 +111,8 @@
             "Description": "The item or spawn to give when salvaging this item at full health. Defaults to a random supply from the first blueprint on this asset that outputs only this item.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "SalvageItemFullHealthRef",
-            "Version": "3.26.1.0"
+            "Version": "3.26.1.0",
+            "Rarity": 9
         },
         {
             "Key": "Items_Dropped_On_Destroy",
@@ -115,7 +124,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "minItemsDroppedOnDestroy",
             "ExclusiveWith": [ "Min_Items_Dropped_On_Destroy", "Max_Items_Dropped_On_Destroy" ],
-            "InclusiveWith": [ "Item_Dropped_On_Destroy" ]
+            "InclusiveWith": [ "Item_Dropped_On_Destroy" ],
+            "Rarity": 8
         },
         {
             "Key": "Min_Items_Dropped_On_Destroy",
@@ -126,7 +136,8 @@
             "Description": "Minimum number of items from @Item_Dropped_On_Destroy to drop when this item is destroyed (not counting salvaging). A random value will be chosen between this and @Max_Items_Dropped_On_Destroy.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "minItemsDroppedOnDestroy",
-            "InclusiveWith": [ "Max_Items_Dropped_On_Destroy", "Item_Dropped_On_Destroy" ]
+            "InclusiveWith": [ "Max_Items_Dropped_On_Destroy", "Item_Dropped_On_Destroy" ],
+            "Rarity": 8
         },
         {
             "Key": "Max_Items_Dropped_On_Destroy",
@@ -137,7 +148,8 @@
             "Description": "Maximum number of items from @Item_Dropped_On_Destroy to drop when this item is destroyed (not counting salvaging). A random value will be chosen between @Min_Items_Dropped_On_Destroy and this.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
             "Variable": "maxItemsDroppedOnDestroy",
-            "InclusiveWith": [ "Item_Dropped_On_Destroy" ]
+            "InclusiveWith": [ "Item_Dropped_On_Destroy" ],
+            "Rarity": 8
         },
         {
             "Key": "Item_Dropped_On_Destroy",
@@ -150,7 +162,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "The item or spawn to drop when this item is destroyed (not counting salvaging).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
-            "Variable": "ItemDroppedOnDestroyRef"
+            "Variable": "ItemDroppedOnDestroyRef",
+            "Rarity": 8
         },
         {
             "Key": "PlaceableProvidesCraftingTags",
@@ -166,7 +179,8 @@
             "DefaultValue": [ ],
             "Description": "List of crafting tags to provide to nearby players when this item is placed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
-            "Variable": "PlaceableProvidedCraftingTags"
+            "Variable": "PlaceableProvidedCraftingTags",
+            "Rarity": 4
         },
         {
             "Key": "ExplosionEffect_CopyModelPosition",
@@ -175,7 +189,8 @@
             "DefaultValue": false,
             "Variable": "ExplosionEffectFlags",
             "Version": "3.25.8.0",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
+            "Rarity": 45
         },
         {
             "Key": "ExplosionEffect_CopyModelRotation",
@@ -184,7 +199,8 @@
             "DefaultValue": false,
             "Variable": "ExplosionEffectFlags",
             "Version": "3.25.8.0",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/items/placeable-asset.html#placeable-asset-properties",
+            "Rarity": 45
         },
         {
             "Key": "Armor_FalloffMaxRange",
@@ -195,7 +211,8 @@
             "Description": "Ranged damage (guns) from greater than this distance finishes decreasing toward falloff multiplier. -1 indicates that falloff should be ignored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMaxRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 15
         },
         {
             "Key": "Armor_FalloffRange",
@@ -207,7 +224,8 @@
             "Description": "Ranged damage (guns) from greater than this distance begins decreasing toward falloff multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 15
         },
         {
             "Key": "Armor_FalloffMultiplier",
@@ -219,7 +237,8 @@
             "Description": "Percentage of incoming damage to apply past @Armor_FalloffMaxRange.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMultiplier",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 15
         }
     ],
     "Types":

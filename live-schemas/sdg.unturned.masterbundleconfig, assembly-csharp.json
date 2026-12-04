@@ -12,14 +12,16 @@
             "Maximum": ".masterbundle",
             "Required": true,
             "Description": "Defines the name of this master bundle. Must end in .masterbundle.",
-            "Variable": "assetBundleName"
+            "Variable": "assetBundleName",
+            "Rarity": 0
         },
         {
             "Key": "Asset_Prefix",
             "Type": "Path",
             "Required": true,
             "Description": "Defines the path in Unity to the master bundle's folder.",
-            "Variable": "assetPrefix"
+            "Variable": "assetPrefix",
+            "Rarity": 0
         },
         {
             "Key": "Master_Bundle_Version",
@@ -49,7 +51,8 @@
             ],
             "Minimum": 2,
             "Description": "Defines which version of Unity the bundle was built for.",
-            "Variable": "version"
+            "Variable": "version",
+            "Rarity": 0
         }
     ]
 }

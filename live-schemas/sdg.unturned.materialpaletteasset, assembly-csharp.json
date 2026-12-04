@@ -19,7 +19,8 @@
             },
             "DefaultValue": [ ],
             "Description": "List of available materials.",
-            "Variable": "materials"
+            "Variable": "materials",
+            "Rarity": 0
         }
     ]
 }

@@ -80,13 +80,35 @@ public static class ProjectFileProviderExtensions
         {
             return provider.AggregateProjectFiles(fileContext, p => p.GuidStyle) ?? GuidStyle.NormalLower;
         }
-
+        
         /// <summary>
         /// Gets the preferred language given all project files.
         /// </summary>
         public string GetPreferredLanguage(IWorkspaceFile? fileContext)
         {
             return provider.AggregateProjectFiles(fileContext, p => p.PreferredLanguage) ?? "English";
+        }
+
+        /// <summary>
+        /// Gets the configured base ID for the given category.
+        /// </summary>
+        public ushort? GetBaseId(IWorkspaceFile? fileContext, AssetCategoryValue category)
+        {
+            if (category == AssetCategoryValue.None)
+            {
+                return null;
+            }
+
+            int index = category.Index;
+            return provider.AggregateProjectFiles(fileContext, p => !p.BaseIds.IsDefault && index - 1 < p.BaseIds.Length ? p.BaseIds[index - 1] : null);
+        }
+
+        /// <summary>
+        /// Gets the current keyword casing setting given all project files.
+        /// </summary>
+        public KeywordCasingStyle GetKeywordCasing(IWorkspaceFile? fileContext)
+        {
+            return provider.AggregateProjectFiles(fileContext, p => p.KeywordCasingStyle) ?? KeywordCasingStyle.LowerCase;
         }
     }
 }

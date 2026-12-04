@@ -144,7 +144,7 @@ public interface IAutoCompleteProviderType : IType
     /// <summary>
     /// Object that provides auto-complete items for this type.
     /// </summary>
-    IAutoCompleteProvider AutoCompleteProvider { get; }
+    IAutoCompleteProvider? AutoCompleteProvider { get; }
 }
 
 public interface ITypeVisitor
