@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
@@ -36,13 +37,13 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     public static bool TryRead<TResult>(
         in JsonElement element,
         IType<TResult> type,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out SwitchValue<TResult>? value
     ) where TResult : IEquatable<TResult>
     {
         DataRefs.NilDataRefContext c;
-        return TryRead(in element, type, database, owner, out value, ref c);
+        return TryRead(in element, type, services, owner, out value, ref c);
     }
 
     /// <summary>
@@ -51,7 +52,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     public static bool TryRead<TResult, TDataRefReadContext>(
         in JsonElement element,
         IType<TResult> type,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out SwitchValue<TResult>? value,
         ref TDataRefReadContext dataRefContext
@@ -70,7 +71,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
         for (int i = 0; i < cases; ++i)
         {
             JsonElement obj = element[i];
-            if (SwitchCase.TryReadSwitchCase(type, database, owner, in obj, ref dataRefContext) is not { } sc)
+            if (SwitchCase.TryRead(type, services, owner, in obj, ref dataRefContext) is not { } sc)
             {
                 for (int j = 0; j < i; ++j)
                 {
@@ -92,13 +93,13 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     public static bool TryRead(
         in JsonElement element,
         IPropertyType type,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out SwitchValue? value
     )
     {
         DataRefs.NilDataRefContext c;
-        return TryRead(in element, type, database, owner, out value, ref c);
+        return TryRead(in element, type, services, owner, out value, ref c);
     }
 
     /// <summary>
@@ -107,7 +108,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     public static unsafe bool TryRead<TDataRefReadContext>(
         in JsonElement element,
         IPropertyType type,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out SwitchValue? value,
         ref TDataRefReadContext dataRefContext
@@ -118,7 +119,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
             CreateTypedSwitchValueVisitor<TDataRefReadContext> v;
             v.Visited = false;
             v.Created = null;
-            v.Database = database;
+            v.Services = services;
             v.Owner = owner;
             fixed (JsonElement* elementPtr = &element)
             fixed (TDataRefReadContext* contextPtr = &dataRefContext)
@@ -152,20 +153,21 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
         {
             JsonElement item = element[i];
 
-            ISwitchCase? sc = SwitchCase.TryReadSwitchCase(actualType, database, owner, in item, ref dataRefContext);
+            ISwitchCase? sc = SwitchCase.TryRead(actualType, services, owner, in item, ref dataRefContext);
             if (sc == null)
                 return false;
 
             if (typeSwitch != null)
             {
-                if (!typeSwitch.TryEvaluateMatchingSwitchCase(bldr, sc, out ISwitchCase? matchingCase)
+                if (!typeSwitch.TryEvaluateMatchingSwitchCase(bldr, sc, out ISwitchCase? matchingCase, out bool isInconclusive)
+                    || isInconclusive
                     || !matchingCase.Value.TryGetConcreteValueAs(out Optional<IType> typeValue)
                     || typeValue.Value == null)
                 {
                     return false;
                 }
 
-                sc = SwitchCase.TryReadSwitchCase(typeValue.Value, database, owner, in item, ref dataRefContext);
+                sc = SwitchCase.TryRead(typeValue.Value, services, owner, in item, ref dataRefContext);
                 if (sc == null)
                     return false;
             }
@@ -184,12 +186,12 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
         public bool Visited;
         public JsonElement* Element;
         public TDataRefReadContext* DataRefReadContext;
-        public IAssetSpecDatabase Database;
+        public IParsingServices Services;
         public IDatSpecificationObject Owner;
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
         {
             Visited = true;
-            if (TryRead(in Unsafe.AsRef<JsonElement>(Element), type, Database, Owner, out SwitchValue<TValue>? value, ref Unsafe.AsRef<TDataRefReadContext>(DataRefReadContext)))
+            if (TryRead(in Unsafe.AsRef<JsonElement>(Element), type, Services, Owner, out SwitchValue<TValue>? value, ref Unsafe.AsRef<TDataRefReadContext>(DataRefReadContext)))
             {
                 Created = value;
             }
@@ -202,8 +204,9 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     /// <param name="previousCases">Previous cases that wouldve have already evaluated to <see langword="false"/> by this point.</param>
     /// <param name="case">The case being matched against.</param>
     /// <param name="matchingCase">The case from this <see cref="SwitchValue"/> that is always chosen when <paramref name="case"/> is chosen.</param>
+    /// <param name="isInconclusive">One of the cases was inconclusively evaluated.</param>
     /// <returns>Whether or not a case could be reliably identified.</returns>
-    public bool TryEvaluateMatchingSwitchCase(IReadOnlyList<ISwitchCase>? previousCases, ISwitchCase @case, [NotNullWhen(true)] out ISwitchCase? matchingCase)
+    public bool TryEvaluateMatchingSwitchCase(IReadOnlyList<ISwitchCase>? previousCases, ISwitchCase @case, [NotNullWhen(true)] out ISwitchCase? matchingCase, out bool isInconclusive)
     {
         // all in previousCases can be assumed false
         // all in case can be assumed true
@@ -249,7 +252,8 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
         // if no conditions have been inconclusive
         return EvaluateConditionIntl(
             out matchingCase,
-            falseConditions, trueConditions, falseConditionGroups, trueConditionGroups
+            falseConditions, trueConditions, falseConditionGroups, trueConditionGroups,
+            out isInconclusive
         );
     }
 
@@ -259,14 +263,16 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
         HashSet<IValue<bool>> falseConditions,
         HashSet<IValue<bool>> trueConditions,
         List<IValue<bool>[]> falseConditionGroups,
-        List<IValue<bool>[]> trueConditionGroups)
+        List<IValue<bool>[]> trueConditionGroups,
+        out bool isInconclusive)
     {
         bool isSure = true;
+        isInconclusive = false;
 
         for (int i = 0; i < Cases.Length; ++i)
         {
             ISwitchCase c = Cases[i];
-            if (c.TryCheckConditionsConcrete(out bool doesPassConditions) && doesPassConditions)
+            if (c.TryCheckConditionsConcrete(out bool doesPassConditions, out isInconclusive) && doesPassConditions)
             {
                 if (isSure)
                 {
@@ -275,6 +281,12 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
                 }
 
                 break;
+            }
+
+            if (isInconclusive)
+            {
+                matchingCase = null;
+                return false;
             }
 
             switch (c)
@@ -294,8 +306,15 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
                             falseConditions,
                             trueConditions,
                             falseConditionGroups,
-                            trueConditionGroups
+                            trueConditionGroups,
+                            out isInconclusive
                         );
+
+                        if (isInconclusive)
+                        {
+                            matchingCase = null;
+                            return false;
+                        }
                     }
 
                     break;
@@ -659,8 +678,14 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     {
         foreach (ISwitchCase c in Cases)
         {
-            if (!c.TryCheckConditionsConcrete(out bool doesPassConditions))
+            if (!c.TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive))
                 return false;
+
+            if (isInconclusive)
+            {
+                visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+                return true;
+            }
 
             if (!doesPassConditions)
                 continue;
@@ -681,8 +706,14 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     {
         foreach (ISwitchCase c in Cases)
         {
-            if (!c.TryCheckConditions(ref ctx, out bool doesPassConditions))
+            if (!c.TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive))
                 return false;
+
+            if (isInconclusive)
+            {
+                visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+                return true;
+            }
 
             if (!doesPassConditions)
                 continue;
@@ -699,10 +730,16 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     {
         foreach (ISwitchCase c in Cases)
         {
-            if (!c.TryCheckConditions(ref ctx, out bool doesPassConditions))
+            if (!c.TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive))
             {
                 value = null;
                 return false;
+            }
+
+            if (isInconclusive)
+            {
+                value = InconclusiveType<bool>.Value;
+                return true;
             }
 
             if (!doesPassConditions)
@@ -807,7 +844,7 @@ public class SwitchValue<TResult> : SwitchValue, IValue<TResult>, IEquatable<Swi
         // ReSharper disable once PossibleInvalidCastExceptionInForeachLoop
         foreach (ISwitchCase<TResult> c in Cases)
         {
-            if (!c.TryCheckConditionsConcrete(out bool doesPassConditions))
+            if (!c.TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive) || isInconclusive)
             {
                 value = Optional<TResult>.Null;
                 return false;
@@ -829,7 +866,7 @@ public class SwitchValue<TResult> : SwitchValue, IValue<TResult>, IEquatable<Swi
         // ReSharper disable once PossibleInvalidCastExceptionInForeachLoop
         foreach (ISwitchCase<TResult> c in Cases)
         {
-            if (!c.TryCheckConditions(ref ctx, out bool doesPassConditions))
+            if (!c.TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive) || isInconclusive)
             {
                 value = Optional<TResult>.Null;
                 return false;

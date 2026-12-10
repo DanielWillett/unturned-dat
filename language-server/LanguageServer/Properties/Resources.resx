@@ -130,7 +130,7 @@
     <value>Failed to run "{0}". Exit code: "{1}".</value>
   </data>
   <data name="Error_RegSvr32NotFound" xml:space="preserve">
-    <value>Failed to find regsvr32.exe at "{0}", which is needed to register file associations. Falling back to regsvr32 in PATH.</value>
+    <value>Failed to find regsvr32.exe at "{0}", which is needed to register file associations. This should exist on all Windows computers.</value>
   </data>
   <data name="Error_RegSvr32Timeout" xml:space="preserve">
     <value>Timed out running "{0}" to set up file associations.</value>
@@ -166,6 +166,15 @@
     <value>Unturned Data File Language Server</value>
   </data>
   <data name="WindowsDiskCleanup_PermissionRequest" xml:space="preserve">
-    <value>To register this extension's cache folder with the Windows Disk Cleanup utility, it needs to modify the machine's registry, which requires elevated permissions. The following command will be ran with elevated permissions, after which the extension will continue to run as a normal user: '{0}'. Would you like to proceed or skip this step?</value>
+    <value>To register this extension's cache folder with the Windows Disk Cleanup utility, it needs to modify the machine's registry, which requires elevated permissions. The following command will be ran with elevated permissions, after which the extension will continue to run without admin permissions: '{0}'. Would you like to proceed or skip this step?</value>
+  </data>
+  <data name="Message_UpdateAvailable" xml:space="preserve">
+    <value>There's an update available for the Unturned Data Files extension: v{0}.</value>
+  </data>
+  <data name="WindowsDiskCleanup_PermissionRequest_Dereg" xml:space="preserve">
+    <value>To deregister this extension's cache folder with the Windows Disk Cleanup utility, it needs to modify the machine's registry, which requires elevated permissions. The following command will be ran with elevated permissions, after which the extension will continue to run without admin permissions: '{0}'. Would you like to proceed or skip this step?</value>
+  </data>
+  <data name="Hover_InconclusiveValue" xml:space="preserve">
+    <value>This value wasn't able to be accurately determined. It's value likely depends on bundle contents.</value>
   </data>
 </root>

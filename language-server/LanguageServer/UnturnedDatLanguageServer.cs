@@ -7,14 +7,12 @@ using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server.WorkDone;
+using OmniSharp.Extensions.LanguageServer.Protocol.Window;
 using OmniSharp.Extensions.LanguageServer.Server;
 using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
-using UnturnedDat.Data;
 using UnturnedDat.Data.CodeFixes;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
@@ -34,13 +32,12 @@ namespace UnturnedDat.LanguageServer;
 internal sealed class UnturnedDatLanguageServer
 {
     public const string LanguageId = "unturned-dat";
-    public const string ConfigurationSectionId = "unturned-data-file-langserver";
+    public const string ConfigurationSectionId = "unturnedDataFileLangserver";
     public const string DiagnosticSource = "unturned-dat";
 
     private static ILogger<UnturnedDatLanguageServer> _logger = null!;
-    private static DiskCleanupRegistrationUtility? _diskCleanupUtil;
 
-    private static readonly TaskCompletionSource<SendAdminPrivilegesResponseParams>?[] AdminPrompts
+    internal static readonly TaskCompletionSource<SendAdminPrivilegesResponseParams>?[] AdminPrompts
         = new TaskCompletionSource<SendAdminPrivilegesResponseParams>?[1];
 
     public static long? ClientProcessId { get; private set; }
@@ -61,60 +58,12 @@ internal sealed class UnturnedDatLanguageServer
 
     private static ILanguageServer _server;
 
-#if DEBUG
-    public static string DebugPath { get; private set; }
-#endif
-
-    public static string DataPath { get; private set; }
-
 #nullable restore
-
 
     private static async Task Main()
     {
-        bool windows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-        if (windows || RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-        {
-            DataPath = Path.Combine(
-                Environment.GetFolderPath(
-                    windows
-                        ? Environment.SpecialFolder.CommonApplicationData
-                        : Environment.SpecialFolder.InternetCache
-                ),
-                "unturned-dat"
-            );
-        }
-        else
-        {
-            // Linux, FreeBSD
-            DataPath = "/var/cache/unturned-dat";
-        }
-
-        string oldDir = DataPath.Replace("unturned-dat", "UnturnedAssetFileLsp");
-        if (Directory.Exists(oldDir) && !Directory.Exists(DataPath))
-        {
-            Directory.Move(oldDir, DataPath);
-        }
-        else
-        {
-            Directory.CreateDirectory(DataPath);
-        }
-
-#if DEBUG
-        DebugPath = Path.Combine(DataPath, "Debug");
-        Directory.CreateDirectory(DebugPath);
-        if (EnvironmentHelper.ParseBooleanEnvironmentVariable("UNTURNED_DAT_DEBUG"))
-        {
-            Debugger.Launch();
-        }
-#endif
-
         _server = await OmniSharp.Extensions.LanguageServer.Server.LanguageServer.From(bldr =>
         {
-            // bldr.OnDidChangeConfiguration(c =>
-            // {
-            //     _logger.LogWarning("Config changed.");
-            // });
 #if ALLOW_TRACE
             bldr.OnSetTrace(trace =>
             {
@@ -172,9 +121,6 @@ internal sealed class UnturnedDatLanguageServer
                 .WithServices(serv =>
                 {
                     serv.AddSingleton<UnturnedAssetFileSyncHandler>()
-                        //.AddSingleton<KeyCompletionHandler>()
-                        //.AddSingleton<DocumentSymbolHandler>()
-                        //.AddSingleton<HoverHandler>()
                         .AddSingleton<OpenedFileTracker>()
                         .AddSingleton<FileEvaluationContextFactory>()
                         .AddSingleton<IAssetSpecDatabase, LspAssetSpecDatabase>()
@@ -182,11 +128,13 @@ internal sealed class UnturnedDatLanguageServer
                         .AddSingleton<LspWorkspaceEnvironment>()
                         .AddSingleton<DiagnosticsManager>()
                         .AddSingleton<GlobalCodeFixes>()
+                        .AddSingleton<DataLocationUtility>()
                         .AddSingleton<LspInstallationEnvironment>()
                         .AddSingleton<StartupWaitUtility>()
                         .AddSingleton<FileRelationalCacheProvider>()
                         .AddSingleton(new InstallDirUtility("Unturned", "304930"))
                         .AddSingleton<EnvironmentCache>()
+                        .AddSingleton<LanguageServerConfigurationManager>(sp => ActivatorUtilities.CreateInstance<LanguageServerConfigurationManager>(sp, ConfigurationSectionId))
                         .AddTransient<ISpecDatabaseCache, EnvironmentCache>(sp => sp.GetRequiredService<EnvironmentCache>())
                         .AddTransient<InstallationEnvironment>(sp => sp.GetRequiredService<LspInstallationEnvironment>())
                         .AddTransient<IWorkspaceEnvironment>(sp => sp.GetRequiredService<LspWorkspaceEnvironment>())
@@ -198,8 +146,14 @@ internal sealed class UnturnedDatLanguageServer
                         })
                         .AddSingleton(typeof(JsonReaderOptions), new JsonReaderOptions { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip })
                         .AddSingleton(typeof(JsonWriterOptions), new JsonWriterOptions { Indented = true });
+
+                    if (OperatingSystem.IsWindows())
+                    {
+                        serv.AddSingleton<FileAssociationUtility>();
+                        serv.AddSingleton<DiskCleanupRegistrationUtility>();
+                    }
                 })
-                .OnInitialize(async (server, request, token) =>
+                .OnInitialize((server, request, _) =>
                 {
                     _server = server;
 #if ALLOW_TRACE
@@ -213,6 +167,7 @@ internal sealed class UnturnedDatLanguageServer
                     ClientProcessId = request.ProcessId;
 
                     _logger = server.Services.GetRequiredService<ILogger<UnturnedDatLanguageServer>>();
+                    return Task.CompletedTask;
                 })
                 .OnInitialized((server, _, _, _) =>
                 {
@@ -221,11 +176,6 @@ internal sealed class UnturnedDatLanguageServer
 #else
                     _logger.LogInformation("LSP initialized.");
 #endif
-
-                    foreach (string resx in typeof(QualifiedType).Assembly.GetManifestResourceNames())
-                    {
-                        _logger.LogInformation(resx);
-                    }
 
                     if (ClientProcessId.HasValue)
                     {
@@ -266,19 +216,16 @@ internal sealed class UnturnedDatLanguageServer
 
         if (_server.ClientSettings.Capabilities?.Workspace?.Configuration is { IsSupported: true })
         {
+            LanguageServerConfigurationManager configManager = _server.Services.GetRequiredService<LanguageServerConfigurationManager>();
+            configManager.Init();
+
             if (!config.AsEnumerable().Any())
             {
                 _logger.LogWarning("Configuration not received.");
             }
             else
             {
-                _logger.LogTrace("Configuration ready.");
-                foreach (IConfigurationSection section in config.GetChildren())
-                {
-                    _logger.LogTrace($"  {section.Key}: {section.Value ?? "{ ... }"}");
-                }
-
-                await HandleConfigurationReadyAsync(config, token);
+                await HandleConfigurationReadyAsync(configManager, token);
             }
         }
         else
@@ -302,7 +249,7 @@ internal sealed class UnturnedDatLanguageServer
         _server.SendNotification("unturnedDataFile/ready");
     }
 
-    private static async Task HandleConfigurationReadyAsync(IConfigurationSection config, CancellationToken token)
+    private static async Task HandleConfigurationReadyAsync(LanguageServerConfigurationManager configManager, CancellationToken token)
     {
 #if DEBUG
         const bool useInternet = false;
@@ -310,8 +257,6 @@ internal sealed class UnturnedDatLanguageServer
         bool useInternet = !EnvironmentHelper.ParseBooleanEnvironmentVariable("UDAT_OFFLINE_SPEC")
                          && !_server.Configuration.GetValue<bool>($"{ConfigurationSectionId}:offlineOnly");
 #endif
-
-        ApplyDirectoriesFromConfig();
 
         if (_server.Services.GetRequiredService<InstallDirUtility>().TryGetInstallDirectory(out GameInstallDir loc))
         {
@@ -327,7 +272,7 @@ internal sealed class UnturnedDatLanguageServer
             new ProgressToken(Guid.NewGuid().ToString()),
             new WorkDoneProgressBegin
             {
-                Title = "Start Unturned Data File Language Server",
+                Title = "Loading Unturned Assets...",
                 Percentage = 0
             },
             onComplete: () => new WorkDoneProgressEnd { Message = "Language server started." },
@@ -375,181 +320,41 @@ internal sealed class UnturnedDatLanguageServer
 
         InitializeWorkspaceEnvironment();
 
-        bool registerFileAssociations = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-                                        && config.GetValue<bool>("registerFileAssociations");
-
-        bool registerDiskCleanupHandler = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-                                          && config.GetValue("registerDiskCleanupHandler", true)
-                                          && !EnvironmentHelper.ParseBooleanEnvironmentVariable(DiskCleanupRegistrationUtility.EnvVarDisableDiskCleanupHandler);
-
         workDoneManager.OnNext(new WorkDoneProgressReport
         {
             Message = "Initialized.",
-            Percentage = registerFileAssociations || registerDiskCleanupHandler ? 95 : 99
+            Percentage = 95
         });
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && registerFileAssociations)
+        if (OperatingSystem.IsWindows())
         {
-            workDoneManager.OnNext(new WorkDoneProgressReport
-            {
-                Message = "Checking file associations",
-                Percentage = registerDiskCleanupHandler ? 98 : 99
-            });
-
-            FileAssociationUtility util = ActivatorUtilities.CreateInstance<FileAssociationUtility>(_server.Services);
-            try
-            {
-                await util.AssociateFileTypesAsync(force: EnvironmentHelper.ParseBooleanEnvironmentVariable("UNTURNED_DAT_RESET_FILE_ASSOC"));
-            }
-            finally
-            {
-                if (util is IDisposable d)
-                    d.Dispose();
-            }
-        }
-        else
-        {
-            _logger.LogTrace("Skipping registering file associations.");
+            // warmup services
+            _ = _server.Services.GetRequiredService<FileAssociationUtility>();
+            _ = _server.Services.GetRequiredService<DiskCleanupRegistrationUtility>();
         }
 
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && registerDiskCleanupHandler)
+        // check for updates
+        if (configManager.Section.GetValue(KnownOptions.CheckForUpdates, true) && !configManager.Section.GetValue<bool>(KnownOptions.OfflineOnly))
         {
-            workDoneManager.OnNext(new WorkDoneProgressReport
+            _ = Task.Run(async () =>
             {
-                Message = "Checking disk cleanup handler",
-                Percentage = 99
-            });
-
-            _diskCleanupUtil = ActivatorUtilities.CreateInstance<DiskCleanupRegistrationUtility>(_server.Services);
-            DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult result;
-            string? command = null;
-            try
-            {
-                result = _diskCleanupUtil.RegisterDiskCleanupHandler(false, out command);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Error registering Windows disk cleanup handler.");
-                result = DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.Failure;
-            }
-
-            if (result == DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.RequiresPermission && !string.IsNullOrEmpty(command))
-            {
-                _logger.LogInformation("Waiting for permission to request admin privileges.");
-                _ = Task.Run(async () =>
+                try
                 {
-                    try
+                    Version? newVersion = await UpdateCheckerUtility.CheckForUpdatesAsync(_logger, token);
+                    if (newVersion == null)
+                        return;
+
+                    _server.ShowMessage(new ShowMessageParams
                     {
-                        TaskCompletionSource<SendAdminPrivilegesResponseParams> tcs = new TaskCompletionSource<SendAdminPrivilegesResponseParams>();
-                        AdminPrompts[0] = tcs;
-                        string message = string.Format(Properties.Resources.WindowsDiskCleanup_PermissionRequest, command);
-
-                        _logger.LogTrace("Sending admin permission request...");
-
-                        _server.SendNotification("unturnedDataFile/requestAdminPrivileges", new RequestAdminPrivilegesParams
-                        {
-                            Message = message,
-                            Type = 1
-                        });
-
-                        await Task.WhenAny(Task.Delay(60000, token), tcs.Task);
-
-                        if (!tcs.Task.IsCompleted)
-                        {
-                            _logger.LogWarning("Admin permission request timed out.");
-                            return;
-                        }
-
-                        SendAdminPrivilegesResponseParams response = await tcs.Task;
-                        if (!response.Allowed)
-                        {
-                            _logger.LogWarning("Denied request to register Windows disk cleanup handler.");
-                            return;
-                        }
-
-                        _logger.LogInformation("Accepted request to register Windows disk cleanup handler.");
-                        try
-                        {
-#pragma warning disable CA1416 // windows guard clause isn't working here for some reason
-                            result = _diskCleanupUtil.RegisterDiskCleanupHandler(true, out command);
-#pragma warning restore CA1416
-                        }
-                        catch (Exception ex)
-                        {
-                            _logger.LogWarning(ex, "Error registering Windows disk cleanup handler.");
-                            result = DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.Failure;
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError(ex, "Error checking for permission to register Windows disk cleanup handler.");
-                    }
-
-                }, token);
-            }
-            else if (result != DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.Success)
-            {
-                if (result == DiskCleanupRegistrationUtility.RegisterDiskCleanupHandlerResult.AlreadyRegistered)
-                    _logger.LogInformation("Windows disk cleanup handler is already registered.");
-                else
-                    _logger.LogError("Error registering Windows disk cleanup handler: {0}.", result);
-            }
-        }
-        else
-        {
-            _logger.LogTrace("Skipping registering disk cleanup handler.");
-        }
-    }
-
-    private static void ApplyDirectoriesFromConfig()
-    {
-        string? u3dsDirectory = _server.Configuration.GetValue<string>($"{ConfigurationSectionId}:u3dsInstallDir");
-        string? gameDirectory = _server.Configuration.GetValue<string>($"{ConfigurationSectionId}:unturnedInstallDir");
-        string? wshpDirectory = _server.Configuration.GetValue<string>($"{ConfigurationSectionId}:unturnedWorkshopDirectory");
-
-        if (!string.IsNullOrEmpty(u3dsDirectory) && !(Path.IsPathRooted(u3dsDirectory) && Directory.Exists(u3dsDirectory)))
-        {
-            _logger.LogError("Defined U3DS directory, \"{0}\", does not exist.", u3dsDirectory);
-        }
-
-        if (!string.IsNullOrEmpty(wshpDirectory) && !(Path.IsPathRooted(wshpDirectory) && Directory.Exists(wshpDirectory)))
-        {
-            _logger.LogError("Defined Unturned client workshop directory, \"{0}\", does not exist.", wshpDirectory);
-            wshpDirectory = null;
-        }
-
-        if (string.IsNullOrEmpty(gameDirectory))
-            return;
-
-        if (!Path.IsPathRooted(gameDirectory) || !Directory.Exists(gameDirectory))
-        {
-            _logger.LogError("Defined Unturned client directory, \"{0}\", does not exist.", gameDirectory);
-            return;
-        }
-
-        if (string.IsNullOrEmpty(wshpDirectory))
-        {
-            wshpDirectory = Path.Combine(gameDirectory, "..", "..", "workshop", "content", "304930");
-            try
-            {
-                wshpDirectory = Path.GetFullPath(wshpDirectory);
-                if (!Directory.Exists(wshpDirectory))
-                {
-                    _logger.LogError("Automatically determined workshop folder, \"{0}\", does not exist.", wshpDirectory);
+                        Type = MessageType.Info,
+                        Message = string.Format(Properties.Resources.Message_UpdateAvailable, newVersion.ToString(3))
+                    });
                 }
-            }
-            catch (ArgumentException ex)
-            {
-                _logger.LogError(ex, "Failed to automatically determine the workshop folder from the game folder, \"{0}\".", wshpDirectory);
-                wshpDirectory = null;
-            }
-        }
-
-        InstallDirUtility installDir = _server.Services.GetRequiredService<InstallDirUtility>();
-
-        if (wshpDirectory != null && gameDirectory != null)
-        {
-            installDir.OverrideInstallDirectory = new GameInstallDir(gameDirectory, wshpDirectory);
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Exception thrown while checking for updates.");
+                }
+            }, token);
         }
     }
 
@@ -575,23 +380,19 @@ internal sealed class UnturnedDatLanguageServer
     {
         LspInstallationEnvironment env = _server.Services.GetRequiredService<LspInstallationEnvironment>();
 
-        _logger.LogInformation("Initializing installation environment...");
-        
         env.Init();
 
         env.Discover(token);
         
-        _logger.LogInformation("Installation environment initialized; {0} file(s) found.", env.FileCount);
+        _logger.LogInformation("Game/workshop assets discovered; {0} file(s) found.", env.FileCount);
     }
 
     private static void InitializeWorkspaceEnvironment()
     {
         LspWorkspaceEnvironment env = _server.Services.GetRequiredService<LspWorkspaceEnvironment>();
 
-        _logger.LogInformation("Initializing workspace environment...");
-
         env.CreateAllProjectFiles();
 
-        _logger.LogInformation("Workspace environment initialized; {0} workspace(s) opened.", env.WorkspaceFolders.Count);
+        _logger.LogInformation("Workspaces initialized; {0} workspace(s) opened.", env.WorkspaceFolders.Count);
     }
 }

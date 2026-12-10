@@ -65,6 +65,8 @@ public abstract class DatType : BaseType<DatType>, IDatSpecificationObject
 {
     internal string DisplayNameIntl;
 
+    internal DatTypeSecondPassReadProperty SecondPassReadMask;
+
     /// <summary>
     /// The root object of this type, unless it was created at runtime (ex. during a unit test).
     /// </summary>
@@ -161,8 +163,8 @@ public abstract class DatType : BaseType<DatType>, IDatSpecificationObject
             throw new ArgumentNullException(nameof(typeName));
 
         return file is DatAssetFileType assetFileType
-            ? new DatCustomAssetType(typeName, baseType, element, assetFileType, context)
-            : new DatCustomType(typeName, baseType, element, file, context);
+            ? new DatCustomAssetType(typeName, baseType, element, assetFileType, context.ParsingServices)
+            : new DatCustomType(typeName, baseType, element, file, context.ParsingServices);
     }
 
     /// <summary>
@@ -241,12 +243,10 @@ public abstract class DatType : BaseType<DatType>, IDatSpecificationObject
 /// </summary>
 public abstract class DatTypeWithProperties : DatType
 {
-    private bool _hasDoneLocalPropertiesCalculation;
+    private bool _didLocalPropertiesCalculation;
+    private bool _didSubtypeSwitchCheck;
     private DatProperty[]? _propertyMap;
     private int _propertyMapLength, _localizationPropertyMapLength;
-
-    // -2 = uncached, -1 = none, otherwise index in Properties
-    private int _subtypeSwitch = -2;
 
     internal ImmutableArray<DatProperty>.Builder? PropertiesBuilder;
 
@@ -273,11 +273,11 @@ public abstract class DatTypeWithProperties : DatType
     {
         get
         {
-            if (_hasDoneLocalPropertiesCalculation)
+            if (_didLocalPropertiesCalculation)
                 return field;
 
             field = CalculateHasLocalizationProperties();
-            _hasDoneLocalPropertiesCalculation = true;
+            _didLocalPropertiesCalculation = true;
             return field;
         }
     }
@@ -343,6 +343,23 @@ public abstract class DatTypeWithProperties : DatType
         }
     }
 
+    /// <summary>
+    /// The first property that defines <see cref="DatProperty.SubtypeSwitchPropertyName"/>, if any.
+    /// </summary>
+    /// <remarks>This property is used to change the type of this object based on a property's value.</remarks>
+    public DatProperty? SubtypeSwitch
+    {
+        get
+        {
+            if (_didSubtypeSwitchCheck)
+                return field;
+
+            field = FindSubtypeSwitchProperty();
+            _didSubtypeSwitchCheck = true;
+            return field;
+        }
+    }
+
     internal DatTypeWithProperties(QualifiedType type, DatTypeWithProperties? baseType, JsonElement element) : base(type, baseType, element)
     {
         Properties = ImmutableArray<DatProperty>.Empty;
@@ -387,39 +404,6 @@ public abstract class DatTypeWithProperties : DatType
         {
             return type.TrimmingBehavior >= PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles;
         }
-    }
-
-    private protected int GetSubtypeSwitchPropertyIndex()
-    {
-        if (_subtypeSwitch >= -1)
-        {
-            return _subtypeSwitch;
-        }
-
-        if (PropertiesBuilder != null)
-        {
-            for (int i = 0; i < PropertiesBuilder.Count; i++)
-            {
-                DatProperty property = PropertiesBuilder[i];
-                if (!string.IsNullOrEmpty(property.SubtypeSwitchPropertyName))
-                    return i;
-            }
-
-            return -1;
-        }
-
-        for (int i = 0; i < Properties.Length; i++)
-        {
-            DatProperty property = Properties[i];
-            if (string.IsNullOrEmpty(property.SubtypeSwitchPropertyName))
-                continue;
-
-            _subtypeSwitch = i;
-            return i;
-        }
-
-        _subtypeSwitch = -1;
-        return -1;
     }
 
     [MemberNotNull(nameof(_propertyMap))]
@@ -487,6 +471,22 @@ public abstract class DatTypeWithProperties : DatType
         _propertyMapLength = mainCount;
         _localizationPropertyMapLength = localCount;
         _propertyMap = propertyList;
+    }
+
+    private DatProperty? FindSubtypeSwitchProperty()
+    {
+        DatProperty? stSwitch = PropertiesBuilder != null
+            ? PropertiesBuilder.FirstOrDefault(x => x.SubtypeSwitchPropertyName != null)
+            : Properties.FirstOrDefault(x => x.SubtypeSwitchPropertyName != null);
+
+        if (stSwitch != null || this is not IDatTypeWithLocalizationProperties lcl)
+            return stSwitch;
+
+        stSwitch = lcl.LocalizationPropertiesBuilder != null
+            ? lcl.LocalizationPropertiesBuilder.FirstOrDefault(x => x.SubtypeSwitchPropertyName != null)
+            : lcl.LocalizationProperties.FirstOrDefault(x => x.SubtypeSwitchPropertyName != null);
+
+        return stSwitch;
     }
 }
 
@@ -640,6 +640,7 @@ public class DatAssetFileType : DatFileType, IDatTypeWithLocalizationProperties,
 
     ImmutableArray<DatProperty>.Builder? IDatTypeWithLocalizationProperties.LocalizationPropertiesBuilder
         => LocalizationPropertiesBuilder;
+
     ImmutableArray<DatBundleAsset>.Builder? IDatTypeWithBundleAssets.BundleAssetsBuilder
         => BundleAssetsBuilder;
 }

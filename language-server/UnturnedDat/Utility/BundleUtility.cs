@@ -57,8 +57,16 @@ internal static class BundleUtility
             break;
         }
 
+        if (bndl == null)
+        {
+            assetsManager = null;
+            file = null;
+            return false;
+        }
+
         assetsManager = services.Installation.AssetBundleManager;
-        file = bndl?.Openedfile.AssetBundle;
+        DiscoveredBundle.BundleData data = bndl.GetOrOpenNoLock(services);
+        file = data.AssetBundle;
         if (file == null)
         {
             return false;

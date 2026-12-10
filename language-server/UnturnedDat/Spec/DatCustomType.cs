@@ -20,7 +20,7 @@ namespace UnturnedDat.Data.Spec;
 /// </summary>
 public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ITypeParser<DatObjectValue>, IDatTypeWithStringParseableType<DatObjectValue>, IDisposable
 {
-    internal readonly IDatSpecificationReadContext Context;
+    internal readonly IParsingServices Services;
     private bool _hasStringParser;
     private bool _stringParserNoFallback;
     private PropertySearchTrimmingBehavior _trimmingBehavior = PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles;
@@ -67,9 +67,9 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
     /// <inheritdoc />
     public QualifiedType StringParseableType { get; internal set; }
 
-    internal DatCustomType(QualifiedType type, DatTypeWithProperties? baseType, JsonElement element, DatFileType file, IDatSpecificationReadContext context) : base(type, baseType, element)
+    internal DatCustomType(QualifiedType type, DatTypeWithProperties? baseType, JsonElement element, DatFileType file, IParsingServices services) : base(type, baseType, element)
     {
-        Context = context;
+        Services = services;
         Owner = file;
     }
 
@@ -98,7 +98,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
                 || clrType.GetConstructor(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, null, [typeof(DatCustomType)], null) is not { } ctor)
             {
                 _hasStringParser = true;
-                Context.LoggerFactory
+                Services.LoggerFactory
                     .CreateLogger(TypeName.GetFullTypeName())
                     .LogError(string.Format(Resources.Log_FailedToFindStringParseableType, stringParseableType.Type, TypeName.GetFullTypeName()));
                 return null;
@@ -111,7 +111,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
             }
             catch (Exception ex)
             {
-                Context.LoggerFactory
+                Services.LoggerFactory
                     .CreateLogger(TypeName.GetFullTypeName())
                     .LogError(ex, string.Format(Resources.Log_FailedToFindStringParseableType, stringParseableType.Type, TypeName.GetFullTypeName()));
                 _hasStringParser = true;
@@ -353,14 +353,13 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
     }
 
     // check for subtype switch used in rewards and conditions
-    private DatCustomType ResolveSubType(ref FileEvaluationContext context, string? baseKey = null)
+    internal DatCustomType ResolveSubType(ref FileEvaluationContext context, string? baseKey = null)
     {
-        int subtypeSwitch = GetSubtypeSwitchPropertyIndex();
-        if (subtypeSwitch < 0 || subtypeSwitch >= Properties.Length)
+        DatProperty? subtypeSwitchProperty = SubtypeSwitch;
+        if (subtypeSwitchProperty == null)
             return this;
 
         DatTypeWithProperties type = this;
-        DatProperty subtypeSwitchProperty = Properties[subtypeSwitch];
         if (subtypeSwitchProperty.SubtypeSwitchPropertyName != null
             && subtypeSwitchProperty.TryGetValue(
                 ref context,
@@ -478,7 +477,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
             }
             else
             {
-                value = Value.TryReadValueFromJson(in element, ValueReadOptions.Default, type, Context.Database, property, ref dataRefContext);
+                value = Value.TryReadValueFromJson(in element, ValueReadOptions.Default, type, Services, property, ref dataRefContext);
                 if (value == null)
                     return false;
             }
@@ -584,7 +583,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
             , allows ref struct
 #endif
         {
-            IValue? value = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services.Database, Owner);
+            IValue? value = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services, Owner);
             return value != null && value.VisitValue(ref visitor, ref ctx);
         }
 
@@ -592,7 +591,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
 
         public bool TryCreateConcreteValue(ref FileEvaluationContext ctx, [NotNullWhen(true)] out IValue? value)
         {
-            IValue? v = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services.Database, Owner);
+            IValue? v = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services, Owner);
             if (v != null)
             {
                 return v.TryCreateConcreteValue(ref ctx, out value);
@@ -625,7 +624,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IType
         public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         {
             TDataRefReadContext context = _context;
-            IValue? value = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services.Database, Owner, ref context);
+            IValue? value = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services, Owner, ref context);
             return value != null && value.VisitValue(ref visitor, ref ctx);
         }
     }
@@ -649,8 +648,8 @@ public class DatCustomAssetType : DatCustomType, IDatTypeWithLocalizationPropert
     /// <inheritdoc />
     public ImmutableArray<DatBundleAsset> BundleAssets { get; internal set; }
 
-    internal DatCustomAssetType(QualifiedType type, DatTypeWithProperties? baseType, JsonElement element, DatAssetFileType file, IDatSpecificationReadContext context)
-        : base(type, baseType, element, file, context)
+    internal DatCustomAssetType(QualifiedType type, DatTypeWithProperties? baseType, JsonElement element, DatAssetFileType file, IParsingServices services)
+        : base(type, baseType, element, file, services)
     {
         LocalizationProperties = ImmutableArray<DatProperty>.Empty;
         BundleAssets = ImmutableArray<DatBundleAsset>.Empty;
@@ -658,6 +657,7 @@ public class DatCustomAssetType : DatCustomType, IDatTypeWithLocalizationPropert
 
     ImmutableArray<DatProperty>.Builder? IDatTypeWithLocalizationProperties.LocalizationPropertiesBuilder
         => LocalizationPropertiesBuilder;
+
     ImmutableArray<DatBundleAsset>.Builder? IDatTypeWithBundleAssets.BundleAssetsBuilder
         => BundleAssetsBuilder;
 }

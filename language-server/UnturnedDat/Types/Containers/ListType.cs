@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -349,7 +350,9 @@ public class ListType<TCountType, TElementType>
         ListType<TCountType, TElementType>>,
         ITypeParser<EquatableArray<TElementType>>,
         IReferencingType,
-        IListType
+        IListType,
+        IAutoCompleteProviderType,
+        IListValueAutoCompleteProvider
     where TElementType : IEquatable<TElementType>
     where TCountType : IEquatable<TCountType>
 {
@@ -1094,6 +1097,68 @@ public class ListType<TCountType, TElementType>
     {
         return HashCode.Combine(1745437037, _subType, _args);
     }
+
+    public void GetListValueAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        IListSourceNode listNode,
+        IValueSourceNode? existingValueNode,
+        int insertIndex,
+        in AutoCompleteContext keyContext)
+    {
+        if (_subType is not IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider provider })
+        {
+            return;
+        }
+
+        int startIndex = results.Count;
+        provider.GetValueAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, existingValueNode, listNode, insertIndex, in keyContext);
+
+        if (!_args.RequireUniqueValues)
+            return;
+
+        // remove results that already exist
+        TypeParserArgs<EquatableArray<TElementType>> args = new TypeParserArgs<EquatableArray<TElementType>>()
+        {
+            Type = this,
+            ParentNode = listNode.Parent,
+            ValueNode = listNode,
+            KeyFilter = LegacyExpansionFilter.Modern,
+            MissingValueBehavior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided
+        };
+
+        if (!TryParse(ref args, ref ctx, out Optional<EquatableArray<TElementType>> value) || !value.HasValue)
+        {
+            return;
+        }
+
+        TElementType[] array = value.Value.Array;
+        if (array is not { Length: > 0 })
+            return;
+
+        for (int i = results.Count - 1; i >= startIndex; --i)
+        {
+            AutoCompleteResult r = results[i];
+            if (!r.Value.TryGetConcreteValueAs(out Optional<TElementType> resultValue) || !resultValue.HasValue)
+            {
+                continue;
+            }
+
+            for (int v = 0; v < array.Length; ++v)
+            {
+                if (array[v].Equals(resultValue.Value))
+                    goto found;
+            }
+
+            continue;
+
+            found:
+            results.RemoveAt(i);
+        }
+    }
+
+    IAutoCompleteProvider? IAutoCompleteProviderType.AutoCompleteProvider => _subType is IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider } ? this : null;
 }
 
 /// <summary>

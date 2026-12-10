@@ -512,6 +512,11 @@ public sealed class DiscoveredBundle : IDisposable, IEquatable<DiscoveredBundle>
     {
         InstallationEnvironment env = ApplyInstallationEnvironment(parsingServices.Installation);
 
+        if (!env.BundleFeaturesEnabled)
+        {
+            return default;
+        }
+
         BundleData? file = Openedfile;
         if (file.HasValue)
         {
@@ -528,6 +533,11 @@ public sealed class DiscoveredBundle : IDisposable, IEquatable<DiscoveredBundle>
     internal BundleData GetOrOpenNoLock(IParsingServices parsingServices)
     {
         InstallationEnvironment env = ApplyInstallationEnvironment(parsingServices.Installation);
+
+        if (!env.BundleFeaturesEnabled)
+        {
+            return default;
+        }
 
         BundleData file = Openedfile;
         if (file.Info != null)
@@ -560,213 +570,227 @@ public sealed class DiscoveredBundle : IDisposable, IEquatable<DiscoveredBundle>
         }
         // ReSharper restore InconsistentlySynchronizedField
 
-        bool needsCaching = false;
-        if (!env.BundleCache.TryGetPathToCacheNoLock(BundleFile, out string? bundlePath))
-        {
-            bundlePath = BundleFile;
-        }
-        else
-        {
-            DateTime cacheFileModified = FileHelper.GetLastWriteTimeUTCSafe(bundlePath, DateTime.MinValue);
-            DateTime bundleFileModified = FileHelper.GetLastWriteTimeUTCSafe(BundleFile, DateTime.MaxValue);
-
-            if (bundleFileModified > cacheFileModified)
-            {
-                needsCaching = true;
-            }
-        }
-
+        AssetsFileInstance assetFile;
         BundleFileInstance file;
+
+        bool needsCaching = false;
+        bool hasLock = false;
+        TfmLock? @lock = env.BundleCache.CacheLock;
         try
         {
-            file = assetsManager.LoadBundleFile(needsCaching ? BundleFile : bundlePath, !needsCaching);
-        }
-        catch (FileNotFoundException)
-        {
-            goto fileNotExists;
-        }
-        catch (DirectoryNotFoundException)
-        {
-            goto fileNotExists;
-        }
-        
-        if (needsCaching)
-        {
-            try
-            {
-                AssetBundleFile? unpackedFile = env.BundleCache.CreateBundleCacheFile(
-                    BundleFile, bundlePath, file
-                );
+            PlatformLockHelper.EnterLockIfNotNull(@lock, ref hasLock);
 
-                if (unpackedFile != null)
+            if (!env.BundleCache.TryGetPathToCacheNoLock(BundleFile, out string? bundlePath))
+            {
+                bundlePath = BundleFile;
+            }
+            else
+            {
+                DateTime cacheFileModified = FileHelper.GetLastWriteTimeUTCSafe(bundlePath, DateTime.MinValue);
+                DateTime bundleFileModified = FileHelper.GetLastWriteTimeUTCSafe(BundleFile, DateTime.MaxValue);
+
+                if (bundleFileModified > cacheFileModified)
                 {
-                    file.file = unpackedFile;
-                    needsCaching = false;
+                    needsCaching = true;
                 }
             }
-            catch (FileNotFoundException) { }
-            catch (DirectoryNotFoundException) { }
+
+            try
+            {
+                file = assetsManager.LoadBundleFile(needsCaching ? BundleFile : bundlePath, !needsCaching);
+            }
+            catch (FileNotFoundException) { return default; }
+            catch (DirectoryNotFoundException) { return default; }
 
             if (needsCaching)
             {
                 try
                 {
-                    File.SetLastWriteTime(bundlePath, new DateTime(1970, 1, 1));
-                }
-                catch
-                {
-                    // ignored
-                }
-            }
-        }
+                    AssetBundleFile? unpackedFile = env.BundleCache.CreateBundleCacheFile(
+                        BundleFile, bundlePath, file
+                    );
 
-        AssetsFileInstance assetFile = assetsManager.LoadAssetsFileFromBundle(file, 0);
-        Openedfile = new BundleData(file, assetFile, assetsManager);
-
-        IList<AssetFileInfo> assets = assetFile.file.Metadata.AssetInfos;
-
-        bool cacheNames = IsLegacyBundle;
-
-        ImmutableDictionary<long, string>.Builder pathIdMap = ImmutableDictionary.CreateBuilder<long, string>();
-        ImmutableDictionary<string, int>.Builder nameIndexMap = ImmutableDictionary.CreateBuilder<string, int>(
-            cacheNames ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase
-        );
-
-        ImmutableDictionary<long, int>.Builder fileCache = ImmutableDictionary.CreateBuilder<long, int>();
-
-        int abIndex = assets.Count;
-        for (int index = 0; index < assets.Count; index++)
-        {
-            AssetFileInfo obj = assets[index];
-            AssetClassID classId = (AssetClassID)obj.TypeId;
-            fileCache[obj.PathId] = index;
-
-            if (!env.RelevantBundleClasses.Contains(classId))
-                continue;
-
-            AssetTypeValueField baseField = assetsManager.GetBaseField(assetFile, obj);
-            if (baseField.IsDummy)
-                continue;
-
-            if (cacheNames)
-            {
-                AssetTypeValue? nameValue = baseField["m_Name"].Value;
-                if (nameValue is { ValueType: AssetValueType.String })
-                {
-                    string str = nameValue.AsString;
-                    if (!string.IsNullOrEmpty(str))
+                    if (unpackedFile != null)
                     {
-                        nameIndexMap[str] = index;
+                        file.file = unpackedFile;
+                        needsCaching = false;
                     }
                 }
+                catch (FileNotFoundException) { }
+                catch (DirectoryNotFoundException) { }
 
-                continue;
-            }
-            if (index > abIndex)
-            {
-                if (pathIdMap.TryGetValue(obj.PathId, out string? path))
+                if (needsCaching)
                 {
-                    nameIndexMap[path] = index;
+                    try
+                    {
+                        File.SetLastWriteTime(bundlePath, new DateTime(1970, 1, 1));
+                    }
+                    catch
+                    {
+                        // ignored
+                    }
                 }
             }
 
-            if (classId != AssetClassID.AssetBundle || abIndex < assets.Count)
-                continue;
+            assetFile = assetsManager.LoadAssetsFileFromBundle(file, 0);
+            Openedfile = new BundleData(file, assetFile, assetsManager);
 
-            abIndex = index;
-            AssetTypeValueField container = baseField["m_Container.Array"];
-            if (container.IsDummy)
-                continue;
+            IList<AssetFileInfo> assets = assetFile.file.Metadata.AssetInfos;
 
-            foreach (AssetTypeValueField data in container.Children)
-            {
-                if (data.Children.Count <= 1)
-                    continue;
+            bool cacheNames = IsLegacyBundle;
 
-                AssetTypeValue pathValue = data[0].Value;
-                AssetTypeValue? pathIdValue = data[1]["asset.m_PathID"].Value;
-                if (pathIdValue == null
-                    || pathValue.ValueType != AssetValueType.String
-                    || pathIdValue.ValueType != AssetValueType.Int64)
-                {
-                    continue;
-                }
+            ImmutableDictionary<long, string>.Builder pathIdMap = ImmutableDictionary.CreateBuilder<long, string>();
+            ImmutableDictionary<string, int>.Builder nameIndexMap = ImmutableDictionary.CreateBuilder<string, int>(
+                cacheNames ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase
+            );
 
-                string name = pathValue.AsString;
-                long pathId = pathIdValue.AsLong;
-                if (pathId == 0)
-                    continue;
+            ImmutableDictionary<long, int>.Builder fileCache = ImmutableDictionary.CreateBuilder<long, int>();
 
-                pathIdMap[pathId] = name;
-            }
-        }
-
-        if (!cacheNames)
-        {
-            for (int index = 0; index < abIndex; index++)
+            int abIndex = assets.Count;
+            for (int index = 0; index < assets.Count; index++)
             {
                 AssetFileInfo obj = assets[index];
                 AssetClassID classId = (AssetClassID)obj.TypeId;
+                fileCache[obj.PathId] = index;
 
                 if (!env.RelevantBundleClasses.Contains(classId))
                     continue;
 
-                if (pathIdMap.TryGetValue(obj.PathId, out string? path))
+                AssetTypeValueField baseField = assetsManager.GetBaseField(assetFile, obj);
+                if (baseField.IsDummy)
+                    continue;
+
+                if (cacheNames)
                 {
-                    nameIndexMap[path] = index;
+                    AssetTypeValue? nameValue = baseField["m_Name"].Value;
+                    if (nameValue is { ValueType: AssetValueType.String })
+                    {
+                        string str = nameValue.AsString;
+                        if (!string.IsNullOrEmpty(str))
+                        {
+                            nameIndexMap[str] = index;
+                        }
+                    }
+
+                    continue;
+                }
+                if (index > abIndex)
+                {
+                    if (pathIdMap.TryGetValue(obj.PathId, out string? path))
+                    {
+                        nameIndexMap[path] = index;
+                    }
+                }
+
+                if (classId != AssetClassID.AssetBundle || abIndex < assets.Count)
+                    continue;
+
+                abIndex = index;
+                AssetTypeValueField container = baseField["m_Container.Array"];
+                if (container.IsDummy)
+                    continue;
+
+                foreach (AssetTypeValueField data in container.Children)
+                {
+                    if (data.Children.Count <= 1)
+                        continue;
+
+                    AssetTypeValue pathValue = data[0].Value;
+                    AssetTypeValue? pathIdValue = data[1]["asset.m_PathID"].Value;
+                    if (pathIdValue == null
+                        || pathValue.ValueType != AssetValueType.String
+                        || pathIdValue.ValueType != AssetValueType.Int64)
+                    {
+                        continue;
+                    }
+
+                    string name = pathValue.AsString;
+                    long pathId = pathIdValue.AsLong;
+                    if (pathId == 0)
+                        continue;
+
+                    pathIdMap[pathId] = name;
                 }
             }
+
+            if (!cacheNames)
+            {
+                for (int index = 0; index < abIndex; index++)
+                {
+                    AssetFileInfo obj = assets[index];
+                    AssetClassID classId = (AssetClassID)obj.TypeId;
+
+                    if (!env.RelevantBundleClasses.Contains(classId))
+                        continue;
+
+                    if (pathIdMap.TryGetValue(obj.PathId, out string? path))
+                    {
+                        nameIndexMap[path] = index;
+                    }
+                }
+            }
+
+            NameCache = nameIndexMap.ToImmutable();
+            PathCache = pathIdMap.ToImmutable();
+
+            FilePreloadCache = fileCache.ToImmutable();
+
+            if (IsDisposed)
+            {
+                UnloadFile();
+                throw new ObjectDisposedException(nameof(DiscoveredBundle));
+            }
         }
-
-        NameCache = nameIndexMap.ToImmutable();
-        PathCache = pathIdMap.ToImmutable();
-
-        FilePreloadCache = fileCache.ToImmutable();
-
-        if (IsDisposed)
+        finally
         {
-            UnloadFile();
-            throw new ObjectDisposedException(nameof(DiscoveredBundle));
+            PlatformLockHelper.ExitLockIfTrue(hasLock, @lock);
         }
 
         return new BundleData(file, assetFile, assetsManager);
-
-        fileNotExists:
-        return default;
     }
 
     public void UnloadFile()
     {
         InstallationEnvironment? env = _installationEnvironment;
         if (env == null)
+        {
+            UnloadFileLocked();
             return;
+        }
 
         lock (env.AssetBundleLock)
         {
-            BundleData data = Openedfile;
-            FilePreloadCache = ImmutableDictionary<long, int>.Empty;
-            Openedfile = default;
-            BundleFileInstance? file = data.Info;
-            if (file == null)
-                return;
-
-            AssetsManager? manager = _assetsManager;
-            try
-            {
-                if (manager == null)
-                    file.file.Close();
-                else
-                    manager.UnloadBundleFile(file);
-            }
-            catch (ObjectDisposedException) { }
-            catch (NullReferenceException) { }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
-
-            _assetsManager = null;
+            UnloadFileLocked();
         }
+    }
+
+    internal void UnloadFileLocked()
+    {
+        BundleData data = Openedfile;
+        FilePreloadCache = ImmutableDictionary<long, int>.Empty;
+        PathCache = ImmutableDictionary<long, string>.Empty;
+        NameCache = ImmutableDictionary<string, int>.Empty;
+        Openedfile = default;
+        BundleFileInstance? file = data.Info;
+        if (file == null)
+            return;
+
+        AssetsManager? manager = _assetsManager;
+        try
+        {
+            if (manager == null)
+                file.file.Close();
+            else
+                manager.UnloadBundleFile(file);
+        }
+        catch (ObjectDisposedException) { }
+        catch (NullReferenceException) { }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+        }
+
+        Interlocked.CompareExchange(ref _assetsManager, null, manager);
     }
 
     public void Dispose()

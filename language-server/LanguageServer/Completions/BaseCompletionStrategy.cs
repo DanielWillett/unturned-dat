@@ -59,7 +59,7 @@ internal abstract class BaseCompletionStrategy
 
         if (result.ValueType != null)
         {
-            SymbolKind symbolKind = result.ValueType.GetSymbolKind();
+            SymbolKind symbolKind = (result.Flags & AutoCompleteFlags.Keyword) != 0 ? SymbolKind.Key : result.ValueType.GetSymbolKind();
             itemKind = symbolKind.ToCompletionItemKind();
         }
 
@@ -98,7 +98,8 @@ internal abstract class BaseCompletionStrategy
             LabelDetails = string.IsNullOrEmpty(result.InlineDescription) ? null : new CompletionItemLabelDetails
             {
                 Description = result.InlineDescription
-            }
+            },
+            Preselect = (result.Flags & AutoCompleteFlags.Preselected) != 0
         };
     }
 }

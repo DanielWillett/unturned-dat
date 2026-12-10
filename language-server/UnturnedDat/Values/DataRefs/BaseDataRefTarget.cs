@@ -25,25 +25,31 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     {
         if (typeof(TProperty) == typeof(ExcludedProperty))
         {
-            if (!AcceptProperty(in Unsafe.As<TProperty, ExcludedProperty>(ref Unsafe.AsRef(in property)), ref ctx, out bool isExcluded))
+            if (!AcceptProperty(in Unsafe.As<TProperty, ExcludedProperty>(ref Unsafe.AsRef(in property)), ref ctx, out bool isExcluded, out bool isInconclusive))
                 return false;
 
+            if (isInconclusive)
+                valueVisitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
             valueVisitor.Accept(BooleanType.Instance, new Optional<bool>(isExcluded));
             return true;
         }
         if (typeof(TProperty) == typeof(IncludedProperty))
         {
-            if (!AcceptProperty(in Unsafe.As<TProperty, IncludedProperty>(ref Unsafe.AsRef(in property)), ref ctx, out bool isIncluded))
+            if (!AcceptProperty(in Unsafe.As<TProperty, IncludedProperty>(ref Unsafe.AsRef(in property)), ref ctx, out bool isIncluded, out bool isInconclusive))
                 return false;
 
+            if (isInconclusive)
+                valueVisitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
             valueVisitor.Accept(BooleanType.Instance, new Optional<bool>(isIncluded));
             return true;
         }
         if (typeof(TProperty) == typeof(KeyProperty))
         {
-            if (!AcceptProperty(in Unsafe.As<TProperty, KeyProperty>(ref Unsafe.AsRef(in property)), ref ctx, out string? key))
+            if (!AcceptProperty(in Unsafe.As<TProperty, KeyProperty>(ref Unsafe.AsRef(in property)), ref ctx, out string? key, out bool isInconclusive))
                 return false;
 
+            if (isInconclusive)
+                valueVisitor.Accept(InconclusiveType<string>.Instance, Optional<string>.Null);
             valueVisitor.Accept(StringType.Instance, key == null ? Optional<string>.Null : new Optional<string>(key));
             return true;
         }
@@ -125,9 +131,10 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     /// Invoked when a <see cref="ExcludedProperty"/> is accessed on this target.
     /// </summary>
     /// <inheritdoc cref="IDataRefTarget.AcceptProperty"/>.
-    protected virtual bool AcceptProperty(in ExcludedProperty property, ref FileEvaluationContext ctx, out bool value)
+    protected virtual bool AcceptProperty(in ExcludedProperty property, ref FileEvaluationContext ctx, out bool value, out bool isInconclusive)
     {
         value = false;
+        isInconclusive = false;
         return false;
     }
 
@@ -135,9 +142,10 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     /// Invoked when a <see cref="IncludedProperty"/> is accessed on this target.
     /// </summary>
     /// <inheritdoc cref="IDataRefTarget.AcceptProperty"/>.
-    protected virtual bool AcceptProperty(in IncludedProperty property, ref FileEvaluationContext ctx, out bool value)
+    protected virtual bool AcceptProperty(in IncludedProperty property, ref FileEvaluationContext ctx, out bool value, out bool isInconclusive)
     {
         value = false;
+        isInconclusive = false;
         return false;
     }
 
@@ -145,8 +153,9 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     /// Invoked when a <see cref="KeyProperty"/> is accessed on this target.
     /// </summary>
     /// <inheritdoc cref="IDataRefTarget.AcceptProperty"/>.
-    protected virtual bool AcceptProperty(in KeyProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out string? value)
+    protected virtual bool AcceptProperty(in KeyProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out string? value, out bool isInconclusive)
     {
+        isInconclusive = false;
         value = null;
         return false;
     }

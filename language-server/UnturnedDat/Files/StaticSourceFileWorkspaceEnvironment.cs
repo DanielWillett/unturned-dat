@@ -39,6 +39,19 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
         }
     }
 
+    internal void SetInstallationEnvironment(InstallationEnvironment env)
+    {
+        if (_cache == null || _installationEnvironment != null)
+            return;
+
+        InstallationEnvironment? old = Interlocked.CompareExchange(ref _installationEnvironment, env, null);
+        if (old != null)
+            return;
+
+        _installationEnvironment.OnFileUpdated += OnFileUpdated;
+        _installationEnvironment.OnFileRemoved += OnFileRemoved;
+    }
+
     private void OnFileRemoved(DiscoveredDatFile file)
     {
         _cache?.TryRemove(file.FilePath, out _);
@@ -89,6 +102,17 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
                 return file;
             });
 #endif
+        return file;
+    }
+
+    /// <inheritdoc />
+    public IWorkspaceFile? TryGetOpenedFile(string filePath)
+    {
+        if (_cache == null || !_cache.TryGetValue(filePath, out StaticSourceFile? file))
+        {
+            return null;
+        }
+
         return file;
     }
 

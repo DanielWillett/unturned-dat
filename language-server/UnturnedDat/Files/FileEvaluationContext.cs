@@ -248,6 +248,12 @@ public struct FileEvaluationContext
         return true;
     }
 
+    internal void LoadKnownTargetDictionary(IDictionarySourceNode dictNode, DatTypeWithProperties? objectType)
+    {
+        _targetDictionary = dictNode;
+        _targetDictionaryType = objectType;
+    }
+
     /// <summary>
     /// Gets the dictionary being targeted for this evaluation context.
     /// Usually this will be one of the root dictionaries (the root, <c>Asset</c>, or <c>Metadata</c>).

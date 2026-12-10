@@ -44,7 +44,7 @@ internal class DiscoverBundleAssetsHandler : IDiscoverBundleAssetsHandler
         FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, sourceFile);
         DatFileType fileType = ctx.FileType.Information;
 
-        if (fileType is not DatAssetFileType { HasBundleAssets: true } assetType)
+        if (!_parsingServices.Installation.BundleFeaturesEnabled || fileType is not DatAssetFileType { HasBundleAssets: true } assetType)
         {
             return Empty;
         }
@@ -100,7 +100,7 @@ internal class DiscoverBundleAssetsHandler : IDiscoverBundleAssetsHandler
                     prop.IsRequired = isRequired.Value;
                 }
 
-                UnityObject? obj = bundle.GetCorrespondingAsset(unityAsset, ref ctx);
+                UnityObject? obj = bundle.GetCorrespondingAsset(unityAsset, ref ctx, out _);
                 if (obj != null)
                 {
                     prop.Path = obj.Path;
@@ -205,7 +205,7 @@ internal class DiscoverBundleAssetsHandler : IDiscoverBundleAssetsHandler
     private static void ResolveChildObjects(DatBundleAsset unityAsset, string? requestPath, List<BundleAssetInfo> outputProperties, ref FileEvaluationContext ctx)
     {
         IBundleProxy bundle = ctx.File.WorkspaceFile.Bundle;
-        UnityObject? obj = bundle.GetCorrespondingAsset(unityAsset, ref ctx);
+        UnityObject? obj = bundle.GetCorrespondingAsset(unityAsset, ref ctx, out _);
         if (obj == null)
         {
             return;

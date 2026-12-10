@@ -15,7 +15,8 @@
             "IncludedDefaultValue": 0,
             "Description": "Optional index of face image to use when this vendor is opened. Face is reset to character's default when unspecified or when a new message is opened.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#other-properties",
-            "Variable": "faceOverride"
+            "Variable": "faceOverride",
+            "Rarity": 15
         },
         {
             "Key": "Buying",
@@ -30,7 +31,8 @@
             "DefaultValue": [ ],
             "Description": "Items being bought from players by the vendor shop.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#buying",
-            "Variable": "buying"
+            "Variable": "buying",
+            "Rarity": 1
         },
         {
             "Key": "Selling",
@@ -45,7 +47,8 @@
             "DefaultValue": [ ],
             "Description": "Items and vehicles being sold by the vendor shop to players.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#buying",
-            "Variable": "selling"
+            "Variable": "selling",
+            "Rarity": 1
         },
         {
             "Key": "Disable_Sorting",
@@ -54,7 +57,8 @@
             "Description": "Disable sorting the buying and selling lists alphabetically.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#other-properties",
             "Variable": "enableSorting",
-            "Version": "o:3.24.1.0"
+            "Version": "o:3.24.1.0",
+            "Rarity": 20
         },
         {
             "Key": "Currency",
@@ -66,7 +70,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "GUID of the currency asset to use as currency instead of experience points.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/vendor-asset.html#other-properties",
-            "Variable": "currency"
+            "Variable": "currency",
+            "Rarity": 2
         }
     ],
     "Types":
@@ -87,14 +92,16 @@
                     "DefaultValue": "00000000-0000-0000-0000-000000000000",
                     "Description": "GUID or ID of the item to buy from the player.",
                     "Variable": "TargetAssetGuid",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Cost",
                     "Type": "UInt32",
                     "DefaultValue": 0,
                     "Description": "Amount of currency to pay the player.",
-                    "Variable": "cost"
+                    "Variable": "cost",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Conditions",
@@ -107,7 +114,8 @@
                     "DefaultValue": [ ],
                     "Description": "Conditions that must be met for players to be able to sell item #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
-                    "Variable": "conditionsList"
+                    "Variable": "conditionsList",
+                    "Rarity": 5
                 },
                 {
                     "Key": "Rewards",
@@ -120,7 +128,8 @@
                     "DefaultValue": [ ],
                     "Description": "Rewards applied after the player sells item #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html",
-                    "Variable": "rewardsList"
+                    "Variable": "rewardsList",
+                    "Rarity": 5
                 }
             ],
             "Localization":
@@ -151,7 +160,8 @@
                     "Type": "UnturnedDat.Data.Types.VendorSellingBaseType, DanielWillett.UnturnedDat",
                     "DefaultValue": "Item",
                     "Description": "Whether this vendor listing is for an item or vehicle.",
-                    "Version": "o:3.24.1.0"
+                    "Version": "o:3.24.1.0",
+                    "Rarity": 8
                 },
                 {
                     "Key": "ID",
@@ -194,14 +204,16 @@
                         }
                     ],
                     "Variable": "TargetAssetGuid",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Cost",
                     "Type": "UInt32",
                     "DefaultValue": 0,
                     "Description": "Amount of currency to pay the vendor.",
-                    "Variable": "cost"
+                    "Variable": "cost",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Conditions",
@@ -214,7 +226,8 @@
                     "DefaultValue": [ ],
                     "Description": "Conditions that must be met for players to be able to buy listing #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/conditions.html",
-                    "Variable": "conditionsList"
+                    "Variable": "conditionsList",
+                    "Rarity": 5
                 },
                 {
                     "Key": "Rewards",
@@ -227,7 +240,8 @@
                     "DefaultValue": [ ],
                     "Description": "Rewards applied after the player buys listing #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/npcs/rewards.html",
-                    "Variable": "rewardsList"
+                    "Variable": "rewardsList",
+                    "Rarity": 5
                 },
                 {
                     "Key": "Sight",
@@ -254,7 +268,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Tactical",
@@ -281,7 +296,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Grip",
@@ -308,7 +324,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Barrel",
@@ -335,7 +352,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Magazine",
@@ -362,7 +380,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Ammo",
@@ -388,7 +407,8 @@
                                 "Comparand": "SDG.Unturned.ItemGunAsset, Assembly-CSharp"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Spawnpoint",
@@ -409,7 +429,8 @@
                             "Value": "Vehicle"
                         }
                     ],
-                    "Version": "o:3.24.1.0"
+                    "Version": "o:3.24.1.0",
+                    "Rarity": 1
                 },
                 {
                     "Key": "PaintColor",
@@ -437,7 +458,8 @@
                             "Key": "$cr$::SDG.Unturned.VehicleAsset, Assembly-CSharp::PaintableSections",
                             "Value": null
                         }
-                    ]
+                    ],
+                    "Rarity": 3
                 }
             ],
             "Localization":

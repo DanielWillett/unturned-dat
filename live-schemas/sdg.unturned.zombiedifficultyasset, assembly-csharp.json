@@ -14,7 +14,8 @@
             "DefaultValue": true,
             "IncludedDefaultValue": false,
             "Description": "Whether or not the spawn chance for zombies in the navmesh should be overridden by the values set in this asset. For example, it may be useful to set this to false if you only wanted to tweak properties not related to spawn chances, such as the damage thresholds for stuns.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference",
+            "Rarity": 7
         },
         {
             "Key": "Crawler_Chance",
@@ -30,7 +31,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Sprinter_Chance",
@@ -46,7 +48,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Flanker_Chance",
@@ -62,7 +65,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Burner_Chance",
@@ -78,7 +82,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Acid_Chance",
@@ -94,7 +99,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Boss_Electric_Chance",
@@ -110,7 +116,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Boss_Wind_Chance",
@@ -126,7 +133,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Boss_Fire_Chance",
@@ -142,7 +150,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 5
         },
         {
             "Key": "Spirit_Chance",
@@ -158,7 +167,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 15
         },
         {
             "Key": "DL_Red_Volatile_Chance",
@@ -174,7 +184,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "DL_Blue_Volatile_Chance",
@@ -190,7 +201,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Boss_Elver_Stomper_Chance",
@@ -206,7 +218,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Boss_Kuwait_Chance",
@@ -222,7 +235,8 @@
                     "Key": "Overrides_Spawn_Chance",
                     "Value": false
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Mega_Stun_Threshold",
@@ -231,7 +245,8 @@
             "Minimum": 1,
             "Except": [ -1 ],
             "Description": "Override the damage threshold for a hit to cause a stun. Non-positive values default to 150.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference",
+            "Rarity": 10
         },
         {
             "Key": "Normal_Stun_Threshold",
@@ -240,7 +255,8 @@
             "Minimum": 1,
             "Except": [ -1 ],
             "Description": "Override the damage threshold for a hit to cause a stun. Non-positive values default to 20.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference",
+            "Rarity": 10
         },
         {
             "Key": "Allow_Horde_Beacon",
@@ -248,7 +264,8 @@
             "DefaultValue": true,
             "IncludedDefaultValue": false,
             "Description": "Whether or not Horde Beacons can be placed in the navmesh.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference",
+            "Rarity": 15
         },
         {
             "Key": "Speciality_Health_Override_Mode",
@@ -256,7 +273,8 @@
             "DefaultValue": "None",
             "Description": "If set, allows zombie health to overridden per-zombie-type, specifying how these values are treated.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/zombie-difficulty-asset.html#properties-reference",
-            "Variable": "SpecialityHealthOverrideMode"
+            "Variable": "SpecialityHealthOverrideMode",
+            "Rarity": 25
         },
         {
             "Key": "Speciality_Health_Overrides",
@@ -289,7 +307,8 @@
                         "Comparand": "None"
                     }
                 }
-            ]
+            ],
+            "Rarity": 25
         }
     ],
     "Types":

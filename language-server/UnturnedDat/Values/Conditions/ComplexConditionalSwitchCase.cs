@@ -81,8 +81,9 @@ public class ComplexConditionalSwitchCase : ISwitchCase
     }
 
     /// <inheritdoc />
-    public bool TryCheckConditionsConcrete(out bool doesPassConditions)
+    public bool TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive)
     {
+        isInconclusive = false;
         foreach (IValue<bool> value in Conditions)
         {
             if (!value.TryGetConcreteValue(out Optional<bool> v))
@@ -90,8 +91,15 @@ public class ComplexConditionalSwitchCase : ISwitchCase
                 doesPassConditions = false;
                 return false;
             }
+
+            if (!v.HasValue)
+            {
+                isInconclusive = true;
+                doesPassConditions = false;
+                return true;
+            }
             
-            bool passesCondition = v.GetValueOrDefault(false);
+            bool passesCondition = v.Value;
 
             switch (Operation)
             {
@@ -110,8 +118,9 @@ public class ComplexConditionalSwitchCase : ISwitchCase
     }
 
     /// <inheritdoc />
-    public bool TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions)
+    public bool TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions, out bool isInconclusive)
     {
+        isInconclusive = false;
         foreach (IValue<bool> value in Conditions)
         {
             if (!value.TryEvaluateValue(out Optional<bool> v, ref ctx))
@@ -120,7 +129,14 @@ public class ComplexConditionalSwitchCase : ISwitchCase
                 return false;
             }
 
-            bool passesCondition = v.GetValueOrDefault(false);
+            if (!v.HasValue)
+            {
+                isInconclusive = true;
+                doesPassConditions = false;
+                return true;
+            }
+
+            bool passesCondition = v.Value;
 
             switch (Operation)
             {
@@ -145,8 +161,14 @@ public class ComplexConditionalSwitchCase : ISwitchCase
         , allows ref struct
 #endif
     {
-        if (!TryCheckConditionsConcrete(out bool v) || !v)
+        if (!TryCheckConditionsConcrete(out bool v, out bool isInconclusive) || !v)
             return false;
+
+        if (isInconclusive)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
 
         return Value.VisitConcreteValue(ref visitor);
     }
@@ -158,19 +180,31 @@ public class ComplexConditionalSwitchCase : ISwitchCase
         , allows ref struct
 #endif
     {
-        if (!TryCheckConditions(ref ctx, out bool v) || !v)
+        if (!TryCheckConditions(ref ctx, out bool v, out bool isInconclusive) || !v)
             return false;
+
+        if (isInconclusive)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
 
         return Value.VisitValue(ref visitor, ref ctx);
     }
 
     /// <inheritdoc />
-    public bool TryCreateConcreteValue(ref FileEvaluationContext ctx, [NotNullWhen(true)] out IValue? value)
+    public virtual bool TryCreateConcreteValue(ref FileEvaluationContext ctx, [NotNullWhen(true)] out IValue? value)
     {
-        if (!TryCheckConditions(ref ctx, out bool v) || !v)
+        if (!TryCheckConditions(ref ctx, out bool v, out bool isInconclusive) || !v)
         {
             value = null;
             return false;
+        }
+
+        if (isInconclusive)
+        {
+            value = InconclusiveType<bool>.Value;
+            return true;
         }
 
         return Value.TryCreateConcreteValue(ref ctx, out value);
@@ -248,10 +282,10 @@ public class ComplexConditionalSwitchCase<TResult> : ComplexConditionalSwitchCas
     /// <inheritdoc />
     public virtual bool TryGetConcreteValue(out Optional<TResult> value)
     {
-        if (!TryCheckConditionsConcrete(out bool v) || !v)
+        if (!TryCheckConditionsConcrete(out bool v, out bool isInconclusive) || !v || isInconclusive)
         {
             value = Optional<TResult>.Null;
-            return false;
+            return isInconclusive;
         }
 
         return Value.TryGetConcreteValue(out value);
@@ -260,10 +294,10 @@ public class ComplexConditionalSwitchCase<TResult> : ComplexConditionalSwitchCas
     /// <inheritdoc />
     public virtual bool TryEvaluateValue(out Optional<TResult> value, ref FileEvaluationContext ctx)
     {
-        if (!TryCheckConditions(ref ctx, out bool v) || !v)
+        if (!TryCheckConditions(ref ctx, out bool v, out bool isInconclusive) || !v || isInconclusive)
         {
             value = Optional<TResult>.Null;
-            return false;
+            return isInconclusive;
         }
 
         return Value.TryEvaluateValue(out value, ref ctx);
@@ -295,10 +329,10 @@ public class ComplexConditionalValue : ComplexConditionalSwitchCase<bool>
     /// <inheritdoc />
     public override bool TryEvaluateValue(out Optional<bool> value, ref FileEvaluationContext ctx)
     {
-        if (!TryCheckConditions(ref ctx, out bool doesPassConditions))
+        if (!TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive) || isInconclusive)
         {
             value = Optional<bool>.Null;
-            return false;
+            return isInconclusive;
         }
 
         value = doesPassConditions;
@@ -308,10 +342,10 @@ public class ComplexConditionalValue : ComplexConditionalSwitchCase<bool>
     /// <inheritdoc />
     public override bool TryGetConcreteValue(out Optional<bool> value)
     {
-        if (!TryCheckConditionsConcrete(out bool doesPassConditions))
+        if (!TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive) || isInconclusive)
         {
             value = Optional<bool>.Null;
-            return false;
+            return isInconclusive;
         }
 
         value = doesPassConditions;
@@ -321,8 +355,14 @@ public class ComplexConditionalValue : ComplexConditionalSwitchCase<bool>
     /// <inheritdoc />
     public override bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
     {
-        if (!TryCheckConditionsConcrete(out bool doesPassConditions))
+        if (!TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive))
             return false;
+
+        if (isInconclusive)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
 
         visitor.Accept(BooleanType.Instance, new Optional<bool>(doesPassConditions));
         return true;
@@ -331,10 +371,35 @@ public class ComplexConditionalValue : ComplexConditionalSwitchCase<bool>
     /// <inheritdoc />
     public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
-        if (!TryCheckConditions(ref ctx, out bool doesPassConditions))
+        if (!TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive))
             return false;
 
+        if (isInconclusive)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
+
         visitor.Accept(BooleanType.Instance, new Optional<bool>(doesPassConditions));
+        return true;
+    }
+
+    /// <inheritdoc />
+    public override bool TryCreateConcreteValue(ref FileEvaluationContext ctx, [NotNullWhen(true)] out IValue? value)
+    {
+        if (!TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive))
+        {
+            value = null;
+            return false;
+        }
+
+        if (isInconclusive)
+        {
+            value = InconclusiveType<bool>.Value;
+            return true;
+        }
+
+        value = Values.Value.Boolean(doesPassConditions);
         return true;
     }
 }

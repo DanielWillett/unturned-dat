@@ -247,7 +247,8 @@ public class AssetSpecDatabase : IDisposable, IAssetSpecDatabase
         );
         IParsingServices? parsingServices = null;
         Lazy<IParsingServices> parsingServicesAccessor = new Lazy<IParsingServices>(() => parsingServices
-            ?? throw new InvalidOperationException("Parsing servies not initialized yet.")
+            ?? throw new InvalidOperationException("Parsing servies not initialized yet."),
+            LazyThreadSafetyMode.PublicationOnly
         );
 
         AssetSpecDatabase database = new AssetSpecDatabase(
@@ -255,6 +256,7 @@ public class AssetSpecDatabase : IDisposable, IAssetSpecDatabase
                 allowInternet: allowInternet,
                 loggerFactory,
                 new Lazy<HttpClient>(() => new HttpClient()),
+                parsingServicesAccessor,
                 GetJsonOptions(defaultJsonOptions),
                 installDirUtility,
                 cache: cache
@@ -262,7 +264,12 @@ public class AssetSpecDatabase : IDisposable, IAssetSpecDatabase
             parsingServicesAccessor
         );
 
-        InstallationEnvironment installation = new InstallationEnvironment(database, loggerFactory);
+        IWorkspaceEnvironment environment = new StaticSourceFileWorkspaceEnvironment(
+            cache != null,
+            parsingServicesAccessor
+        );
+
+        InstallationEnvironment installation = new InstallationEnvironment(database, loggerFactory, environment);
         if (useInstallDir && installDirUtility.TryGetInstallDirectory(out GameInstallDir installDir))
         {
             installation.AddUnturnedSearchableDirectories(
@@ -273,12 +280,6 @@ public class AssetSpecDatabase : IDisposable, IAssetSpecDatabase
                 }
             );
         }
-
-        IWorkspaceEnvironment environment = new StaticSourceFileWorkspaceEnvironment(
-            cache != null,
-            parsingServicesAccessor,
-            installationEnvironment: installation
-        );
 
         parsingServices = new ParsingServiceProvider(database, loggerFactory, environment, installDirUtility, installation, new NilProjectFileProvider(database));
         return database;

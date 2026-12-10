@@ -16,7 +16,7 @@ internal sealed class NotEqual : ConditionOperation<NotEqual>
 
         visitor.Accept(comparand);
 
-        result = visitor.IsEqual;
+        result = !visitor.IsEqual;
         return visitor.Success;
     }
 
@@ -38,7 +38,7 @@ internal sealed class NotEqualCaseInsensitive : ConditionOperation<NotEqualCaseI
 
         visitor.Accept(comparand);
 
-        result = visitor.IsEqual;
+        result = !visitor.IsEqual;
         return visitor.Success;
     }
 

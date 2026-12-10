@@ -28,12 +28,13 @@ public class UnityObjectTests
             cache: new TestCache()
         );
 
+        StaticSourceFileWorkspaceEnvironment env = new StaticSourceFileWorkspaceEnvironment(false, new Lazy<IParsingServices>(() => _parsingServices));
         _parsingServices = new ParsingServiceProvider(
             database,
             loggerFactory,
-            new StaticSourceFileWorkspaceEnvironment(false, new Lazy<IParsingServices>(() => _parsingServices)),
+            env,
             database.UnturnedInstallDirectory,
-            new InstallationEnvironment(database, loggerFactory),
+            new InstallationEnvironment(database, loggerFactory, env),
             new NilProjectFileProvider(database)
         );
 
@@ -128,18 +129,18 @@ public class UnityObjectTests
     //[Ignore("Requires files on tester PC.")]
     public void TestComponentTest()
     {
-        if (!_parsingServices.GameDirectory.TryGetInstallDirectory(out GameInstallDir gameDir))
+        const string dir = @"C:\Program Files (x86)\Steam\steamapps\workshop\content\304930\2839462324\UncreatedUI";
+
+        if (!Directory.Exists(dir) || !_parsingServices.GameDirectory.TryGetInstallDirectory(out GameInstallDir gameDir))
         {
             Assert.Inconclusive();
         }
 
-        _parsingServices.Installation.AddSearchableDirectory(
-            @"C:\Program Files (x86)\Steam\steamapps\workshop\content\304930\2839462324\UncreatedUI"
-        );
+        _parsingServices.Installation.AddSearchableDirectory(dir);
         _parsingServices.Installation.Discover();
 
         DiscoveredDatFile file = _parsingServices.Installation.FindFile(
-            new Guid("f298af0b4d34405b98a539b8d2ff0505")
+            new Guid("b7a198c054004526a331b90ec97c6d1a") // Duty UI
         ).First();
 
         IBundleProxy bundleProxy = file.GetBundleProxy(_parsingServices);
@@ -157,24 +158,45 @@ public class UnityObjectTests
 
         UnityTransform? transform = unityObject.Transform;
         Assert.That(transform, Is.Not.Null);
+        Assert.That(transform.TryGetComponent(AssetClassID.Canvas, out UnityComponent? canvasComp), Is.True);
 
-        UnityTransform canvas = transform.First();
-        Assert.That(canvas.TryGetComponent(AssetClassID.Canvas, out UnityComponent? comp), Is.True);
-
-        Assert.That(comp!.TryReadProperty("m_SortingOrder", out Optional<short> value1), Is.True);
+        Assert.That(canvasComp!.TryReadProperty("m_SortingOrder", out Optional<short> value1), Is.True);
         Assert.That(value1.HasValue, Is.True);
-        Assert.That(value1.Value, Is.EqualTo((short)0));
+        Assert.That(value1.Value, Is.EqualTo((short)13));
 
-        Assert.That(comp.TryReadProperty("m_GameObject.m_Name", out Optional<string> value2), Is.True);
+        Assert.That(canvasComp.TryReadProperty("m_GameObject.m_Name", out Optional<string> value2), Is.True);
         Assert.That(value2.HasValue, Is.True);
-        Assert.That(value2.Value, Is.EqualTo("Canvas"));
+        Assert.That(value2.Value, Is.EqualTo("Effect"));
+
+        UnityTransform? imageChild = transform.Find("Image");
+        Assert.That(imageChild, Is.Not.Null);
+        Assert.That(imageChild.TryGetComponent(AssetClassID.CanvasRenderer, out UnityComponent? imgComp), Is.True);
+
+        Assert.That(imgComp!.TryReadProperty("m_GameObject.m_Name", out Optional<string> value4), Is.True);
+        Assert.That(value4.HasValue, Is.True);
+        Assert.That(value4.Value, Is.EqualTo("Image"));
+
+        UnityTransform? labelChild = transform.Find("Image/Label");
+        Assert.That(labelChild, Is.Not.Null);
+        Assert.That(labelChild.TryGetComponent(AssetClassID.CanvasRenderer, out UnityComponent? lblComp), Is.True);
+
+        Assert.That(lblComp!.TryReadProperty("m_GameObject.m_Name", out Optional<string> value6), Is.True);
+        Assert.That(value6.HasValue, Is.True);
+        Assert.That(value6.Value, Is.EqualTo("Label"));
+
     }
 }
 
 internal class TestCache : ISpecDatabaseCache
 {
     public string RootDirectory => Path.Combine(Environment.CurrentDirectory, "Cache");
-
+#if NET9_0_OR_GREATER
+    public Lock RootDirectoryLock { get; } = new Lock();
+#else
+    public object RootDirectoryLock { get; } = new object();
+#endif
+    event Action<string>? ISpecDatabaseCache.RootDirectoryAboutToChange { add { } remove { } }
+    event Action<string>? ISpecDatabaseCache.RootDirectoryChanged { add { } remove { } }
     public Task CacheNewFilesAsync(IAssetSpecDatabase database, CancellationToken token = default)
     {
         return Task.CompletedTask;

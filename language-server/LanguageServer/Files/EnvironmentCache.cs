@@ -1,96 +1,38 @@
-using Microsoft.Extensions.Logging;
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Spec;
 
 namespace UnturnedDat.LanguageServer.Files;
 
-// TODO: https://learn.microsoft.com/en-us/windows/win32/lwef/disk-cleanup#using-the-datadrivencleaner-object
 internal class EnvironmentCache : ISpecDatabaseCache
 {
-    public const string EnvVarSpecCacheFolder = "UNTURNED_ASSET_SPEC_CACHE_FOLDER";
+    private readonly DataLocationUtility _pathUtil;
 
-    private const int LatestVersion = 1;
+    public string RootDirectory => _pathUtil.CacheLocation;
+    public Lock RootDirectoryLock => _pathUtil.CacheUpdateLock;
+    public event Action<string>? RootDirectoryAboutToChange;
+    public event Action<string>? RootDirectoryChanged;
 
-    private readonly ILogger<EnvironmentCache> _logger;
-    private readonly string _cacheDir;
-    private readonly string _cacheMetaFile;
-
-    private CacheMetadata _cacheMetadataInfo;
-
-    private const string CacheMetaName = "_cache.json";
-
-    public string? LatestCommit => _cacheMetadataInfo.LatestCommit;
-
-    public string RootDirectory => _cacheDir;
-
-    public EnvironmentCache(ILogger<EnvironmentCache> logger)
+    internal static EnvironmentCache CreateEmpty()
     {
-        _logger = logger;
-        
-        if (Environment.GetEnvironmentVariable(EnvVarSpecCacheFolder) is { Length: > 0 } str)
-        {
-            try
-            {
-                str = Path.GetFullPath(str);
-                Directory.CreateDirectory(str);
-                _cacheDir = str;
-            }
-            catch (ArgumentException) // invalid path
-            {
-                _logger.LogError("Invalid " + EnvVarSpecCacheFolder + " path: {0}.", str);
-            }
-            catch (IOException)
-            {
-                _logger.LogError("Failed to create " + EnvVarSpecCacheFolder + " path: {0}.", str);
-            }
-        }
-
-        _cacheDir ??= Path.Combine(UnturnedDatLanguageServer.DataPath, "Cache");
-
-        _cacheMetaFile = Path.Combine(_cacheDir, CacheMetaName);
-
-        ReadCacheMetadata();
+        return new EnvironmentCache(new DataLocationUtility());
     }
 
-    [MemberNotNull(nameof(_cacheMetadataInfo))]
-    private void ReadCacheMetadata()
+    public EnvironmentCache(DataLocationUtility pathUtil)
     {
-        CacheMetadata? cacheMetadataInfo = null;
-        try
-        {
-            FileInfo fileInfo = new FileInfo(_cacheMetaFile);
-            if (fileInfo.Length > 8192)
-            {
-                cacheMetadataInfo = null;
-                _logger.LogWarning("Cache file too long: {0}. Files > 8192 B ignored.", _cacheMetaFile);
-            }
-            else
-            {
-                byte[] cacheMeta = File.ReadAllBytes(_cacheMetaFile);
-                cacheMetadataInfo = (CacheMetadata?)JsonSerializer.Deserialize(cacheMeta, typeof(CacheMetadata), EnvironmentCacheGeneratedSerializerContext.Default);
-                if (cacheMetadataInfo == null)
-                {
-                    _logger.LogWarning("Failed to read cache file {0}, null value.", _cacheMetaFile);
-                }
-            }
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogWarning(ex, "Failed to read cache file {0}.", _cacheMetaFile);
-        }
-        catch (FileNotFoundException) { }
-        catch (IOException ex)
-        {
-            _logger.LogWarning(ex, "Failed to access cache file {0}.", _cacheMetaFile);
-        }
-
-        _cacheMetadataInfo = cacheMetadataInfo ?? new CacheMetadata { Version = LatestVersion };
+        _pathUtil = pathUtil;
+        _pathUtil.CacheLocationAboutToUpdate += OnCacheLocationAboutToUpdate;
+        _pathUtil.CacheLocationUpdated += OnCacheLocationUpdated;
     }
 
-    /// <inheritdoc />
+    private void OnCacheLocationAboutToUpdate(string obj)
+    {
+        RootDirectoryAboutToChange?.Invoke(obj);
+    }
+
+    private void OnCacheLocationUpdated(string obj)
+    {
+        RootDirectoryChanged?.Invoke(obj);
+    }
+
     public Task CacheNewFilesAsync(IAssetSpecDatabase database, CancellationToken token = default)
     {
         // note: moved to using 304 Not Modified for caches instead of pulling the commit hash from the API
@@ -98,71 +40,8 @@ internal class EnvironmentCache : ISpecDatabaseCache
         //       and simpler from a developer standpoint
 
         // ill leave this function here in case I need it in the future
+        // also it could be useful for other implementations
 
         return Task.CompletedTask;
     }
-
-    public class CacheMetadata
-    {
-        public int Version;
-        public string? LatestCommit;
-
-        public CacheMetadata Clone() => new CacheMetadata
-        {
-            Version = Version,
-            LatestCommit = LatestCommit
-        };
-    }
-}
-
-[JsonSerializable(typeof(EnvironmentCache.CacheMetadata))]
-[JsonSourceGenerationOptions(IncludeFields = true)]
-internal partial class EnvironmentCacheGeneratedSerializerContext : JsonSerializerContext;
-
-internal class EnvironmentCacheFile : IDisposable
-{
-    private readonly LspInstallationEnvironment _installEnvironment;
-
-    public EnvironmentCacheEntry[] Entries { get; private set; }
-
-    public EnvironmentCacheFile(LspInstallationEnvironment installEnvironment)
-    {
-        _installEnvironment = installEnvironment;
-        Entries = Array.Empty<EnvironmentCacheEntry>();
-
-        _installEnvironment.OnFileAdded += OnFileAdded;
-        _installEnvironment.OnFileRemoved += OnFileRemoved;
-        _installEnvironment.OnFileUpdated += OnFileUpdated;
-    }
-
-    /// <inheritdoc />
-    public void Dispose()
-    {
-        _installEnvironment.OnFileAdded -= OnFileAdded;
-        _installEnvironment.OnFileRemoved -= OnFileRemoved;
-        _installEnvironment.OnFileUpdated -= OnFileUpdated;
-    }
-
-    private void OnFileUpdated(DiscoveredDatFile oldFile, DiscoveredDatFile newFile)
-    {
-        
-    }
-
-    private void OnFileRemoved(DiscoveredDatFile file)
-    {
-        
-    }
-
-    private void OnFileAdded(DiscoveredDatFile file)
-    {
-        
-    }
-}
-
-public struct EnvironmentCacheEntry
-{
-    public Guid Guid { get; set; }
-    public int Category { get; set; }
-    public ushort Id { get; set; }
-    public int StreamOffset { get; set; }
 }

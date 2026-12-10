@@ -17,4 +17,6 @@ export interface AssetProperty
     children: AssetProperty[] | undefined;
     typeHierarchy: TypeHierarchyElement[] | undefined;
     isBundleHeader: boolean | undefined;
+    isInconclusive: boolean | undefined;
+    icon: number | undefined;
 }

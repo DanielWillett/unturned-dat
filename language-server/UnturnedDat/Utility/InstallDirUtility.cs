@@ -133,14 +133,9 @@ public class InstallDirUtility
         string gameInstallDir = Path.Combine(libraryDir, "steamapps", "common", _gameName);
         if (!Directory.Exists(gameInstallDir))
         {
-            if (!isUnix)
-            {
-                Log($"{_gameName} installation at \"{gameInstallDir}\" has been removed.");
-                return false;
-            }
-
-            gameInstallDir = Path.Combine(libraryDir, "SteamApps", "common", _gameName);
-            if (!Directory.Exists(gameInstallDir))
+            if (!isUnix || !Directory.Exists(
+                    gameInstallDir = Path.Combine(libraryDir, "SteamApps", "common", _gameName)
+                ))
             {
                 Log($"{_gameName} installation at \"{gameInstallDir}\" has been removed.");
                 return false;

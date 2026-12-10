@@ -25,9 +25,12 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
     private readonly Lazy<HttpClient> _httpClient;
     private readonly Func<AssetInformation?> _getAssetInfo;
 
-    internal const string ThisProjectRepository = "DanielWillett/unturned-asset-file-vscode";
-    internal const string MergedFileUrl = "https://raw.githubusercontent.com/" + ThisProjectRepository + "/refs/heads/master/Asset%20Spec/asset-spec.g.bin";
-    internal const string OrderFileUrl = "https://raw.githubusercontent.com/" + ThisProjectRepository + "/refs/heads/master/Asset%20Spec/Orderfile.udatproj";
+    /// <summary>
+    /// The repository author and name for this repository.
+    /// </summary>
+    public const string ThisProjectRepository = "DanielWillett/unturned-dat";
+    internal const string MergedFileUrl = "https://raw.githubusercontent.com/" + ThisProjectRepository + "/refs/heads/master/live-schemas/asset-spec.g.bin";
+    internal const string OrderFileUrl = "https://raw.githubusercontent.com/" + ThisProjectRepository + "/refs/heads/master/live-schemas/Orderfile.udatproj";
 
     private MemoryStream? _mergedFile;
     private int _tries;
@@ -253,14 +256,29 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
 
     private async Task<MemoryStream?> DownloadFileAsync(string? url, string cacheFile, CancellationToken token)
     {
-        string? cacheFilePath = _cache?.RootDirectory is not { Length: > 0 } rootDir ? null : Path.Combine(rootDir, cacheFile);
+        if (_cache?.RootDirectoryLock != null)
+        {
+            CacheFileHeaderInfo hdr;
+            lock (_cache.RootDirectoryLock)
+            {
+                string cacheFilePath = Path.Combine(_cache.RootDirectory!, cacheFile);
+                hdr = TryReadFileHeader(cacheFilePath, token);
+            }
 
-        CacheFileHeaderInfo hdr = await TryReadFileHeader(cacheFilePath, token);
+            string downloadPath = Path.GetTempFileName();
+            return await DownloadFileAsync(url, downloadPath, cacheFile, hdr, isDownloadingToTemp: true, token);
+        }
+        else
+        {
+            string? cacheFilePath = _cache?.RootDirectory is not { Length: > 0 } rootDir ? null : Path.Combine(rootDir, cacheFile);
 
-        return await DownloadFileAsync(url, cacheFilePath, hdr, token);
+            CacheFileHeaderInfo hdr = TryReadFileHeader(cacheFilePath, token);
+
+            return await DownloadFileAsync(url, cacheFilePath, cacheFile, hdr, isDownloadingToTemp: false, token);
+        }
     }
 
-    private async Task<MemoryStream?> DownloadFileAsync(string? url, string? cacheFilePath, CacheFileHeaderInfo cachedHeader, CancellationToken token)
+    private async Task<MemoryStream?> DownloadFileAsync(string? url, string? downloadPath, string fileName, CacheFileHeaderInfo cachedHeader, bool isDownloadingToTemp, CancellationToken token)
     {
         using HttpRequestMessage message = new HttpRequestMessage(HttpMethod.Get, url);
 
@@ -285,25 +303,46 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
             byte[] buffer;
             if (response.StatusCode == HttpStatusCode.NotModified)
             {
-                if (!canCache || cacheFilePath == null)
+                if (!canCache || downloadPath == null)
                     return null;
 
+                string cachePath = string.Empty;
                 try
                 {
                     buffer = new byte[cachedHeader.Length];
-                    using FileStream fs = new FileStream(cacheFilePath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192, FileOptions.SequentialScan);
-                    fs.Seek(cachedHeader.HeaderSize, SeekOrigin.Begin);
+                    if (_cache?.RootDirectoryLock != null)
+                    {
+                        lock (_cache.RootDirectoryLock)
+                        {
+                            using FileStream fs = new FileStream(
+                                cachePath = Path.Combine(_cache.RootDirectory!, fileName),
+                                FileMode.Open, FileAccess.Read, FileShare.Read, 8192, FileOptions.SequentialScan
+                            );
 
-                    amt = await fs.ReadAsync(buffer, 0, buffer.Length, token);
+                            fs.Seek(cachedHeader.HeaderSize, SeekOrigin.Begin);
+                            amt = fs.Read(buffer, 0, buffer.Length);
+                        }
+                    }
+                    else
+                    {
+                        cachePath = downloadPath;
+                        using FileStream fs = new FileStream(downloadPath, FileMode.Open, FileAccess.Read, FileShare.Read, 8192, FileOptions.SequentialScan);
+                        
+                        fs.Seek(cachedHeader.HeaderSize, SeekOrigin.Begin);
+                        amt = await fs.ReadAsync(buffer, 0, buffer.Length, token);
+                    }
+
                     return new MemoryStream(buffer, 0, amt, false, true);
                 }
+                catch (FileNotFoundException) { }
+                catch (DirectoryNotFoundException) { }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Error reading cached file at {0}.", cacheFilePath);
+                    _logger.LogWarning(ex, "Error reading cached file at {0}.", cachePath);
                 }
 
                 // download without cache
-                return await DownloadFileAsync(url, cacheFilePath, default, token);
+                return await DownloadFileAsync(url, downloadPath, fileName, default, isDownloadingToTemp, token);
             }
 
             if (!response.IsSuccessStatusCode)
@@ -328,7 +367,7 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
             buffer = new byte[contentLength];
             using Stream stream = await response.Content.ReadAsStreamAsync(
 #if NET5_0_OR_GREATER
-            token
+                token
 #endif
             );
             int index = 0;
@@ -338,10 +377,10 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
                 index += amt;
             } while (amt > 0);
 
-            if (cacheFilePath != null
+            if (downloadPath != null
                 && response.Headers.GetValues("ETag").FirstOrDefault() is { Length: > 0 } etag)
             {
-                await SaveLastModifiedCache(cacheFilePath, buffer, index, etag, token);
+                await SaveLastModifiedCache(downloadPath, isDownloadingToTemp, fileName, buffer, index, etag, token);
             }
 
             return new MemoryStream(buffer, 0, index, false, true);
@@ -353,10 +392,8 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
         }
     }
 
-    private async Task SaveLastModifiedCache(string filePath, byte[] data, int dataCount, string etag, CancellationToken token)
+    private async Task SaveLastModifiedCache(string filePath, bool isTempFolder, string fileName, byte[] data, int dataCount, string etag, CancellationToken token)
     {
-        string? dir = Path.GetDirectoryName(filePath);
-
         byte[] etagBytes = StringHelper.Utf8NoBom.GetBytes(etag);
         if (etagBytes.Length > 120)
         {
@@ -365,29 +402,44 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
 
         try
         {
-            if (dir != null)
-                Directory.CreateDirectory(dir);
+            using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.Write, 8192, FileOptions.SequentialScan))
+            {
+                byte[] header = new byte[3 + 8 + etagBytes.Length];
 
-            using FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.Write, 8192, FileOptions.SequentialScan);
+                // version
+                header[0] = 0;
+                if (BitConverter.IsLittleEndian)
+                    Unsafe.WriteUnaligned(ref header[1], (ushort)etagBytes.Length);
+                else
+                    Buffer.BlockCopy(BitConverter.GetBytes((ushort)etagBytes.Length), 0, header, 1, sizeof(ushort));
 
-            byte[] header = new byte[3 + 8 + etagBytes.Length];
+                Buffer.BlockCopy(etagBytes, 0, header, 3, etagBytes.Length);
 
-            // version
-            header[0] = 0;
-            if (BitConverter.IsLittleEndian)
-                Unsafe.WriteUnaligned(ref header[1], (ushort)etagBytes.Length);
-            else
-                Buffer.BlockCopy(BitConverter.GetBytes((ushort)etagBytes.Length), 0, header, 1, sizeof(ushort));
+                if (BitConverter.IsLittleEndian)
+                    Unsafe.WriteUnaligned<long>(ref header[3 + etagBytes.Length], dataCount);
+                else
+                    Buffer.BlockCopy(BitConverter.GetBytes((long)dataCount), 0, header, 3 + etagBytes.Length, sizeof(long));
 
-            Buffer.BlockCopy(etagBytes, 0, header, 3, etagBytes.Length);
+                await fs.WriteAsync(header, 0, header.Length, token);
+                await fs.WriteAsync(data, 0, dataCount, token);
+            }
 
-            if (BitConverter.IsLittleEndian)
-                Unsafe.WriteUnaligned<long>(ref header[3 + etagBytes.Length], dataCount);
-            else
-                Buffer.BlockCopy(BitConverter.GetBytes((long)dataCount), 0, header, 3 + etagBytes.Length, sizeof(long));
-
-            await fs.WriteAsync(header, 0, header.Length, token);
-            await fs.WriteAsync(data, 0, dataCount, token);
+            if (isTempFolder && _cache.RootDirectoryLock != null)
+            {
+                lock (_cache.RootDirectoryLock)
+                {
+                    string newPath = Path.Combine(_cache.RootDirectory!, fileName);
+                    try
+                    {
+                        File.Move(filePath, newPath);
+                    }
+                    catch
+                    {
+                        File.Copy(filePath, newPath);
+                        File.Delete(filePath);
+                    }
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -395,7 +447,7 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
         }
     }
 
-    private async Task<CacheFileHeaderInfo> TryReadFileHeader(string? filePath, CancellationToken token)
+    private CacheFileHeaderInfo TryReadFileHeader(string? filePath, CancellationToken token)
     {
         if (filePath == null)
         {
@@ -407,12 +459,12 @@ public sealed class GitHubSpecificationFileProvider : ISpecificationFileProvider
             using FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 128, FileOptions.SequentialScan);
 
             byte[] buffer = new byte[128];
-            int c = await fs.ReadAsync(buffer, 0, 3, token);
+            int c = fs.Read(buffer, 0, 3);
             if (c < 3 || buffer[0] != 0)
                 return default;
 
             ushort size = BitConverter.ToUInt16(buffer, 1);
-            c = await fs.ReadAsync(buffer, 0, size + 8, token);
+            c = fs.Read(buffer, 0, size + 8);
             if (c < size)
                 return default;
 

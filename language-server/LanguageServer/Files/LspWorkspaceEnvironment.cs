@@ -623,6 +623,16 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
         }
     }
 
+    public IWorkspaceFile? TryGetOpenedFile(string filePath)
+    {
+        if (_tracker.TryGetFile(filePath, out OpenedFile? file))
+        {
+            return file;
+        }
+
+        return null;
+    }
+
     /// <inheritdoc />
     public bool TryGetFileDifficulty(string file, out ServerDifficulty difficulty)
     {

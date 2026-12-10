@@ -20,6 +20,11 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
     private readonly FileRange? _range;
     private readonly HashSet<IPropertySourceNode> _ignoreProperties;
 
+    /// <summary>
+    /// Whether or not all properties should be visited, including those who have already been visited in the past through a different node (ex. X, Y, and Z components should all be visited even though they belong to the same property). Defaults to <see langword="false"/>.
+    /// </summary>
+    public bool VisitDuplicateProperties { get; set; }
+
     protected override bool IgnoreMetadata => true;
 
     protected ResolvedPropertyNodeVisitor(
@@ -148,9 +153,12 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
                     break;
                 }
 
-                foreach (IPropertySourceNode n in info.RelatedProperties)
+                if (!VisitDuplicateProperties)
                 {
-                    _ignoreProperties.Add(n);
+                    foreach (IPropertySourceNode n in info.RelatedProperties)
+                    {
+                        _ignoreProperties.Add(n);
+                    }
                 }
 
                 if ((_flags & PropertyInclusionFlags.UnresolvedOnly) != 0)

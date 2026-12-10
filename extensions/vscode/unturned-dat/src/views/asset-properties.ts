@@ -11,7 +11,8 @@ import
     ThemeIcon,
     Range,
     MarkdownString,
-    env
+    env,
+    TreeItemLabel
 } from 'vscode';
 
 import { getClient, getOutputChannel, getIsReady } from '../extension';
@@ -175,9 +176,9 @@ class AssetPropertyViewItem extends TreeItem
 
     static createForAssetProperty(property: AssetProperty, parent: AssetPropertyViewItem | null, documentUri: string, typeIndex: number): AssetPropertyViewItem
     {
-        const name = typeIndex >= 0
+        const name : string | TreeItemLabel = typeIndex >= 0
             ? property.typeHierarchy![typeIndex].displayName
-            : getName(property);
+            : getName(property, !!property.range && typeIndex < 0);
 
         const state = property.isBundleHeader || (typeIndex < 0 && (property.children || property.typeHierarchy))
             ? TreeItemCollapsibleState.Collapsed
@@ -185,6 +186,9 @@ class AssetPropertyViewItem extends TreeItem
 
         const icon = typeIndex >= 0 ? new ThemeIcon("type-hierarchy-super") : getValueIcon(property);
 
+        // TODO: whenever this gets out of proposal
+        // const label = { label: property.range && typeIndex < 0 ? new MarkdownString("**" + name + "**") : name };
+        
         const item = new AssetPropertyViewItem(name, state, icon, parent, documentUri, typeIndex);
         item.property = property;
         return item;
@@ -222,7 +226,7 @@ class AssetPropertyViewItem extends TreeItem
     }
 
 
-    constructor(name: string, collapsableState: TreeItemCollapsibleState, iconPath: ThemeIcon, parent: AssetPropertyViewItem | null, documentUri: string, typeIndex: number)
+    constructor(name: string | TreeItemLabel, collapsableState: TreeItemCollapsibleState, iconPath: ThemeIcon, parent: AssetPropertyViewItem | null, documentUri: string, typeIndex: number)
     {
         super(name, collapsableState);
         this.children = null;
@@ -392,9 +396,13 @@ class AssetPropertyViewItem extends TreeItem
     }
 }
 
-function getName(property: AssetProperty): string
+function getName(property: AssetProperty, isIncluded: boolean): TreeItemLabel | string
 {
     let key = property.key;
+    if (property.isInconclusive)
+    {
+        return isIncluded ? { label: key, highlights: [ [ 0, key.length ] ]} : key;
+    }
     if (property.ordinal)
     {
         key = `[${property.ordinal - 1}]`;
@@ -432,52 +440,28 @@ function getName(property: AssetProperty): string
 
 function getValueIcon(property: AssetProperty): ThemeIcon
 {
-    if (property.isBundleHeader)
+    switch (property.icon)
     {
-        return new ThemeIcon("list-selection");
-    }
-    if (!property.range)
-    {
-        return new ThemeIcon("add");
-    }
-    else if (property.typeHierarchy)
-    {
-        return new ThemeIcon("symbol-class");
-    }
-    else if (property.children)
-    {
-        if (property.children.length === 0 || property.children[0].ordinal)
-        {
-            return new ThemeIcon("symbol-array");
-        }
-        else
-        {
-            return new ThemeIcon("symbol-object");
-        }
-    }
-
-    if (property.value === null)
-    {
-        return new ThemeIcon("symbol-null");
-    }
-
-    switch (typeof (property.value))
-    {
-        case "undefined":
-        case "function":
-        case "symbol":
-            return new ThemeIcon("symbol-null");
-
-        case "string":
-            return new ThemeIcon("symbol-string");
-
-        case "bigint":
-        case "number":
-            return new ThemeIcon("symbol-numeric");
-        case "boolean":
-            return new ThemeIcon("symbol-boolean");
-
+        case 1: // bundle header
+            return new ThemeIcon("list-selection");
+        case 2: // error, inconclusive
         default:
-            return new ThemeIcon("symbol-object");
+            return new ThemeIcon("error");
+        case 3: // class
+            return new ThemeIcon("symbol-class");
+        case 4: // number
+            return new ThemeIcon("symbol-numeric");
+        case 5: // enum
+            return new ThemeIcon("symbol-enum-member");
+        case 6: // string
+            return new ThemeIcon("symbol-string");
+        case 7: // bool
+            return new ThemeIcon("symbol-boolean");
+        case 8: // struct
+            return new ThemeIcon("symbol-structure");
+        case 9: // array
+            return new ThemeIcon("symbol-array");
+        case 10: // object
+            return new ThemeIcon("json");
     }
 }

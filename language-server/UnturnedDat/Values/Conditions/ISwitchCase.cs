@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 
@@ -25,7 +26,7 @@ public interface ISwitchCase : IValue
     /// </summary>
     /// <param name="doesPassConditions">Whether or not this case's value can be used.</param>
     /// <returns>Whether or not the result of the conditions was able to be determined successfully.</returns>
-    bool TryCheckConditionsConcrete(out bool doesPassConditions);
+    bool TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive);
 
     /// <summary>
     /// Checks whether or not this case's value can be used with context.
@@ -33,7 +34,7 @@ public interface ISwitchCase : IValue
     /// <param name="ctx">Evaluation context.</param>
     /// <param name="doesPassConditions">Whether or not this case's value can be used.</param>
     /// <returns>Whether or not the result of the conditions was able to be determined successfully.</returns>
-    bool TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions);
+    bool TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions, out bool isInconclusive);
 }
 
 /// <summary>
@@ -56,9 +57,9 @@ internal static class SwitchCase
     /// <param name="switchType">The type of value to read.</param>
     /// <param name="root">The JSON object of the case.</param>
     /// <returns>The case, if it was successfully parsed.</returns>
-    public static ISwitchCase<TResult>? TryReadSwitchCase<TResult, TDataRefReadContext>(
+    public static ISwitchCase<TResult>? TryRead<TResult, TDataRefReadContext>(
         IType<TResult> switchType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         in JsonElement root,
         ref TDataRefReadContext dataRefContext
@@ -74,14 +75,14 @@ internal static class SwitchCase
 
         if (root.TryGetProperty("Cases"u8, out JsonElement element))
         {
-            if (!SwitchValue.TryRead(in element, switchType, database, owner, out SwitchValue<TResult>? switchValue, ref dataRefContext))
+            if (!SwitchValue.TryRead(in element, switchType, services, owner, out SwitchValue<TResult>? switchValue, ref dataRefContext))
                 return null;
 
             value = switchValue;
         }
         else if (root.TryGetProperty("Value"u8, out element))
         {
-            value = Value.TryReadValueFromJson(in element, ValueReadOptions.Default, switchType, database, owner, ref dataRefContext);
+            value = Value.TryReadValueFromJson(in element, ValueReadOptions.Default, switchType, services, owner, ref dataRefContext);
             if (value == null)
                 return null;
         }
@@ -95,7 +96,7 @@ internal static class SwitchCase
             ConditionToConditionalSwitchCaseVisitor<TResult> visitor;
             visitor.Case = null;
             visitor.Value = value;
-            if (!Conditions.TryReadConditionFromJson(in element, database, owner, ref visitor, ref dataRefContext) || visitor.Case == null)
+            if (!Conditions.TryReadConditionFromJson(in element, services, owner, ref visitor, ref dataRefContext) || visitor.Case == null)
                 return null;
 
             return visitor.Case;
@@ -103,7 +104,7 @@ internal static class SwitchCase
 
         if (root.TryGetProperty("Case"u8, out element))
         {
-            if (!Conditions.TryReadConditionFromJson(in element, database, owner, out IValue<bool>? condition, ref dataRefContext))
+            if (!Conditions.TryReadConditionFromJson(in element, services, owner, out IValue<bool>? condition, ref dataRefContext))
                 return null;
 
             return new ComplexConditionalSwitchCase<TResult>(ImmutableArray.Create(condition), JointConditionOperation.Or, value);
@@ -120,7 +121,7 @@ internal static class SwitchCase
             for (int i = 0; i < cases; ++i)
             {
                 JsonElement item = element[i];
-                if (!Conditions.TryReadConditionFromJson(in item, database, owner, out IValue<bool>? condition, ref dataRefContext))
+                if (!Conditions.TryReadConditionFromJson(in item, services, owner, out IValue<bool>? condition, ref dataRefContext))
                     return null;
 
                 bldr.Add(condition);
@@ -154,9 +155,9 @@ internal static class SwitchCase
     /// <param name="switchType">If <see langword="null"/>, indicates that the value should be skipped, otherwise the type of value to read.</param>
     /// <param name="root">The JSON object of the case.</param>
     /// <returns>The case, if it was successfully parsed.</returns>
-    internal static unsafe ISwitchCase? TryReadSwitchCase<TDataRefReadContext>(
+    internal static unsafe ISwitchCase? TryRead<TDataRefReadContext>(
         IType? switchType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         in JsonElement root,
         ref TDataRefReadContext dataRefContext
@@ -167,7 +168,7 @@ internal static class SwitchCase
             CreateTypedSwitchCaseVisitor<TDataRefReadContext> v;
             v.Visited = false;
             v.Created = null;
-            v.Database = database;
+            v.Services = services;
             v.Owner = owner;
             fixed (JsonElement* elementPtr = &root)
             fixed (TDataRefReadContext* readCtx = &dataRefContext)
@@ -187,7 +188,7 @@ internal static class SwitchCase
         {
             if (root.TryGetProperty("Cases"u8, out element))
             {
-                if (!SwitchValue.TryRead(in element, switchType, database, owner, out SwitchValue? switchValue, ref dataRefContext))
+                if (!SwitchValue.TryRead(in element, switchType, services, owner, out SwitchValue? switchValue, ref dataRefContext))
                     return null;
 
                 value = switchValue;
@@ -207,7 +208,7 @@ internal static class SwitchCase
             ConditionToConditionalSwitchCaseVisitor visitor;
             visitor.Case = null;
             visitor.Value = value;
-            if (!Conditions.TryReadConditionFromJson(in element, database, owner, ref visitor, ref dataRefContext) || visitor.Case == null)
+            if (!Conditions.TryReadConditionFromJson(in element, services, owner, ref visitor, ref dataRefContext) || visitor.Case == null)
                 return null;
 
             return visitor.Case;
@@ -215,7 +216,7 @@ internal static class SwitchCase
 
         if (root.TryGetProperty("Case"u8, out element))
         {
-            if (!Conditions.TryReadConditionFromJson(in element, database, owner, out IValue<bool>? condition, ref dataRefContext))
+            if (!Conditions.TryReadConditionFromJson(in element, services, owner, out IValue<bool>? condition, ref dataRefContext))
                 return null;
 
             return new ComplexConditionalSwitchCase(ImmutableArray.Create(condition), JointConditionOperation.Or, value);
@@ -232,7 +233,7 @@ internal static class SwitchCase
             for (int i = 0; i < cases; ++i)
             {
                 JsonElement item = element[i];
-                if (!Conditions.TryReadConditionFromJson(in item, database, owner, out IValue<bool>? condition, ref dataRefContext))
+                if (!Conditions.TryReadConditionFromJson(in item, services, owner, out IValue<bool>? condition, ref dataRefContext))
                     return null;
 
                 bldr.Add(condition);
@@ -255,12 +256,12 @@ internal static class SwitchCase
         public bool Visited;
         public JsonElement* Element;
         public TDataRefReadContext* DataRefReadContext;
-        public IAssetSpecDatabase Database;
+        public IParsingServices Services;
         public IDatSpecificationObject Owner;
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
         {
             Visited = true;
-            Created = TryReadSwitchCase(type, Database, Owner, in Unsafe.AsRef<JsonElement>(Element), ref Unsafe.AsRef<TDataRefReadContext>(DataRefReadContext));
+            Created = TryRead(type, Services, Owner, in Unsafe.AsRef<JsonElement>(Element), ref Unsafe.AsRef<TDataRefReadContext>(DataRefReadContext));
         }
     }
 

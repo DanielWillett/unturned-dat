@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -154,6 +155,7 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
         EvaluateVisitor v;
         v.Visited = false;
         v.IsConditionMet = false;
+        v.IsInconclusive = false;
         v.ConcreteOnly = true;
         v.Context = null;
         bool success;
@@ -163,10 +165,10 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
             success = Variable.VisitConcreteValue(ref v);
         }
 
-        if (!success || !v.Visited)
+        if (!success || !v.Visited || v.IsInconclusive)
         {
             value = Optional<bool>.Null;
-            return false;
+            return v.IsInconclusive;
         }
 
         value = IsInverted ^ v.IsConditionMet;
@@ -179,6 +181,7 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
         EvaluateVisitor v;
         v.Visited = false;
         v.IsConditionMet = false;
+        v.IsInconclusive = false;
         v.ConcreteOnly = false;
         bool success;
         fixed (Condition<TComparand>* ptr = &this)
@@ -189,10 +192,10 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
             success = Variable.VisitValue(ref v, ref ctx);
         }
 
-        if (!success || !v.Visited)
+        if (!success || !v.Visited || v.IsInconclusive)
         {
             value = Optional<bool>.Null;
-            return false;
+            return v.IsInconclusive;
         }
 
         value = IsInverted ^ v.IsConditionMet;
@@ -200,30 +203,73 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
     }
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public unsafe bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
 #if NET9_0_OR_GREATER
         , allows ref struct
 #endif
     {
-        if (!TryGetConcreteValue(out Optional<bool> v) || !v.HasValue)
-            return false;
+        EvaluateVisitor v;
+        v.Visited = false;
+        v.IsConditionMet = false;
+        v.IsInconclusive = false;
+        v.ConcreteOnly = true;
+        v.Context = null;
+        bool success;
+        fixed (Condition<TComparand>* ptr = &this)
+        {
+            v.Condition = ptr;
+            success = Variable.VisitConcreteValue(ref v);
+        }
 
-        visitor.Accept(BooleanType.Instance, v);
+        if (v.IsInconclusive)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
+
+        if (!success || !v.Visited || v.IsInconclusive)
+        {
+            return false;
+        }
+
+        visitor.Accept(BooleanType.Instance, IsInverted ^ v.IsConditionMet);
         return true;
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public unsafe bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
 #if NET9_0_OR_GREATER
         , allows ref struct
 #endif
     {
-        if (!TryEvaluateValue(out Optional<bool> v, ref ctx) || !v.HasValue)
-            return false;
+        EvaluateVisitor v;
+        v.Visited = false;
+        v.IsConditionMet = false;
+        v.IsInconclusive = false;
+        v.ConcreteOnly = false;
+        bool success;
+        fixed (Condition<TComparand>* ptr = &this)
+        fixed (FileEvaluationContext* ctxPtr = &ctx)
+        {
+            v.Condition = ptr;
+            v.Context = ctxPtr;
+            success = Variable.VisitValue(ref v, ref ctx);
+        }
 
-        visitor.Accept(BooleanType.Instance, v);
+        if (v.IsInconclusive)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
+
+        if (!success || !v.Visited)
+        {
+            return false;
+        }
+
+        visitor.Accept(BooleanType.Instance, IsInverted ^ v.IsConditionMet);
         return true;
     }
 
@@ -231,6 +277,7 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
     {
         public bool Visited;
         public bool IsConditionMet;
+        public bool IsInconclusive;
         public bool ConcreteOnly;
         public FileEvaluationContext* Context;
         public Condition<TComparand>* Condition;
@@ -238,6 +285,7 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
         public void Accept<TValue>(IType<TValue> type, Optional<TValue> value) where TValue : IEquatable<TValue>
         {
             Optional<TComparand> comparand = Condition->Comparand;
+            IsInconclusive = type is IInconclusiveType;
             if (!value.HasValue)
             {
                 Visited = true;
@@ -305,7 +353,7 @@ public static class Conditions
     /// <remarks>Some values returned may not be a <see cref="Condition{TComparand}"/> object. For example, a boolean token results in a <see cref="BooleanType"/> value.</remarks>
     public static bool TryReadConditionFromJson<TDataRefReadContext>(
         in JsonElement root,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out IValue<bool>? condition,
         ref TDataRefReadContext dataRefContext
@@ -328,7 +376,7 @@ public static class Conditions
 
         BoxConditionVisitor visitor;
         visitor.Condition = null;
-        if (!TryReadConditionFromJson(in root, database, owner, ref visitor, ref dataRefContext))
+        if (!TryReadConditionFromJson(in root, services, owner, ref visitor, ref dataRefContext))
         {
             condition = null;
             return false;
@@ -352,7 +400,7 @@ public static class Conditions
     /// </summary>
     public static unsafe bool TryReadConditionFromJson<TVisitor, TDataRefReadContext>(
         in JsonElement root,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         ref TVisitor visitor,
         ref TDataRefReadContext dataRefContext
@@ -406,7 +454,7 @@ public static class Conditions
         {
             valueVisitor.Visitor = visitorPtr;
             valueVisitor.Element = elementPtr;
-            variable = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeProperty | ValueReadOptions.Default, ref valueVisitor, valueType: null, database, owner, ref dataRefContext);
+            variable = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeProperty | ValueReadOptions.Default, ref valueVisitor, valueType: null, services, owner, ref dataRefContext);
             if (variable == null && element.ValueKind == JsonValueKind.String && element.GetString() is [ '=', .. ])
             {
                 // guess value type from comparand for expressions, since they require a target type
@@ -432,7 +480,7 @@ public static class Conditions
 
                 if (type != null)
                 {
-                    variable = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeProperty | ValueReadOptions.Default, ref valueVisitor, valueType: type, database, owner, ref dataRefContext);
+                    variable = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeProperty | ValueReadOptions.Default, ref valueVisitor, valueType: type, services, owner, ref dataRefContext);
                 }
             }
 
@@ -459,7 +507,7 @@ public static class Conditions
         fixed (TVisitor* visitorPtr = &visitor)
         {
             v.Visitor = visitorPtr;
-            IValue? comparand = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeValue, ref v, null, database, owner, ref dataRefContext);
+            IValue? comparand = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeValue, ref v, variable.GetValueType(), services, owner, ref dataRefContext);
             if (comparand == null)
                 return false;
 
@@ -521,13 +569,13 @@ public static class Conditions
     /// <inheritdoc cref="TryReadComplexOrBasicConditionFromJson{TDataRefReadContext}"/>
     public static bool TryReadComplexOrBasicConditionFromJson(
         in JsonElement root,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out IValue<bool>? condition
     )
     {
         DataRefs.NilDataRefContext c;
-        return TryReadComplexOrBasicConditionFromJson(in root, database, owner, out condition, ref c);
+        return TryReadComplexOrBasicConditionFromJson(in root, services, owner, out condition, ref c);
     }
 
     /// <summary>
@@ -536,14 +584,14 @@ public static class Conditions
     /// <returns>Whether or not the value could be read.</returns>
     public static bool TryReadComplexOrBasicConditionFromJson<TDataRefReadContext>(
         in JsonElement root,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         [NotNullWhen(true)] out IValue<bool>? condition,
         ref TDataRefReadContext dataRefContext
     ) where TDataRefReadContext : IDataRefReadContext?
     {
         condition = null;
-        if (TryReadConditionFromJson(in root, database, owner, out IValue<bool>? cond, ref dataRefContext))
+        if (TryReadConditionFromJson(in root, services, owner, out IValue<bool>? cond, ref dataRefContext))
         {
             condition = cond;
             return true;
@@ -561,7 +609,7 @@ public static class Conditions
 
         if (root.TryGetProperty("Case"u8, out JsonElement element))
         {
-            if (!TryReadComplexOrBasicConditionFromJson(in element, database, owner, out cond, ref dataRefContext))
+            if (!TryReadComplexOrBasicConditionFromJson(in element, services, owner, out cond, ref dataRefContext))
                 return false;
 
             condition = new ComplexConditionalValue(ImmutableArray.Create(cond), JointConditionOperation.Or);
@@ -581,7 +629,7 @@ public static class Conditions
         for (int i = 0; i < cases; ++i)
         {
             JsonElement item = element[i];
-            if (!TryReadComplexOrBasicConditionFromJson(in item, database, owner, out cond, ref dataRefContext))
+            if (!TryReadComplexOrBasicConditionFromJson(in item, services, owner, out cond, ref dataRefContext))
                 return false;
 
             bldr.Add(cond);

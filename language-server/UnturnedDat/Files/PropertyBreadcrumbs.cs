@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
@@ -799,8 +800,25 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
                 }
                 else if (valueNode is IListSourceNode)
                 {
+                    if (sectionIndex == _sections.Length - 1)
+                    {
+                        // extra property was added which isn't really needed, handle this gracefully
+                        valueType = type;
+                        dictionaryOrValue = valueNode;
+                        dictTypeProperty = property;
+                        return true;
+                    }
+
                     return false;
                 }
+            }
+
+            if (type is DatCustomType customType && valueNode is IDictionarySourceNode dictNode)
+            {
+                FileEvaluationContext newContext = ctx;
+                newContext.LoadKnownTargetDictionary(dictNode, customType);
+                // TODO: do we need a base key here?
+                type = customType.ResolveSubType(ref newContext, null);
             }
 
             lastListValue = null;

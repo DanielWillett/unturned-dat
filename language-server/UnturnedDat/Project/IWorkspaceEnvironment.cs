@@ -1,6 +1,5 @@
 using System;
 using UnturnedDat.Data.Files;
-using UnturnedDat.Data.Utility;
 
 namespace UnturnedDat.Data.Project;
 
@@ -21,6 +20,7 @@ public interface IWorkspaceEnvironment
     IBundleProxy? LoadBundleProxyForAsset(IWorkspaceFile file);
 
     IWorkspaceFile? TemporarilyGetOrLoadFile(string filePath);
+    IWorkspaceFile? TryGetOpenedFile(string filePath);
 
     /// <summary>
     /// Attempts to get the difficulty of a file based on it's location.

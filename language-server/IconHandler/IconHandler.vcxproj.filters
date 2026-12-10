@@ -80,7 +80,10 @@
     </Midl>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\unturned-dat\resources\unturned-dat.ico">
+    <Image Include="..\..\extensions\vscode\unturned-dat\resources\unturned-dat.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="..\LanguageServer\favicon.ico">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>

@@ -21,6 +21,8 @@ namespace UnturnedDat.Data.Spec;
 [DebuggerDisplay("{GetDebuggerDisplay()}")]
 public class DatProperty : IDatSpecificationObject
 {
+    internal DatPropertySpecificationReadProperties SpecificationReadMask;
+
     /// <summary>
     /// Can either be a <see cref="Tuple{T1,T2}"/>, <see cref="ImmutableDictionary{TKey,TValue}"/>, or <see cref="ImmutableDictionary{TKey,TValue}.Builder"/> with a <see cref="PropertyOrderFile.TypeKey"/> key and <see cref="int"/> value.
     /// </summary>

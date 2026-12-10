@@ -1,9 +1,12 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using System.Runtime.Versioning;
+using UnturnedDat.Data.Utility;
+using UnturnedDat.LanguageServer.Files;
 
 namespace UnturnedDat.LanguageServer.Utility;
 
@@ -11,36 +14,96 @@ namespace UnturnedDat.LanguageServer.Utility;
 /// Utility for configuring file icons and associations on Windows.
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal class FileAssociationUtility
+internal class FileAssociationUtility : IObserver<IConfigurationSection>, IDisposable
 {
     private readonly ILogger<FileAssociationUtility> _logger;
+    private readonly IDisposable? _observerHandle;
+
+    private readonly (string ext, string progId)[] _extensions =
+    [
+        (".dat", AssetProgId),
+        (".asset", AssetProgId),
+        (".udat", AssetProgId),
+        (".udatproj", ProjectProgId)
+    ];
 
     public const string AssetProgId = "UnturnedDat";
     public const string ProjectProgId = "UnturnedDatProject";
+    private const string DataVersionValueName = "LspServer_AssocDataVersion";
+    private const string ProjIdKeyPath = $@"Software\Classes\{AssetProgId}";
 
     private const string IconHandlerAssemblyName = "DanielWillett.UnturnedDat.IconHandler.dll";
+    private const string IconHandlerCLSID = "{4e7807f2-0487-45c5-80a9-e71f7a986bfe}";
 
     public string? AssetCommand { get; set; }
     public string? ProjectCommand { get; set; }
     public int FileAssocVersion { get; set; } = 2;
 
-    public FileAssociationUtility(ILogger<FileAssociationUtility> logger)
+    public FileAssociationUtility(ILogger<FileAssociationUtility> logger, LanguageServerConfigurationManager configManager)
     {
         _logger = logger;
+        _observerHandle = OperatingSystem.IsWindows()
+            ? configManager.Subscribe(this, KnownOptions.RegisterFileAssociations)
+            : null;
+    }
+
+    void IObserver<IConfigurationSection>.OnCompleted() { }
+    void IObserver<IConfigurationSection>.OnError(Exception error) { }
+    void IObserver<IConfigurationSection>.OnNext(IConfigurationSection value)
+    {
+        if (value.GetValue(KnownOptions.RegisterFileAssociations, true))
+        {
+            AssociateFileTypesAsync(
+                force: EnvironmentHelper.ParseBooleanEnvironmentVariable("UNTURNED_DAT_RESET_FILE_ASSOC")
+            ).Wait();
+        }
+        else if (IsFileTypeAssociationRegistered())
+        {
+            ClearFileTypeAssociations();
+        }
+    }
+
+    private static bool IsFileTypeAssociationRegistered()
+    {
+        using RegistryKey? projIdKey = Registry.CurrentUser.OpenSubKey(ProjIdKeyPath);
+        return projIdKey != null;
+    }
+
+    internal void ClearFileTypeAssociations()
+    {
+        foreach ((string ext, _) in _extensions)
+        {
+            ClearProgramFileAssociation(ext);
+
+            string classKey = $@"Software\Classes\{ext}";
+
+            using RegistryKey? classRegKey = Registry.CurrentUser.OpenSubKey(classKey, true);
+            if (classRegKey != null)
+            {
+                _logger.LogDebug($"SET: {classKey}::(default) = empty");
+                classRegKey.SetValue(null, Array.Empty<byte>(), RegistryValueKind.None);
+            }
+        }
+
+        _logger.LogDebug($@"DELETE: Software\Classes\{AssetProgId}\**");
+        Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\{AssetProgId}", false);
+
+        _logger.LogDebug($@"DELETE: Software\Classes\{ProjectProgId}\**");
+        Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\{ProjectProgId}", false);
+
+        // ReSharper disable once StructuredMessageTemplateProblem (reading the brackets from the CLSID)
+        _logger.LogDebug($@"DELETE: Software\Classes\CLSID\{IconHandlerCLSID}\**");
+        Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\CLSID\{IconHandlerCLSID}", false);
     }
 
     internal async Task<bool> AssociateFileTypesAsync(bool force)
     {
-        const string dataVersionValueName = "LspServer_AssocDataVersion";
-
-        const string projIdKeyPath = $@"Software\Classes\{AssetProgId}";
-
         int version = 0;
         RegistryKey? projIdKey = null;
         try
         {
-            projIdKey = Registry.CurrentUser.CreateSubKey(projIdKeyPath);
-            object? obj = projIdKey.GetValue(dataVersionValueName);
+            projIdKey = Registry.CurrentUser.CreateSubKey(ProjIdKeyPath);
+            object? obj = projIdKey.GetValue(DataVersionValueName);
             if (obj is IConvertible conv)
             {
                 try
@@ -60,19 +123,31 @@ internal class FileAssociationUtility
 
         try
         {
+            string iconHandlerPath = Path.Join(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location.AsSpan()), IconHandlerAssemblyName);
+            if (!File.Exists(iconHandlerPath))
+            {
+                _logger.LogError($"{IconHandlerAssemblyName} not found in install directory!");
+                return false;
+            }
+
+            if (!force)
+            {
+                using RegistryKey? clsid = Registry.CurrentUser.OpenSubKey($@"Software\Classes\CLSID\{IconHandlerCLSID}\InprocServer32");
+
+                string? str = Convert.ToString(clsid?.GetValue(null));
+                if (!string.Equals(str, iconHandlerPath, OSPathHelper.PathComparison))
+                {
+                    if (str != null)
+                        _logger.LogInformation($"Path to {IconHandlerAssemblyName} was out of date in registry.");
+                    version = 0;
+                }
+            }
+
             if (version == FileAssocVersion && !force)
             {
                 _logger.LogDebug("File associations are up to date (v{0}).", FileAssocVersion);
                 return false;
             }
-
-            (string ext, string progId)[] extensions =
-            [
-                (".dat", AssetProgId),
-                (".asset", AssetProgId),
-                (".udat", AssetProgId),
-                (".udatproj", ProjectProgId)
-            ];
 
             string regsvr32 = @"C:\Windows\SysWOW64\regsvr32.exe";
             if (!File.Exists(regsvr32))
@@ -85,14 +160,14 @@ internal class FileAssociationUtility
                 }
             }
 
-            foreach ((string ext, _) in extensions)
+            foreach ((string ext, _) in _extensions)
             {
                 ClearProgramFileAssociation(ext);
                 await Task.Yield();
             }
 
             int? exitCode = null;
-            string args = $@"/n /s /i:user ""{Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, IconHandlerAssemblyName)}""";
+            string args = $@"/n /s /i:user ""{iconHandlerPath}""";
             try
             {
                 _logger.LogDebug($"EXECUTE: '\"{regsvr32}\" {args}'");
@@ -174,8 +249,8 @@ internal class FileAssociationUtility
             CreateProgramFileAssociation(AssetProgId, assetCommand);
             CreateProgramFileAssociation(ProjectProgId, projectCommand);
 
-            _logger.LogDebug($"SET: {projIdKeyPath} {{ {dataVersionValueName} = {FileAssocVersion} }}");
-            projIdKey?.SetValue(dataVersionValueName, FileAssocVersion, RegistryValueKind.DWord);
+            _logger.LogDebug($"SET: {ProjIdKeyPath} {{ {DataVersionValueName} = {FileAssocVersion} }}");
+            projIdKey?.SetValue(DataVersionValueName, FileAssocVersion, RegistryValueKind.DWord);
             _logger.LogInformation("Created file extension associations.");
             return true;
         }
@@ -185,12 +260,18 @@ internal class FileAssociationUtility
         }
     }
 
-    private void ClearProgramFileAssociation(string ext)
+    private void ClearProgramFileAssociation(string ext, bool clearUdat = false)
     {
         string key = $@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{ext}\";
 
         try
         {
+            if (clearUdat)
+            {
+                _logger.LogDebug($"DELETE: {key}OpenWithProgids::UnturnedDat");
+                using RegistryKey? subkey = Registry.CurrentUser.OpenSubKey(key + @"OpenWithProgids", true);
+                subkey?.DeleteValue("UnturnedDat", throwOnMissingValue: false);
+            }
             _logger.LogDebug($"DELETE: {key}UserChoice");
             Registry.CurrentUser.DeleteSubKey(key + "UserChoice", throwOnMissingSubKey: false);
             _logger.LogDebug($@"DELETE: {key}UserChoiceLatest\ProgId");
@@ -266,5 +347,10 @@ internal class FileAssociationUtility
         }
 
         return null;
+    }
+
+    public void Dispose()
+    {
+        _observerHandle?.Dispose();
     }
 }

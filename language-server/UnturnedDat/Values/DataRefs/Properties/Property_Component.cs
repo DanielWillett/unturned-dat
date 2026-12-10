@@ -229,7 +229,14 @@ public readonly struct ComponentProperty : IConfigurableDataRefProperty, IEquata
 #endif
     {
         IBundleProxy bundle = ctx.File.WorkspaceFile.Bundle;
-        using UnityObject? obj = bundle.GetCorrespondingAsset(bundleAsset, ref ctx);
+
+        using UnityObject? obj = bundle.GetCorrespondingAsset(bundleAsset, ref ctx, out bool isInconclusive);
+
+        if (isInconclusive)
+        {
+            visitor.Accept(InconclusiveType<string>.Instance, Optional<string>.Null);
+            return true;
+        }
 
         if (obj == null)
         {

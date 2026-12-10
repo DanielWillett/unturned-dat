@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
 using UnturnedDat.Data.Project;
@@ -12,57 +13,60 @@ namespace UnturnedDat.Data.Spec;
 
 partial class SpecificationFileReader
 {
+    public void PrepareUnfinalizedProperty(DatProperty property)
+    {
+        if (property is DatBundleAsset bundleAsset)
+        {
+            ReadBundleAssetThirdPass(bundleAsset);
+        }
+        else
+        {
+            ReadPropertyThirdPass(property);
+        }
+    }
+
     private void ReadPropertyFirstPass<T>(
         in JsonElement root,
         int index,
         string propertyList,
         Func<T, ImmutableArray<DatProperty>> getPropertyListFromChild,
+        Func<T, ImmutableArray<DatProperty>.Builder?> getPropertyBuilderFromChild,
         ImmutableArray<DatProperty>.Builder properties,
         SpecPropertyContext context,
         T owner) where T : DatTypeWithProperties, IDatSpecificationObject
     {
-        if (!root.TryGetProperty("Key"u8, out JsonElement element) || element.ValueKind != JsonValueKind.String)
-        {
-            throw new JsonException(string.Format(
-                Resources.JsonException_PropertyKeyMissing,
-                $"{owner.FullName}.{propertyList}[{index}]")
-            );
-        }
-
-        string key = element.GetString()!;
-        bool isImport = string.IsNullOrWhiteSpace(key);
-        if (!isImport && key[0] == '#')
-        {
-            // #This.Key = ""
-            if (DataRefs.TryParseDataRef(key,
-                    out ReadOnlySpan<char> dataRefRoot,
-                    out bool isRootEscaped,
-                    out ReadOnlySpan<char> dataRefProperty,
-                    out ReadOnlySpan<char> _,
-                    out ReadOnlySpan<char> _)
-                && !isRootEscaped
-                && dataRefRoot.Equals("This", StringComparison.OrdinalIgnoreCase)
-                && dataRefProperty.Equals("Key", StringComparison.OrdinalIgnoreCase)
-            )
-            {
-                key = string.Empty;
-            }
-        }
+        string key = ReadKey(in root, owner, propertyList, index, out bool isImport);
 
         DatProperty? overriding = null;
-        if (!isImport && (!root.TryGetProperty("PreventOverride"u8, out element) || element.ValueKind != JsonValueKind.True))
+        if (!isImport && (!root.TryGetProperty("PreventOverride"u8, out JsonElement element) || element.ValueKind != JsonValueKind.True))
         {
             // find property to override in parent types
             for (DatTypeWithProperties? parentType = owner.BaseType; parentType is T pType && overriding == null; parentType = parentType.BaseType)
             {
-                ImmutableArray<DatProperty> parentProperties = getPropertyListFromChild(pType);
-                for (int i = 0; i < parentProperties.Length; ++i)
+                ImmutableArray<DatProperty>.Builder? parentProperties = getPropertyBuilderFromChild(pType);
+                if (parentProperties != null)
                 {
-                    DatProperty p = parentProperties[i];
-                    if (string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase))
+                    for (int i = 0; i < parentProperties.Count; ++i)
                     {
-                        overriding = p;
-                        break;
+                        DatProperty p = parentProperties[i];
+                        if (string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase))
+                        {
+                            overriding = p;
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    ImmutableArray<DatProperty> parentPropertyList = getPropertyListFromChild(pType);
+                    for (int i = 0; i < parentPropertyList.Length; ++i)
+                    {
+                        DatProperty p = parentPropertyList[i];
+                        if (string.Equals(p.Key, key, StringComparison.OrdinalIgnoreCase))
+                        {
+                            overriding = p;
+                            break;
+                        }
                     }
                 }
             }
@@ -83,7 +87,7 @@ partial class SpecificationFileReader
             }
         }
 
-        DatProperty property = DatProperty.Create(key, owner, element, context);
+        DatProperty property = DatProperty.Create(key, owner, root, context);
         property.IsImport = isImport;
 
         // Type
@@ -98,49 +102,25 @@ partial class SpecificationFileReader
         }
         else
         {
-            type = ReadTypeReference(in element, owner, property);
+            try
+            {
+                type = ReadTypeReference(in element, owner, property);
+            }
+            catch
+            {
+                // type switches and stuff can run in the second pass
+                type = new DeferredPropertyType(element);
+            }
         }
 
         property.Type = type;
 
         property.OverriddenProperty = overriding;
 
-        // FileCrossRef
-        if (root.TryGetProperty("FileCrossRef"u8, out element) && element.ValueKind != JsonValueKind.Null)
-        {
-            property.CrossReferenceTarget = Value.TryReadValueFromJson(in element, ValueReadOptions.AssumeProperty, null, Database, property);
-            if (property.CrossReferenceTarget == null)
-            {
-                throw new JsonException(
-                    string.Format(Resources.JsonException_FailedToParseValue, "Property Reference", $"{owner.FullName}.{key}.FileCrossRef")
-                );
-            }
-        }
-
-        // ListReference
-        if (root.TryGetProperty("ListReference"u8, out element) && element.ValueKind != JsonValueKind.Null)
-        {
-            property.AvailableValuesTarget = Value.TryReadValueFromJson(in element, ValueReadOptions.AssumeProperty | ValueReadOptions.AllowExclamationSuffix, null, Database, property);
-            if (property.AvailableValuesTarget == null)
-            {
-                throw new JsonException(
-                    string.Format(Resources.JsonException_FailedToParseValue, "Property Reference", $"{owner.FullName}.{key}.FileCrossRef")
-                );
-            }
-
-            property.AvailableValuesTargetIsRequired = element.ValueKind == JsonValueKind.String && element.GetString()!.EndsWith("!", StringComparison.Ordinal);
-        }
-
         // SubtypeSwitch
         if (root.TryGetProperty("SubtypeSwitch"u8, out element) && element.ValueKind != JsonValueKind.Null)
         {
             property.SubtypeSwitchPropertyName = element.GetString();
-        }
-
-        // Required
-        if (root.TryGetProperty("Required"u8, out element) && element.ValueKind is not JsonValueKind.False and not JsonValueKind.Null)
-        {
-            property.Required = this.ReadValue(in element, BooleanType.Instance, property, $"{owner.FullName}.{key}.Required");
         }
 
         // AssetPosition
@@ -149,74 +129,20 @@ partial class SpecificationFileReader
             if (!Enum.TryParse(element.GetString(), out AssetDatPropertyPositionExpectation assetPosition))
             {
                 throw new JsonException(
-                    string.Format(Resources.JsonException_FailedToParseEnum, nameof(AssetDatPropertyPositionExpectation), element.GetString(), $"{owner.FullName}.{key}.AssetPosition")
+                    string.Format(Resources.JsonException_FailedToParseEnum, nameof(AssetDatPropertyPositionExpectation), element.GetString(), $"{property.FullName}.AssetPosition")
                 );
             }
 
             property.AssetPosition = assetPosition;
         }
 
-        // DefaultValue
-        if (root.TryGetProperty("DefaultValue"u8, out element))
-        {
-            property.DefaultValue = this.ReadValue(in element, type, property, $"{owner.FullName}.{key}.DefaultValue");
-        }
-        else if (property.Type is FlagType)
-        {
-            property.DefaultValue = Value.False;
-        }
-
-        // IncludedDefaultValue
-        if (root.TryGetProperty("IncludedDefaultValue"u8, out element))
-        {
-            property.IncludedDefaultValue = this.ReadValue(in element, type, property, $"{owner.FullName}.{key}.IncludedDefaultValue");
-        }
-        else if (property.Type is FlagType or BooleanOrFlagType)
-        {
-            property.IncludedDefaultValue = Value.True;
-        }
-
-        // Minimum[Exclusive]
-        if (root.TryGetProperty("Minimum"u8, out element))
-        {
-            property.Minimum = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.Minimum");
-        }
-        else if (root.TryGetProperty("MinimumExclusive"u8, out element))
-        {
-            property.Minimum = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.MinimumExclusive");
-            property.MinimumIsExclusive = true;
-        }
-
-        // Maximum[Exclusive]
-        if (root.TryGetProperty("Maximum"u8, out element))
-        {
-            property.Maximum = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.Maximum");
-        }
-        else if (root.TryGetProperty("MaximumExclusive"u8, out element))
-        {
-            property.Maximum = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.MaximumExclusive");
-            property.MaximumIsExclusive = true;
-        }
-
-        // Except
-        if (root.TryGetProperty("Except"u8, out element) && element.ValueKind != JsonValueKind.Null)
-        {
-            int exceptCt = element.GetArrayLength();
-            ImmutableArray<IValue>.Builder bldr = ImmutableArray.CreateBuilder<IValue>(exceptCt);
-            for (int i = 0; i < exceptCt; ++i)
-            {
-                JsonElement except = element[i];
-                bldr.Add(this.ReadValue(in except, type, property, $"{owner.FullName}.{key}.Except[{i}]"));
-            }
-
-            property.Exceptions = bldr.MoveToImmutableOrCopy();
-        }
-
+        // ConfigWarnIfTrue
         if (root.TryGetProperty("ConfigWarnIfTrue", out element) && element.ValueKind != JsonValueKind.Null)
         {
             property.ServerMenuWarnsForTrueValues = element.GetBoolean();
         }
 
+        // Rarity
         if (root.TryGetProperty("Rarity", out element) && element.ValueKind != JsonValueKind.Null)
         {
             const int minRarity = 0, maxRarity = 100;
@@ -225,19 +151,168 @@ partial class SpecificationFileReader
             if (rarity is > maxRarity or < minRarity)
             {
                 throw new JsonException(
-                    string.Format(Resources.JsonException_RarityOutOfRange, $"{owner.FullName}.{key}.Rarity", minRarity, maxRarity)
+                    string.Format(Resources.JsonException_RarityOutOfRange, $"{property.FullName}.Rarity", minRarity, maxRarity)
                 );
             }
 
             property.Rarity = rarity;
         }
 
-        ReadCommonProperties(property, in root, owner, key, false);
-
+        property.SpecificationReadMask = 0;
         properties.Add(property);
     }
 
-    private void ReadBundleAsset<T>(
+    private void ReadPropertySecondPass(DatProperty property)
+    {
+        if (property.Type is DeferredPropertyType deferredPropertyType)
+        {
+            property.Type = ReadTypeReference(in deferredPropertyType.Root, property.Owner, property);
+        }
+    }
+
+    /// <summary>
+    /// All properties in the second pass could rely on other properties.
+    /// </summary>
+    /// <remarks>Can be called multiple times without issue.</remarks>
+    private void ReadPropertyThirdPass(DatProperty property)
+    {
+        JsonElement root = property.DataRoot;
+        JsonElement element;
+
+        if (root.ValueKind == JsonValueKind.Undefined)
+            return;
+
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException($"Expected object DataRoot, property {property.Key} was {root.ValueKind}.");
+
+        // FileCrossRef
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.FileCrossRef) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.FileCrossRef;
+            if (root.TryGetProperty("FileCrossRef"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.CrossReferenceTarget = Value.TryReadValueFromJson(in element, ValueReadOptions.AssumeProperty, null, ParsingServices, property);
+                if (property.CrossReferenceTarget == null)
+                {
+                    throw new JsonException(
+                        string.Format(Resources.JsonException_FailedToParseValue, "Property Reference", $"{property.FullName}.FileCrossRef")
+                    );
+                }
+            }
+        }
+
+        // ListReference
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.ListReference) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.ListReference;
+            if (root.TryGetProperty("ListReference"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.AvailableValuesTarget = Value.TryReadValueFromJson(in element, ValueReadOptions.AssumeProperty | ValueReadOptions.AllowExclamationSuffix, null, ParsingServices, property);
+                if (property.AvailableValuesTarget == null)
+                {
+                    throw new JsonException(
+                        string.Format(Resources.JsonException_FailedToParseValue, "Property Reference", $"{property.FullName}.FileCrossRef")
+                    );
+                }
+
+                property.AvailableValuesTargetIsRequired = element.ValueKind == JsonValueKind.String && element.GetString()!.EndsWith("!", StringComparison.Ordinal);
+            }
+        }
+
+        // Required
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Required) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Required;
+            if (root.TryGetProperty("Required"u8, out element) && element.ValueKind is not JsonValueKind.False and not JsonValueKind.Null)
+            {
+                property.Required = this.ReadValue(in element, BooleanType.Instance, property, $"{property.FullName}.Required");
+            }
+        }
+
+        // DefaultValue
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.DefaultValue) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.DefaultValue;
+            if (root.TryGetProperty("DefaultValue"u8, out element))
+            {
+                property.DefaultValue = this.ReadValue(in element, property.Type, property, $"{property.FullName}.DefaultValue");
+            }
+            else if (property.Type is FlagType)
+            {
+                property.DefaultValue = Value.False;
+            }
+        }
+
+        // IncludedDefaultValue
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.IncludedDefaultValue) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.IncludedDefaultValue;
+            if (root.TryGetProperty("IncludedDefaultValue"u8, out element))
+            {
+                property.IncludedDefaultValue = this.ReadValue(in element, property.Type, property, $"{property.FullName}.IncludedDefaultValue");
+            }
+            else if (property.Type is FlagType or BooleanOrFlagType)
+            {
+                property.IncludedDefaultValue = Value.True;
+            }
+        }
+
+        // Minimum[Exclusive]
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Minimum) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Minimum;
+            if (root.TryGetProperty("Minimum"u8, out element))
+            {
+                property.Minimum = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.Minimum");
+            }
+            else if (root.TryGetProperty("MinimumExclusive"u8, out element))
+            {
+                property.Minimum = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.MinimumExclusive");
+                property.MinimumIsExclusive = true;
+            }
+        }
+
+        // Maximum[Exclusive]
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Maximum) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Maximum;
+            if (root.TryGetProperty("Maximum"u8, out element))
+            {
+                property.Maximum = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.Maximum");
+            }
+            else if (root.TryGetProperty("MaximumExclusive"u8, out element))
+            {
+                property.Maximum = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.MaximumExclusive");
+                property.MaximumIsExclusive = true;
+            }
+        }
+
+        // Except
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Except) == 0)
+        {
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Except;
+            if (root.TryGetProperty("Except"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                int exceptCt = element.GetArrayLength();
+                ImmutableArray<IValue>.Builder bldr = ImmutableArray.CreateBuilder<IValue>(exceptCt);
+                for (int i = 0; i < exceptCt; ++i)
+                {
+                    JsonElement except = element[i];
+                    bldr.Add(this.ReadValue(in except, property.Type, property, $"{property.FullName}.Except[{i}]"));
+                }
+
+                property.Exceptions = bldr.MoveToImmutableOrCopy();
+            }
+        }
+
+        ReadCommonProperties(property, in root, false);
+    }
+
+    /// <summary>
+    /// All properties in the second pass could rely on other properties.
+    /// </summary>
+    /// <remarks>Can be called multiple times without issue.</remarks>
+    private static void ReadBundleAssetFirstPass<T>(
         in JsonElement root,
         int index,
         string propertyList,
@@ -252,7 +327,7 @@ partial class SpecificationFileReader
 
         string type = element.GetString()!;
 
-        DatBundleAsset property = DatBundleAsset.Create(key, UnityObjectAssetType.Create(new QualifiedType(type, true)), owner, element);
+        DatBundleAsset property = DatBundleAsset.Create(key, UnityObjectAssetType.Create(new QualifiedType(type, true)), owner, root);
 
         property.IsImport = isImport;
 
@@ -289,118 +364,167 @@ partial class SpecificationFileReader
             }
         }
 
-        ReadCommonProperties(property, in root, owner, key, property.IsTemplate);
-
         owner.BundleAssetsBuilder!.Add(property);
     }
 
-    // common properties between bundle assets and normal properties
-    private void ReadCommonProperties(DatProperty property, in JsonElement root, IDatSpecificationObject owner, string key, bool isTemplateGroup)
+    private void ReadBundleAssetThirdPass(DatBundleAsset property)
     {
-        ReadAliases(property, in root, owner, key, isTemplateGroup);
+        JsonElement root = property.DataRoot;
+
+        if (root.ValueKind == JsonValueKind.Undefined)
+            return;
+
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException($"Expected object DataRoot, asset {property.Key} was {root.ValueKind}.");
+
+        ReadCommonProperties(property, in root, property.IsTemplate);
+    }
+
+    // common properties between bundle assets and normal properties
+    private void ReadCommonProperties(DatProperty property, in JsonElement root, bool isTemplateGroup)
+    {
+        TryReadAliases(property, in root, isTemplateGroup);
+
+        JsonElement element;
 
         // Description
-        if (root.TryGetProperty("Description"u8, out JsonElement element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Description) == 0)
         {
-            property.Description = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.Description");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Description;
+            if (root.TryGetProperty("Description"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.Description = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.Description");
+            }
         }
 
         // Markdown
-        if (root.TryGetProperty("Markdown"u8, out element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Markdown) == 0)
         {
-            property.MarkdownDescription = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.Markdown");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Markdown;
+            if (root.TryGetProperty("Markdown"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.MarkdownDescription = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.Markdown");
+            }
         }
 
         // Variable
-        if (root.TryGetProperty("Variable"u8, out element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Variable) == 0)
         {
-            property.Variable = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.Variable");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Variable;
+            if (root.TryGetProperty("Variable"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.Variable = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.Variable");
+            }
         }
 
         // Version
-        if (root.TryGetProperty("Version"u8, out element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Version) == 0)
         {
-            property.Version = this.ReadValue(in element, VersionType.Instance, property, $"{owner.FullName}.{key}.Version");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Version;
+            if (root.TryGetProperty("Version"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.Version = this.ReadValue(in element, VersionType.Instance, property, $"{property.FullName}.Version");
+            }
         }
 
         // Docs
-        if (root.TryGetProperty("Docs"u8, out element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Docs) == 0)
         {
-            property.Docs = this.ReadValue(in element, StringType.Instance, property, $"{owner.FullName}.{key}.Docs");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Docs;
+            if (root.TryGetProperty("Docs"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                property.Docs = this.ReadValue(in element, StringType.Instance, property, $"{property.FullName}.Docs");
+            }
         }
 
         // ExclusiveWith
-        if (root.TryGetProperty("ExclusiveWith"u8, out element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.ExclusiveWith) == 0)
         {
-            if (element.ValueKind == JsonValueKind.Object)
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.ExclusiveWith;
+            if (root.TryGetProperty("ExclusiveWith"u8, out element) && element.ValueKind != JsonValueKind.Null)
             {
-                if (!ExclusionCondition.TryReadFromJson(in element, property, Database, out IExclusionCondition? condition))
+                if (element.ValueKind == JsonValueKind.Object)
                 {
-                    throw new JsonException($"Failed to read exclusion condition from \"{owner.FullName}.{key}.ExclusiveWith\".");
-                }
-
-                property.ExclusionConditions = ImmutableArray.Create(condition);
-            }
-            else
-            {
-                int conditionCt = element.GetArrayLength();
-                ImmutableArray<IExclusionCondition>.Builder bldr = ImmutableArray.CreateBuilder<IExclusionCondition>(conditionCt);
-                for (int i = 0; i < conditionCt; ++i)
-                {
-                    JsonElement cond = element[i];
-                    if (!ExclusionCondition.TryReadFromJson(in cond, property, Database, out IExclusionCondition? condition))
+                    if (!ExclusionCondition.TryReadFromJson(in element, property, ParsingServices, out IExclusionCondition? condition))
                     {
-                        throw new JsonException($"Failed to read exclusion condition from \"{owner.FullName}.{key}.ExclusiveWith[{i}]\".");
+                        throw new JsonException($"Failed to read exclusion condition from \"{property.FullName}.ExclusiveWith\".");
                     }
 
-                    bldr.Add(condition);
+                    property.ExclusionConditions = ImmutableArray.Create(condition);
                 }
+                else
+                {
+                    int conditionCt = element.GetArrayLength();
+                    ImmutableArray<IExclusionCondition>.Builder bldr = ImmutableArray.CreateBuilder<IExclusionCondition>(conditionCt);
+                    for (int i = 0; i < conditionCt; ++i)
+                    {
+                        JsonElement cond = element[i];
+                        if (!ExclusionCondition.TryReadFromJson(in cond, property, ParsingServices, out IExclusionCondition? condition))
+                        {
+                            throw new JsonException($"Failed to read exclusion condition from \"{property.FullName}.ExclusiveWith[{i}]\".");
+                        }
 
-                property.ExclusionConditions = bldr.MoveToImmutableOrCopy();
+                        bldr.Add(condition);
+                    }
+
+                    property.ExclusionConditions = bldr.MoveToImmutableOrCopy();
+                }
             }
         }
 
         // InclusiveWith
-        if (root.TryGetProperty("InclusiveWith"u8, out element) && element.ValueKind != JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.InclusiveWith) == 0)
         {
-            if (element.ValueKind == JsonValueKind.Object)
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.InclusiveWith;
+            if (root.TryGetProperty("InclusiveWith"u8, out element) && element.ValueKind != JsonValueKind.Null)
             {
-                if (!InclusionCondition.TryReadFromJson(in element, property, Database, out IInclusionCondition? condition))
+                if (element.ValueKind == JsonValueKind.Object)
                 {
-                    throw new JsonException($"Failed to read exclusion condition from \"{owner.FullName}.{key}.InclusiveWith\".");
-                }
-
-                property.InclusionConditions = ImmutableArray.Create(condition);
-            }
-            else
-            {
-                int conditionCt = element.GetArrayLength();
-                ImmutableArray<IInclusionCondition>.Builder bldr = ImmutableArray.CreateBuilder<IInclusionCondition>(conditionCt);
-                for (int i = 0; i < conditionCt; ++i)
-                {
-                    JsonElement cond = element[i];
-                    if (!InclusionCondition.TryReadFromJson(in cond, property, Database, out IInclusionCondition? condition))
+                    if (!InclusionCondition.TryReadFromJson(in element, property, ParsingServices, out IInclusionCondition? condition))
                     {
-                        throw new JsonException($"Failed to read exclusion condition from \"{owner.FullName}.{key}.InclusiveWith[{i}]\".");
+                        throw new JsonException($"Failed to read exclusion condition from \"{property.FullName}.InclusiveWith\".");
                     }
 
-                    bldr.Add(condition);
+                    property.InclusionConditions = ImmutableArray.Create(condition);
                 }
+                else
+                {
+                    int conditionCt = element.GetArrayLength();
+                    ImmutableArray<IInclusionCondition>.Builder bldr = ImmutableArray.CreateBuilder<IInclusionCondition>(conditionCt);
+                    for (int i = 0; i < conditionCt; ++i)
+                    {
+                        JsonElement cond = element[i];
+                        if (!InclusionCondition.TryReadFromJson(in cond, property, ParsingServices, out IInclusionCondition? condition))
+                        {
+                            throw new JsonException($"Failed to read exclusion condition from \"{property.FullName}.InclusiveWith[{i}]\".");
+                        }
 
-                property.InclusionConditions = bldr.MoveToImmutableOrCopy();
+                        bldr.Add(condition);
+                    }
+
+                    property.InclusionConditions = bldr.MoveToImmutableOrCopy();
+                }
             }
         }
 
         // Deprecated
-        if (root.TryGetProperty("Deprecated"u8, out element) && element.ValueKind is not JsonValueKind.False and not JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Deprecated) == 0)
         {
-            property.Deprecated = this.ReadValue(in element, BooleanType.Instance, property, $"{owner.FullName}.{key}.Deprecated");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Deprecated;
+            if (root.TryGetProperty("Deprecated"u8, out element) && element.ValueKind is not JsonValueKind.False and not JsonValueKind.Null)
+            {
+                property.Deprecated = this.ReadValue(in element, BooleanType.Instance, property, $"{property.FullName}.Deprecated");
+            }
         }
 
         // Experimental
-        if (root.TryGetProperty("Experimental"u8, out element) && element.ValueKind is not JsonValueKind.False and not JsonValueKind.Null)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Experimental) == 0)
         {
-            property.Experimental = this.ReadValue(in element, BooleanType.Instance, property, $"{owner.FullName}.{key}.Experimental");
+            property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Experimental;
+            if (root.TryGetProperty("Experimental"u8, out element) && element.ValueKind is not JsonValueKind.False and not JsonValueKind.Null)
+            {
+                property.Experimental = this.ReadValue(in element, BooleanType.Instance, property, $"{property.FullName}.Experimental");
+            }
         }
     }
 
@@ -437,8 +561,13 @@ partial class SpecificationFileReader
         return key;
     }
 
-    private void ReadAliases(DatProperty property, in JsonElement root, IDatSpecificationObject owner, string key, bool isTemplateGroup)
+    private void TryReadAliases(DatProperty property, in JsonElement root, bool isTemplateGroup)
     {
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Aliases) == 0)
+            return;
+
+        property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Aliases;
+
         LegacyExpansionFilter filter = LegacyExpansionFilter.Either;
 
         // Keys
@@ -447,7 +576,7 @@ partial class SpecificationFileReader
             if (!Enum.TryParse(element.GetString(), out filter))
             {
                 throw new JsonException(
-                    string.Format(Resources.JsonException_FailedToParseEnum, nameof(LegacyExpansionFilter), element.GetString(), $"{owner.FullName}.{key}.KeyLegacyExpansionFilter")
+                    string.Format(Resources.JsonException_FailedToParseEnum, nameof(LegacyExpansionFilter), element.GetString(), $"{property.FullName}.KeyLegacyExpansionFilter")
                 );
             }
         }
@@ -455,10 +584,10 @@ partial class SpecificationFileReader
 
         if (root.TryGetProperty("KeyCondition"u8, out element))
         {
-            if (!Conditions.TryReadComplexOrBasicConditionFromJson(in element, Database, property, out keyCondition))
+            if (!Conditions.TryReadComplexOrBasicConditionFromJson(in element, ParsingServices, property, out keyCondition))
             {
                 throw new JsonException(
-                    string.Format(Resources.JsonException_FailedToParseValue, "complex/basic condition", $"{owner.FullName}.{key}.KeyCondition")
+                    string.Format(Resources.JsonException_FailedToParseValue, "complex/basic condition", $"{property.FullName}.KeyCondition")
                 );
             }
         }
@@ -470,16 +599,16 @@ partial class SpecificationFileReader
             DatPropertyKey? singleAlias = null;
             if (root.TryGetProperty("Alias"u8, out singleAliasElement) && singleAliasElement.ValueKind != JsonValueKind.Null)
             {
-                singleAlias = ReadAlias(in singleAliasElement, owner, property, key, -1);
+                singleAlias = ReadAlias(in singleAliasElement, property, -1);
             }
 
             ImmutableArray<DatPropertyKey>.Builder b = ImmutableArray.CreateBuilder<DatPropertyKey>(aliasCount + 1 + (singleAlias != null ? 1 : 0));
-            b.Add(isTemplateGroup ? new DatTemplatePropertyKey(key, filter, keyCondition) : new DatPropertyKey(key, filter, keyCondition));
+            b.Add(isTemplateGroup ? new DatTemplatePropertyKey(property.Key, filter, keyCondition) : new DatPropertyKey(property.Key, filter, keyCondition));
 
             for (int i = 0; i < aliasCount; ++i)
             {
                 JsonElement aliasObj = element[i];
-                b.Add(ReadAlias(in aliasObj, owner, property, key, i));
+                b.Add(ReadAlias(in aliasObj, property, i));
             }
 
             if (singleAlias != null)
@@ -489,15 +618,15 @@ partial class SpecificationFileReader
         }
         else if (root.TryGetProperty("Alias"u8, out singleAliasElement) && singleAliasElement.ValueKind != JsonValueKind.Null)
         {
-            DatPropertyKey singleAlias = ReadAlias(in singleAliasElement, owner, property, key, -1);
+            DatPropertyKey singleAlias = ReadAlias(in singleAliasElement, property, -1);
             property.Keys = ImmutableArray.Create(
-                isTemplateGroup ? new DatTemplatePropertyKey(key, filter, keyCondition) : new DatPropertyKey(key, filter, keyCondition),
+                isTemplateGroup ? new DatTemplatePropertyKey(property.Key, filter, keyCondition) : new DatPropertyKey(property.Key, filter, keyCondition),
                 singleAlias
             );
         }
         else if (filter != LegacyExpansionFilter.Either || keyCondition != null || isTemplateGroup)
         {
-            property.Keys = ImmutableArray.Create(isTemplateGroup ? new DatTemplatePropertyKey(key, filter, keyCondition) : new DatPropertyKey(key, filter, keyCondition));
+            property.Keys = ImmutableArray.Create(isTemplateGroup ? new DatTemplatePropertyKey(property.Key, filter, keyCondition) : new DatPropertyKey(property.Key, filter, keyCondition));
         }
         else
         {
@@ -505,7 +634,7 @@ partial class SpecificationFileReader
         }
     }
 
-    private DatPropertyKey ReadAlias(in JsonElement aliasObj, IDatSpecificationObject owner, DatProperty property, string key, int i)
+    private DatPropertyKey ReadAlias(in JsonElement aliasObj, DatProperty property, int i)
     {
         string? alias = null;
         IValue<bool>? aliasCondition = null;
@@ -531,20 +660,20 @@ partial class SpecificationFileReader
                                 Resources.JsonException_FailedToParseEnum,
                                 nameof(LegacyExpansionFilter),
                                 aliasElement.GetString(),
-                                i == -1 ? $"{owner.FullName}.{key}.Alias.LegacyExpansionFilter" : $"{owner.FullName}.{key}.Aliases[{i}].LegacyExpansionFilter")
+                                i == -1 ? $"{property.FullName}.Alias.LegacyExpansionFilter" : $"{property.FullName}.Aliases[{i}].LegacyExpansionFilter")
                         );
                     }
                 }
 
                 if (aliasObj.TryGetProperty("Condition"u8, out aliasElement))
                 {
-                    if (!Conditions.TryReadComplexOrBasicConditionFromJson(in aliasElement, Database, property, out aliasCondition))
+                    if (!Conditions.TryReadComplexOrBasicConditionFromJson(in aliasElement, ParsingServices, property, out aliasCondition))
                     {
                         throw new JsonException(
                             string.Format(
                                 Resources.JsonException_FailedToParseValue,
                                 "Complex or Basic Condition",
-                                i == -1 ? $"{owner.FullName}.{key}.Alias.Condition" : $"{owner.FullName}.{key}.Aliases[{i}].Condition")
+                                i == -1 ? $"{property.FullName}.Alias.Condition" : $"{property.FullName}.Aliases[{i}].Condition")
                         );
                     }
                 }
@@ -554,7 +683,7 @@ partial class SpecificationFileReader
         if (string.IsNullOrEmpty(alias))
         {
             throw new JsonException(
-                string.Format(Resources.JsonException_PropertyKeyMissing, $"{owner.FullName}.{key}.Aliases[{i}]")
+                string.Format(Resources.JsonException_PropertyKeyMissing, $"{property.FullName}.Aliases[{i}]")
             );
         }
 
@@ -620,7 +749,7 @@ partial class SpecificationFileReader
                     return file;
                 }
 
-                IType? newType = GetOrReadType(file, type);
+                IType? newType = GetOrReadType(file, type, needsSecondPass: false);
                 if (newType is DatType dt)
                 {
                     return dt;
@@ -656,7 +785,7 @@ partial class SpecificationFileReader
         ValueReadOptions options = ValueReadOptions.Default
     ) where TDataRefReadContext : IDataRefReadContext?
     {
-        if (Value.TryReadValueFromJson(in root, options, valueType, Database, readObject, ref dataRefContext) is { } value)
+        if (Value.TryReadValueFromJson(in root, options, valueType, ParsingServices, readObject, ref dataRefContext) is { } value)
         {
             return value;
         }
@@ -674,7 +803,7 @@ partial class SpecificationFileReader
     ) where TValue : IEquatable<TValue>
       where TDataRefReadContext : IDataRefReadContext?
     {
-        if (Value.TryReadValueFromJson(in root, options, valueType, Database, readObject, ref dataRefContext) is { } value)
+        if (Value.TryReadValueFromJson(in root, options, valueType, ParsingServices, readObject, ref dataRefContext) is { } value)
         {
             return value;
         }
@@ -699,7 +828,7 @@ partial class SpecificationFileReader
         {
             JsonElement caseObj = root[i];
             DataRefs.NilDataRefContext c;
-            if (SwitchCase.TryReadSwitchCase(switchType, Database, owner, in caseObj, ref c) is not { } sw)
+            if (SwitchCase.TryRead(switchType, ParsingServices, owner, in caseObj, ref c) is not { } sw)
             {
                 throw new JsonException(string.Format(Resources.JsonException_FailedToReadValue, "Type", $"{owner.FullName}.{key}.Type[{i}]"));
             }
@@ -762,4 +891,27 @@ partial class SpecificationFileReader
             localizationIndex += props.Length;
         }
     }
+}
+
+[Flags]
+internal enum DatPropertySpecificationReadProperties : uint
+{
+    FileCrossRef = 1 << 0,
+    ListReference = 1 << 1,
+    Required = 1 << 2,
+    DefaultValue = 1 << 3,
+    IncludedDefaultValue = 1 << 4,
+    Minimum = 1 << 5,
+    Maximum = 1 << 6,
+    Except = 1 << 7,
+    Description = 1 << 8,
+    Markdown = 1 << 9,
+    Variable = 1 << 10,
+    Version = 1 << 11,
+    Docs = 1 << 12,
+    ExclusiveWith = 1 << 13,
+    InclusiveWith = 1 << 14,
+    Deprecated = 1 << 15,
+    Experimental = 1 << 16,
+    Aliases = 1 << 17
 }

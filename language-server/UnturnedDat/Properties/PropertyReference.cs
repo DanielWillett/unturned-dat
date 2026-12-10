@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -96,20 +97,32 @@ public struct PropertyReference : IEquatable<PropertyReference>
     }
 
     /// <summary>
-    /// Creates a <see cref="ISpecDynamicValue"/> referencing this property.
+    /// Creates a <see cref="IPropertyReferenceValue"/> referencing this property.
     /// </summary>
-    /// <param name="database">The asset database to be associated with this property reference value.</param>
-    public readonly IPropertyReferenceValue CreateValue(DatProperty owner, IAssetSpecDatabase database)
+    /// <param name="services">The service provider for the parsing services.</param>
+    /// <exception cref="InvalidOperationException">Property not found.</exception>
+    public IPropertyReferenceValue CreateValue(DatProperty owner, IParsingServices services)
     {
         if (IsCrossReference)
         {
             return new CrossedPropertyReferenceValue(in this, owner);
         }
 
-        return new LocalPropertyReferenceValue(in this, owner, database);
+        FileEvaluationContext ctx = new FileEvaluationContext(services, null!);
+        if (!TryGetProperty(owner, ref ctx, out DatProperty? property))
+        {
+            throw new InvalidOperationException($"Unable to find property referenced by \"{ToString()}\".");
+        }
+
+        return new LocalPropertyReferenceValue(in this, owner, property);
     }
 
-    public readonly IPropertyReferenceValue<TValue> CreateValue<TValue>(IType<TValue> type, DatProperty owner, IAssetSpecDatabase database)
+    /// <summary>
+    /// Creates a <see cref="IPropertyReferenceValue{TValue}"/> referencing this property.
+    /// </summary>
+    /// <param name="services">The service provider for the parsing services.</param>
+    /// <exception cref="InvalidOperationException">Property not found.</exception>
+    public IPropertyReferenceValue<TValue> CreateValue<TValue>(IType<TValue> type, DatProperty owner, IParsingServices services)
         where TValue : IEquatable<TValue>
     {
         if (IsCrossReference)
@@ -117,7 +130,13 @@ public struct PropertyReference : IEquatable<PropertyReference>
             return new CrossedPropertyReferenceValue<TValue>(in this, owner, type);
         }
 
-        return new PropertyReferenceValue<TValue>(in this, owner, database, type);
+        FileEvaluationContext ctx = new FileEvaluationContext(services, null!);
+        if (!TryGetProperty(owner, ref ctx, out DatProperty? property))
+        {
+            throw new InvalidOperationException($"Unable to find property referenced by \"{ToString()}\".");
+        }
+
+        return new PropertyReferenceValue<TValue>(in this, owner, property, type);
     }
 
     /// <summary>
@@ -347,7 +366,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
         if (TypeName == null && specifier.Length == 0)
             return propertyName;
 
-        return $"{specifier}{TypeName}{propertyName}";
+        return $"{specifier}{TypeName}::{propertyName}";
     }
 
     /// <summary>
@@ -464,12 +483,15 @@ public struct PropertyReference : IEquatable<PropertyReference>
         if (context is not SpecPropertyContext.BundleAsset and not SpecPropertyContext.Localization and not SpecPropertyContext.Property)
             context = owner.Context;
 
-        if (!objectOwner.TryFindProperty(PropertyName, context, out property))
+        if (!objectOwner.TryFindProperty(PropertyName, ctx.Services.Database, context, out property))
         {
             return false;
         }
 
-        Breadcrumbs.ResolveFromPropertyRef(IsCrossReference ? objectOwner : owner.Owner, ref ctx);
+        if (ctx.File != null)
+        {
+            Breadcrumbs.ResolveFromPropertyRef(IsCrossReference ? objectOwner : owner.Owner, ref ctx);
+        }
         return true;
     }
 

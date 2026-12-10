@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
 using System.Text.Json;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Values;
@@ -21,6 +22,11 @@ public interface IDatSpecificationReadContext
     /// The database being read into. Note that only some information will be available at this time.
     /// </summary>
     IAssetSpecDatabase Database { get; }
+
+    /// <summary>
+    /// Service provider for all parsing services.
+    /// </summary>
+    IParsingServices ParsingServices { get; }
 
     /// <summary>
     /// Allows readers to create loggers to log non-critical errors.
@@ -71,6 +77,11 @@ public interface IDatSpecificationReadContext
         ValueReadOptions options = ValueReadOptions.Default
     ) where TValue : IEquatable<TValue>
       where TDataRefReadContext : IDataRefReadContext?;
+
+    /// <summary>
+    /// Should be called on any properties that were read during the database initialization.
+    /// </summary>
+    void PrepareUnfinalizedProperty(DatProperty property);
 }
 
 public static class DatSpecificationReadContextExtensions

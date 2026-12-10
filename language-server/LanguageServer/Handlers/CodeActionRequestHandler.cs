@@ -58,7 +58,6 @@ internal class CodeActionRequestHandler : CodeActionHandlerBase
 
     private CommandOrCodeActionContainer GetCodeActions(CodeActionParams request, CancellationToken token)
     {
-        //Debugger.Launch();
         List<IPerPropertyCodeFix> perPropertyFixes = new List<IPerPropertyCodeFix>((int)(_codeFixes.All.Count * 0.75));
         List<ICodeFix> otherFixes = new List<ICodeFix>((int)(_codeFixes.All.Count * 0.75));
 

@@ -17,10 +17,22 @@
 
 using namespace ATL;
 
+#define UDAT_FILE_TYPE_FALLBACK 0
+#define UDAT_FILE_TYPE_ASSET 1
+#define UDAT_FILE_TYPE_PROJECT 2
+#define UDAT_FILE_TYPE_ORDERFILE 3
+#define UDAT_FILE_TYPE_LOCALIZATION 4
+#define UDAT_FILE_TYPE_SERVER_CONFIG 5
+#define UDAT_FILE_TYPE_MASTERBUNDLE_DAT 6
+
+#define UDAT_ICON_LOGO 0
+#define UDAT_ICON_CURLY_BRACKETS 1
+#define UDAT_ICON_LOCALIZATION 2
+#define UDAT_ICON_SQUARE_BRACKETS 3
 
 // CUnturnedDatIconHandler
 
-class ATL_NO_VTABLE CUnturnedDatIconHandler :
+class ATL_NO_VTABLE __declspec(uuid("{4e7807f2-0487-45c5-80a9-e71f7a986bfe}")) CUnturnedDatIconHandler :
 	public CComObjectRootEx<CComSingleThreadModel>,
 	public CComCoClass<CUnturnedDatIconHandler, &CLSID_IconHandler>,
 	public IPersistFile,
@@ -67,6 +79,7 @@ private:
 	HRESULT __stdcall Extract(PCWSTR pszFile, UINT nIconIndex, HICON* phiconLarge, HICON* phiconSmall, UINT nIconSize) override;
 
 	WCHAR s_ModulePath[MAX_PATH]{ };
+	int fileType;
 };
 
 OBJECT_ENTRY_AUTO(__uuidof(IconHandler), CUnturnedDatIconHandler)

@@ -34,7 +34,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
     /// <summary><c>Master_Bundle_Override</c></summary>
     private readonly string? _masterBundleName;
 
-    // cache limits effective asset version to 5 bits (max 31)
+    // cache limits effective asset version to 4 bits (max 15)
     // [legacy asset bundle][is default bundle][is cached][consolidate shaders][reservedx4][asset versionx12][effective asset versionx12]
     private int _bundleFlags;
 
@@ -128,6 +128,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         Calibers = fileRef.Calibers;
         BladeIds = fileRef.BladeIds;
         _masterBundleName = fileRef.MasterBundleOverride;
+        _bundlePathIncludeFilename = (fileRef.Flags & 32768) != 0;
 
         if (!Unsafe.IsNullRef(ref lclFileRef))
         {
@@ -1557,6 +1558,24 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         FriendlyName = null;
     }
 
+    internal void UpdateLocalizationFile(IWorkspaceFile openedFile)
+    {
+        if (!AssetCategory.HasFriendlyName(Category))
+        {
+            ResetLocalizationProperties();
+            return;
+        }
+
+        string? localPath = LocalizationFilePath;
+        LocalizationEffectiveDate = FileHelper.GetLastWriteTimeUTCSafe(localPath, DateTime.MinValue);
+
+        ISourceFile srcFile = openedFile.SourceFile;
+        lock (srcFile.TreeSync)
+        {
+            FriendlyName = srcFile.TryGetPropertyValue("Name", out IValueSourceNode? valueNode) ? valueNode.Value : null;
+        }
+    }
+
     internal void UpdateLocalizationFile()
     {
         if (!AssetCategory.HasFriendlyName(Category))
@@ -1574,7 +1593,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
 
         LocalizationEffectiveDate = FileHelper.GetLastWriteTimeUTCSafe(localPath, DateTime.MinValue);
         string localizationFileContents;
-        using (FileStream fs = new FileStream(localPath, FileMode.Open, FileAccess.Read, FileShare.Read, 256, FileOptions.SequentialScan))
+        using (FileStream fs = new FileStream(localPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 256, FileOptions.SequentialScan))
         using (StreamReader sr = new StreamReader(fs, Encoding.UTF8, true, 256, true))
         {
             localizationFileContents = sr.ReadToEnd();
@@ -1663,7 +1682,8 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
            ((uint)Category & 0b1111)
          | ((_bundleFlags & 8) != 0 ? 256u : 0u)
          | ((_bundleFlags & 1) != 0 ? 1024u : 0u)
-         | (((uint)AssetBundleVersion & 0b11111) << 11)
+         | (((uint)AssetBundleVersion & 0b1111) << 11)
+         | (_bundlePathIncludeFilename ? 32768u : 0u)
        );
     }
 

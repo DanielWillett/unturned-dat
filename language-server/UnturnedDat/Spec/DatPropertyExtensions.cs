@@ -23,9 +23,9 @@ public static class DatPropertyExtensions
     /// <param name="key">The exact key of the property. This method does not match aliases.</param>
     /// <param name="bundleAsset">The found bundle asset.</param>
     /// <returns>Whether or not the bundle asset was found.</returns>
-    public static bool TryFindBundleAsset(this DatTypeWithProperties type, ReadOnlySpan<char> key, [NotNullWhen(true)] out DatBundleAsset? bundleAsset)
+    public static bool TryFindBundleAsset(this DatTypeWithProperties type, IAssetSpecDatabase database, ReadOnlySpan<char> key, [NotNullWhen(true)] out DatBundleAsset? bundleAsset)
     {
-        if (type.TryFindProperty(key, SpecPropertyContext.BundleAsset, out DatProperty? property))
+        if (type.TryFindProperty(key, database, SpecPropertyContext.BundleAsset, out DatProperty? property))
         {
             bundleAsset = (DatBundleAsset)property;
             return true;
@@ -43,7 +43,12 @@ public static class DatPropertyExtensions
     /// <param name="context">The context to search for the property. Must be <see cref="SpecPropertyContext.Property"/>, <see cref="SpecPropertyContext.Localization"/>, or <see cref="SpecPropertyContext.BundleAsset"/>.</param>
     /// <param name="property">The found property or bundle asset.</param>
     /// <returns>Whether or not the property was found.</returns>
-    public static bool TryFindProperty(this DatTypeWithProperties type, ReadOnlySpan<char> key, SpecPropertyContext context, [NotNullWhen(true)] out DatProperty? property)
+    public static bool TryFindProperty(
+        this DatTypeWithProperties type,
+        ReadOnlySpan<char> key,
+        IAssetSpecDatabase database,
+        SpecPropertyContext context,
+        [NotNullWhen(true)] out DatProperty? property)
     {
         int propListCode = context switch
         {
@@ -117,6 +122,7 @@ public static class DatPropertyExtensions
                         if (!key.Equals(prop.Key, StringComparison.OrdinalIgnoreCase))
                             continue;
 
+                        database.ReadContext.PrepareUnfinalizedProperty(prop);
                         property = prop;
                         return true;
                     }
@@ -130,6 +136,7 @@ public static class DatPropertyExtensions
                     if (!key.Equals(prop.Key, StringComparison.OrdinalIgnoreCase))
                         continue;
 
+                    database.ReadContext.PrepareUnfinalizedProperty(prop);
                     property = prop;
                     return true;
                 }
@@ -230,17 +237,18 @@ public static class DatPropertyExtensions
     /// </summary>
     /// <param name="property">The property to evaluate.</param>
     /// <param name="ctx">Workspace context for the operation.</param>
-    public static bool IsExcluded(this DatProperty property, ref FileEvaluationContext ctx)
+    public static bool IsExcluded(this DatProperty property, ref FileEvaluationContext ctx, out bool isInconclusive)
     {
         if (property.Context == SpecPropertyContext.BundleAsset)
         {
             IBundleProxy bndl = ctx.File.WorkspaceFile.Bundle;
             if (property is DatBundleAsset asset)
-                return bndl.GetCorrespondingAsset(asset, ref ctx) == null;
+                return bndl.GetCorrespondingAsset(asset, ref ctx, out isInconclusive) == null;
 
-            return bndl.GetCorrespondingAsset(property.Key, property.Type, ref ctx) == null;
+            return bndl.GetCorrespondingAsset(property.Key, property.Type, ref ctx, out isInconclusive) == null;
         }
 
+        isInconclusive = false;
         return !ctx.File.TryGetProperty(property, ref ctx, out _);
     }
 
@@ -267,8 +275,18 @@ public static class DatPropertyExtensions
     /// <param name="property">The property to evaluate.</param>
     /// <param name="requireValue">Whether or not a valid value must also be present to be considered included.</param>
     /// <param name="ctx">Workspace context for the operation.</param>
-    public static unsafe bool IsIncluded(this DatProperty property, bool requireValue, ref FileEvaluationContext ctx, string? baseKey = null)
+    public static unsafe bool IsIncluded(this DatProperty property, bool requireValue, ref FileEvaluationContext ctx, out bool isInconclusive, string? baseKey = null)
     {
+        if (property.Context == SpecPropertyContext.BundleAsset)
+        {
+            IBundleProxy bndl = ctx.File.WorkspaceFile.Bundle;
+            if (property is DatBundleAsset asset)
+                return bndl.GetCorrespondingAsset(asset, ref ctx, out isInconclusive) != null;
+
+            return bndl.GetCorrespondingAsset(property.Key, property.Type, ref ctx, out isInconclusive) != null;
+        }
+
+        isInconclusive = false;
         if (!ctx.File.TryGetProperty(property, ref ctx, out IPropertySourceNode? propertyNode))
         {
             return false;

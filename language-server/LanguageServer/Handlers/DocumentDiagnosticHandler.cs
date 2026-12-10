@@ -66,7 +66,6 @@ internal class DocumentDiagnosticHandler : DocumentDiagnosticHandlerBase
             Items = new Container<Diagnostic>()
         };
 
-        //Debugger.Launch();
         //_logger.LogInformation("Document diagnostic pull request received.");
         //
         //if (!_fileTracker.Files.TryGetValue(request.TextDocument.Uri, out OpenedFile? file))

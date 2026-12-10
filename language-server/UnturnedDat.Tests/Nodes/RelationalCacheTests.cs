@@ -18,12 +18,13 @@ public class RelationalCacheTests
         ILoggerFactory loggerFactory = LoggerFactory.Create(l => l.AddSimpleConsole());
         IAssetSpecDatabase database = AssetSpecDatabase.FromOffline(loggerFactory: loggerFactory);
 
+        StaticSourceFileWorkspaceEnvironment env = new StaticSourceFileWorkspaceEnvironment(false, new Lazy<IParsingServices>(() => _parsingServices));
         _parsingServices = new ParsingServiceProvider(
             database,
             loggerFactory,
-            new StaticSourceFileWorkspaceEnvironment(false, new Lazy<IParsingServices>(() => _parsingServices)),
+            env,
             database.UnturnedInstallDirectory,
-            new InstallationEnvironment(database, loggerFactory),
+            new InstallationEnvironment(database, loggerFactory, env),
             new NilProjectFileProvider(database)
         );
 

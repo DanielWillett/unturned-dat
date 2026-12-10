@@ -93,6 +93,11 @@ public static class ValueExtensions
     extension(IValue? value)
     {
         /// <summary>
+        /// Determines whether or not a value is inconclusive, meaning it's value was unable to be reliably calculated for some reason.
+        /// </summary>
+        public bool IsInconclusive => value is IInconclusiveValue;
+
+        /// <summary>
         /// Attempts to invoke <see cref="IGenericVisitor.Accept"/> on the current value without context.
         /// </summary>
         /// <remarks>If the value is <see langword="null"/>, the visitor will be invoked using a <see langword="null"/> <see cref="string"/> value.</remarks>
@@ -236,6 +241,39 @@ public static class ValueExtensions
             }
 
             return optional;
+        }
+
+        /// <summary>
+        /// Gets the <see cref="IType"/> representing a value, or <see langword="null"/> if it doesn't have one.
+        /// </summary>
+        /// <remarks>Only works on concrete values.</remarks>
+        public IType? GetValueType()
+        {
+            if (value == null)
+                return null;
+
+            TypeVisitor v;
+            v.Type = null;
+            value.VisitConcreteValue(ref v);
+
+            if (v.Type == null)
+            {
+                if (value is IPropertyReferenceValue propRef)
+                {
+                    propRef.Property.Type.TryGetConcreteType(out v.Type);
+                }
+            }
+
+            return v.Type;
+        }
+    }
+
+    private struct TypeVisitor : IValueVisitor
+    {
+        public IType? Type;
+        public void Accept<TValue>(IType<TValue> type, Optional<TValue> value) where TValue : IEquatable<TValue>
+        {
+            Type = type;
         }
     }
 

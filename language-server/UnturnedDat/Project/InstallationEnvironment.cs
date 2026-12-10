@@ -46,6 +46,7 @@ public class InstallationEnvironment : IDisposable
     internal readonly TfmLock AssetBundleLock = new TfmLock();
 
     private readonly IAssetSpecDatabase _database;
+    private readonly IWorkspaceEnvironment _workspaceEnvironment;
     private readonly List<SourceDirectory> _sourceDirs;
     private readonly Action<string, string> _logAction;
     private int _previousCount = 112;
@@ -163,7 +164,9 @@ public class InstallationEnvironment : IDisposable
 
 
     internal AssetsManager? AssetBundleManager;
+#nullable disable
     internal InstallationEnvironmentAssetBundleCache BundleCache;
+#nullable restore
 
     protected readonly ILogger Logger;
 
@@ -193,9 +196,34 @@ public class InstallationEnvironment : IDisposable
         }
     }
 
-    public InstallationEnvironment(IAssetSpecDatabase database, ILoggerFactory loggerFactory, params string[] sourceDirectories)
+    /// <summary>
+    /// Whether or not bundles should ever be loaded.
+    /// </summary>
+    public bool BundleFeaturesEnabled
+    {
+        get;
+        protected set
+        {
+            lock (AssetBundleLock)
+            {
+                if (field == value)
+                    return;
+
+                field = value;
+                if (!value)
+                    UnloadAllBundles();
+            }
+        }
+    }
+
+    public InstallationEnvironment(
+        IAssetSpecDatabase database,
+        ILoggerFactory loggerFactory,
+        IWorkspaceEnvironment workspaceEnvironment,
+        params string[] sourceDirectories)
     {
         _database = database;
+        _workspaceEnvironment = workspaceEnvironment;
         _sourceDirs = new List<SourceDirectory>();
 
         AssetBundleManager = new AssetsManager
@@ -230,6 +258,13 @@ public class InstallationEnvironment : IDisposable
         {
             AddSearchableDirectory(dir);
         }
+
+        if (workspaceEnvironment is StaticSourceFileWorkspaceEnvironment staticEnvironment)
+        {
+            staticEnvironment.SetInstallationEnvironment(this);
+        }
+
+        BundleFeaturesEnabled = true;
     }
 
     public void ForEachFileWithCaliber(ushort caliber, Action<DiscoveredDatFile> action)
@@ -684,7 +719,7 @@ public class InstallationEnvironment : IDisposable
                 }
                 else if (string.Equals(file.LocalizationFilePath, fullName, OSPathHelper.PathComparison))
                 {
-                    file.UpdateLocalizationFile();
+                    UpdateLocalizationFile(file);
                 }
             }
 
@@ -696,6 +731,21 @@ public class InstallationEnvironment : IDisposable
             {
                 AddFile(newFile);
             }
+        }
+    }
+
+    private void UpdateLocalizationFile(DiscoveredDatFile file)
+    {
+        if (string.IsNullOrEmpty(file.LocalizationFilePath))
+            return;
+
+        if (_workspaceEnvironment.TryGetOpenedFile(file.LocalizationFilePath) is { } openedFile)
+        {
+            file.UpdateLocalizationFile(openedFile);
+        }
+        else
+        {
+            file.UpdateLocalizationFile();
         }
     }
 
@@ -754,7 +804,7 @@ public class InstallationEnvironment : IDisposable
                     }
                     else if (file.LocalizationFilePath != null && OSPathHelper.Contains(fullName, file.LocalizationFilePath))
                     {
-                        file.UpdateLocalizationFile();
+                        UpdateLocalizationFile(file);
                     }
                 }
             }
@@ -768,7 +818,7 @@ public class InstallationEnvironment : IDisposable
                     }
                     else if (string.Equals(file.LocalizationFilePath, fullName, OSPathHelper.PathComparison))
                     {
-                        file.UpdateLocalizationFile();
+                        UpdateLocalizationFile(file);
                     }
                 }
             }
@@ -874,7 +924,7 @@ public class InstallationEnvironment : IDisposable
             }
             else if (string.Equals(file.LocalizationFilePath, oldFullName, OSPathHelper.PathComparison))
             {
-                file.UpdateLocalizationFile();
+                UpdateLocalizationFile(file);
             }
         }
 
@@ -2002,10 +2052,30 @@ public class InstallationEnvironment : IDisposable
         watcher.Renamed -= FileWatcherFileRenamed;
     }
 
+    internal void UnloadAllBundles()
+    {
+        lock (AssetBundleLock)
+        {
+            foreach (DiscoveredBundle mb in _masterBundles)
+            {
+                mb.UnloadFileLocked();
+            }
+
+            for (DiscoveredDatFile? file = _head; file != null; file = file.Next)
+            {
+                file.LegacyBundle?.UnloadFileLocked();
+            }
+        }
+
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
+    }
+
     protected virtual void Dispose(bool disposing)
     {
         ClearSearchableDirectories();
         Interlocked.Exchange(ref AssetBundleManager, null)?.UnloadAll(true);
+        // ReSharper disable once ConstantConditionalAccessQualifier
+        Interlocked.Exchange(ref BundleCache, null)?.Dispose();
     }
 
     ~InstallationEnvironment()

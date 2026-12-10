@@ -12,7 +12,8 @@
             "DefaultValue": false,
             "Description": "Should fog configured in the lighting be overridden?",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "overrideFog"
+            "Variable": "overrideFog",
+            "Rarity": 2
         },
         {
             "Key": "Override_Atmospheric_Fog",
@@ -33,7 +34,8 @@
                         "Comparand": true
                     }
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Override_Cloud_Colors",
@@ -41,7 +43,8 @@
             "DefaultValue": false,
             "Description": "Should this weather affect cloud colors?",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "overrideCloudColors"
+            "Variable": "overrideCloudColors",
+            "Rarity": 2
         },
         {
             "Key": "Shadow_Strength_Multiplier",
@@ -50,7 +53,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "Directional light shadow strength multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "shadowStrengthMultiplier"
+            "Variable": "shadowStrengthMultiplier",
+            "Rarity": 2
         },
         {
             "Key": "Fog_Blend_Exponent",
@@ -66,7 +70,8 @@
                     "Key": "Override_Fog",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Cloud_Blend_Exponent",
@@ -82,7 +87,8 @@
                     "Key": "Override_Cloud_Colors",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Wind_Main",
@@ -90,7 +96,8 @@
             "DefaultValue": 0.0,
             "Description": "Wind zone windMain value. Will be replaced by more configurable game-specific wind eventually.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "windMain"
+            "Variable": "windMain",
+            "Rarity": 2
         },
         {
             "Key": "Stamina_Per_Second",
@@ -98,7 +105,8 @@
             "DefaultValue": 0.0,
             "Description": "Player stamina increase or decrease applied per second for all players influenced by this weather, fading in as the weather activates.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "staminaPerSecond"
+            "Variable": "staminaPerSecond",
+            "Rarity": 15
         },
         {
             "Key": "Health_Per_Second",
@@ -106,7 +114,8 @@
             "DefaultValue": 0.0,
             "Description": "Player health increase or decrease applied per second for all players influenced by this weather, fading in as the weather activates.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "healthPerSecond"
+            "Variable": "healthPerSecond",
+            "Rarity": 25
         },
         {
             "Key": "Food_Per_Second",
@@ -114,7 +123,8 @@
             "DefaultValue": 0.0,
             "Description": "Player food increase or decrease applied per second for all players influenced by this weather, fading in as the weather activates.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "foodPerSecond"
+            "Variable": "foodPerSecond",
+            "Rarity": 20
         },
         {
             "Key": "Water_Per_Second",
@@ -122,7 +132,8 @@
             "DefaultValue": 0.0,
             "Description": "Player food increase or decrease applied per second for all players influenced by this weather, fading in as the weather activates.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "waterPerSecond"
+            "Variable": "waterPerSecond",
+            "Rarity": 20
         },
         {
             "Key": "Virus_Per_Second",
@@ -130,7 +141,8 @@
             "DefaultValue": 0.0,
             "Description": "Player immunity increase or decrease applied per second for all players influenced by this weather, fading in as the weather activates.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "virusPerSecond"
+            "Variable": "virusPerSecond",
+            "Rarity": 20
         },
         {
             "Key": "Dawn",
@@ -142,7 +154,8 @@
             },
             "Description": "Time of Day Properties during the 'Dawn' time.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#time-of-day-properties",
-            "Variable": "timeValues"
+            "Variable": "timeValues",
+            "Rarity": 1
         },
         {
             "Key": "Midday",
@@ -154,7 +167,8 @@
             },
             "Description": "Time of Day Properties during the 'Midday' time.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#time-of-day-properties",
-            "Variable": "timeValues"
+            "Variable": "timeValues",
+            "Rarity": 1
         },
         {
             "Key": "Dusk",
@@ -166,7 +180,8 @@
             },
             "Description": "Time of Day Properties during the 'Dusk' time.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#time-of-day-properties",
-            "Variable": "timeValues"
+            "Variable": "timeValues",
+            "Rarity": 1
         },
         {
             "Key": "Midnight",
@@ -178,7 +193,8 @@
             },
             "Description": "Time of Day Properties during the 'Midnight' time.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#time-of-day-properties",
-            "Variable": "timeValues"
+            "Variable": "timeValues",
+            "Rarity": 1
         },
         {
             "Key": "Effects",
@@ -190,7 +206,8 @@
             "DefaultValue": [ ],
             "Description": "Multiple effects can be instantiated while the weather is active.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#effect-properties",
-            "Variable": "effects"
+            "Variable": "effects",
+            "Rarity": 1
         }
     ],
     "Types":
@@ -239,7 +256,8 @@
                             "Key": "SDG.Unturned.WeatherAsset::Override_Fog",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Fog_Density",
@@ -254,7 +272,8 @@
                             "Key": "SDG.Unturned.WeatherAsset::Override_Fog",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "Cloud_Color",
@@ -294,7 +313,8 @@
                             "Key": "SDG.Unturned.WeatherAsset::Override_Cloud_Colors",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 2
                 },
                 {
                     "Key": "Cloud_Rim_Color",
@@ -334,14 +354,16 @@
                             "Key": "SDG.Unturned.WeatherAsset::Override_Cloud_Colors",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 3
                 },
                 {
                     "Key": "Brightness_Multiplier",
                     "Type": "Float32",
                     "DefaultValue": 1.0,
                     "IncludedDefaultValue": 0.0,
-                    "Variable": "brightnessMultiplier"
+                    "Variable": "brightnessMultiplier",
+                    "Rarity": 8
                 }
             ]
         },
@@ -356,28 +378,32 @@
                     "Type": "UInt8",
                     "Description": "Red color channel value.",
                     "DefaultValue": 255,
-                    "Variable": "customColor"
+                    "Variable": "customColor",
+                    "Rarity": 1
                 },
                 {
                     "Key": "G",
                     "Type": "UInt8",
                     "Description": "Green color channel value.",
                     "DefaultValue": 255,
-                    "Variable": "customColor"
+                    "Variable": "customColor",
+                    "Rarity": 1
                 },
                 {
                     "Key": "B",
                     "Type": "UInt8",
                     "Description": "Blue color channel value.",
                     "DefaultValue": 255,
-                    "Variable": "customColor"
+                    "Variable": "customColor",
+                    "Rarity": 1
                 },
                 {
                     "Key": "Level_Enum",
                     "Type": "SDG.Unturned.ELightingColor, Assembly-CSharp",
                     "Description": "If set, then the RGB specified are multiplied by this color.",
                     "DefaultValue": "CUSTOM_OVERRIDE",
-                    "Variable": "levelEnum"
+                    "Variable": "levelEnum",
+                    "Rarity": 1
                 }
             ]
         },
@@ -469,7 +495,8 @@
                     "Description": "Game object with a particle system. 'PlayOnAwake' should be disabled. For effects tied to the view it may be helpful to change the culling mode to \"Always Simulate\".",
                     "DefaultValue": null,
                     "Variable": "prefab",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Emission_Exponent",
@@ -477,7 +504,8 @@
                     "Description": "Power applied to weather intensity multiplied by default constant rate over time.",
                     "DefaultValue": 0.0,
                     "Variable": "emissionExponent",
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Pitch",
@@ -491,21 +519,24 @@
                             "Key": "Rotate_Yaw_With_Wind",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 2
                 },
                 {
                     "Key": "Translate_With_View",
                     "Type": "Boolean",
                     "Description": "Should position in world-space match the camera? The built-in snow and rain move with the view. Position is zeroed when false. May be useful for transition effects like dust blowing into the map signaling the start of a sandstorm.",
                     "DefaultValue": false,
-                    "Variable": "translateWithView"
+                    "Variable": "translateWithView",
+                    "Rarity": 2
                 },
                 {
                     "Key": "Rotate_Yaw_With_Wind",
                     "Type": "Boolean",
                     "Description": "Should y-axis rotation match the wind direction? The built-in snow and rain rotate with wind.",
                     "DefaultValue": false,
-                    "Variable": "rotateYawWithWind"
+                    "Variable": "rotateYawWithWind",
+                    "Rarity": 2
                 }
             ]
         }

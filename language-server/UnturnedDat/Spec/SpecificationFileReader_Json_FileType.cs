@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Linq;
 using System.Text.Json;
 using UnturnedDat.Data.Properties;
 
@@ -210,9 +212,6 @@ partial class SpecificationFileReader
                     _currentTypeIndex = i;
                     ReadTypeFirstPass(in element, i, typeDictionaryBuilder, type);
                 }
-
-                type.Types = typeDictionaryBuilder.ToImmutable();
-                type.TypesBuilder = null;
                 _typeRoot = default;
             }
 
@@ -227,13 +226,8 @@ partial class SpecificationFileReader
                 for (int i = 0; i < propertyCount; ++i)
                 {
                     JsonElement prop = element[i];
-                    ReadPropertyFirstPass(in prop, i, "Properties", t => t.Properties, propertyBuilder, SpecPropertyContext.Property, type);
+                    ReadPropertyFirstPass(in prop, i, "Properties", t => t.Properties, t => t.PropertiesBuilder, propertyBuilder, SpecPropertyContext.Property, type);
                 }
-
-                ApplyImports(propertyBuilder);
-
-                type.Properties = propertyBuilder.ToImmutable();
-                type.PropertiesBuilder = null;
             }
 
             if (type is DatAssetFileType assetFile)
@@ -249,13 +243,8 @@ partial class SpecificationFileReader
                     for (int i = 0; i < propertyCount; ++i)
                     {
                         JsonElement prop = element[i];
-                        ReadPropertyFirstPass(in prop, i, "Localization", t => t.LocalizationProperties, propertyBuilder, SpecPropertyContext.Localization, assetFile);
+                        ReadPropertyFirstPass(in prop, i, "Localization", t => t.LocalizationProperties, t => t.LocalizationPropertiesBuilder, propertyBuilder, SpecPropertyContext.Localization, assetFile);
                     }
-
-                    ApplyImports(propertyBuilder);
-
-                    assetFile.LocalizationProperties = propertyBuilder.ToImmutable();
-                    assetFile.LocalizationPropertiesBuilder = null;
                 }
 
                 if (root.TryGetProperty("BundleAssets"u8, out element) && element.ValueKind != JsonValueKind.Null)
@@ -269,13 +258,8 @@ partial class SpecificationFileReader
                     for (int i = 0; i < propertyCount; ++i)
                     {
                         JsonElement prop = element[i];
-                        ReadBundleAsset(in prop, i, "BundleAssets", assetFile);
+                        ReadBundleAssetFirstPass(in prop, i, "BundleAssets", assetFile);
                     }
-
-                    ApplyImports(propertyBuilder);
-
-                    assetFile.BundleAssets = propertyBuilder.ToImmutable();
-                    assetFile.BundleAssetsBuilder = null;
                 }
             }
         }
@@ -285,6 +269,199 @@ partial class SpecificationFileReader
         }
 
         return type;
+    }
+
+    private void ReadTypeSecondPass(DatType type)
+    {
+        if (type is not DatTypeWithProperties propType)
+            return;
+
+        if (propType.PropertiesBuilder != null)
+        {
+            foreach (DatProperty property in propType.PropertiesBuilder)
+            {
+                try
+                {
+                    ReadPropertySecondPass(property);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Error encountered during the second pass while reading {property.Key}.", ex);
+                }
+            }
+        }
+
+        if (propType is IDatTypeWithLocalizationProperties { LocalizationPropertiesBuilder: { } lclBuilder })
+        {
+            foreach (DatProperty property in lclBuilder)
+            {
+                try
+                {
+                    ReadPropertySecondPass(property);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Error encountered during the second pass while reading {property.Key}.", ex);
+                }
+            }
+        }
+        
+        if (propType is not DatFileType { TypesBuilder: { } typeBuilder })
+            return;
+
+        foreach (DatTypeWithProperties subType in typeBuilder.Values.OfType<DatTypeWithProperties>())
+        {
+            try
+            {
+                ReadTypeSecondPass(subType);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Error encountered during the second pass while reading {subType.TypeName}.", ex);
+            }
+        }
+    }
+
+    private void ReadTypeThirdPass(DatType type)
+    {
+        if (type is DatCustomType or DatEnumType)
+        {
+            ReadCustomTypeThirdPass(type);
+        }
+
+        if (type is not DatTypeWithProperties propType)
+            return;
+
+        if (propType.PropertiesBuilder != null)
+        {
+            foreach (DatProperty property in propType.PropertiesBuilder)
+            {
+                try
+                {
+                    ReadPropertyThirdPass(property);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Error encountered during the third pass while reading {property.Key}.", ex);
+                }
+            }
+        }
+
+        if (propType is IDatTypeWithLocalizationProperties { LocalizationPropertiesBuilder: { } lclBuilder })
+        {
+            foreach (DatProperty property in lclBuilder)
+            {
+                try
+                {
+                    ReadPropertyThirdPass(property);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Error encountered during the third pass while reading {property.Key}.", ex);
+                }
+            }
+        }
+
+        if (propType is IDatTypeWithBundleAssets { BundleAssetsBuilder: { } bundleBuilder })
+        {
+            foreach (DatBundleAsset property in bundleBuilder)
+            {
+                try
+                {
+                    ReadBundleAssetThirdPass(property);
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException($"Error encountered during the third pass while reading {property.Key}.", ex);
+                }
+            }
+        }
+
+        if (propType is not DatFileType { TypesBuilder: { } typeBuilder })
+            return;
+
+        foreach (DatType subType in typeBuilder.Values)
+        {
+            try
+            {
+                ReadTypeThirdPass(subType);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Error encountered during the third pass while reading {subType.TypeName}.", ex);
+            }
+        }
+    }
+
+    private void ReadTypeFourthPass(DatType type)
+    {
+        if (type is not DatTypeWithProperties propType)
+            return;
+
+        if (propType.PropertiesBuilder != null)
+        {
+            ApplyImports(propType.PropertiesBuilder);
+            propType.Properties = propType.PropertiesBuilder.ToImmutable();
+            propType.PropertiesBuilder = null;
+        }
+
+        if (propType is IDatTypeWithLocalizationProperties { LocalizationPropertiesBuilder: { } lclBuilder } lclType)
+        {
+            ApplyImports(lclBuilder);
+            switch (lclType)
+            {
+                case DatAssetFileType aft:
+                    aft.LocalizationProperties = lclBuilder.ToImmutable();
+                    aft.LocalizationPropertiesBuilder = null;
+                    break;
+
+                case DatCustomAssetType cat:
+                    cat.LocalizationProperties = lclBuilder.ToImmutable();
+                    cat.LocalizationPropertiesBuilder = null;
+                    break;
+
+                default:
+                    throw new InvalidOperationException("Expected a type of DatAssetFileType or DatCustomAssetType.");
+            }
+        }
+
+        if (propType is IDatTypeWithBundleAssets { BundleAssetsBuilder: { } bundleBuilder } bundleType)
+        {
+            ApplyImports(bundleBuilder);
+            switch (bundleType)
+            {
+                case DatAssetFileType aft:
+                    aft.BundleAssets = bundleBuilder.ToImmutable();
+                    aft.BundleAssetsBuilder = null;
+                    break;
+
+                case DatCustomAssetType cat:
+                    cat.BundleAssets = bundleBuilder.ToImmutable();
+                    cat.BundleAssetsBuilder = null;
+                    break;
+
+                default:
+                    throw new InvalidOperationException("Expected a type of DatAssetFileType or DatCustomAssetType.");
+            }
+        }
+
+        if (propType is not DatFileType { TypesBuilder: { } typeBuilder } fileType)
+            return;
+
+        foreach (DatType subType in typeBuilder.Values)
+        {
+            try
+            {
+                ReadTypeFourthPass(subType);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Error encountered during the fourth pass while reading {subType.TypeName}.", ex);
+            }
+        }
+
+        fileType.Types = typeBuilder.ToImmutable();
+        fileType.TypesBuilder = null;
     }
 
     private static void AssertValueKind(in JsonElement element, QualifiedType type, JsonValueKind kind)
@@ -309,23 +486,70 @@ partial class SpecificationFileReader
             if (!property.TryGetImportType(out DatTypeWithProperties? importType))
                 continue;
 
-            ImmutableArray<DatProperty> imported = importType.GetPropertyArray(property.Context);
-            if (imported.Length == 0)
+            ImmutableArray<T>.Builder? imported;
+            switch (property.Context)
             {
-                propertyBuilder.RemoveAt(i);
-                --i;
-                continue;
+                case SpecPropertyContext.Property:
+                case SpecPropertyContext.CrossReferenceProperty:
+                    imported = (ImmutableArray<T>.Builder?)(object?)importType.PropertiesBuilder;
+                    break;
+                case SpecPropertyContext.Localization:
+                case SpecPropertyContext.CrossReferenceLocalization:
+                    imported = (ImmutableArray<T>.Builder?)(object?)(importType as IDatTypeWithLocalizationProperties).LocalizationPropertiesBuilder;
+                    break;
+                case SpecPropertyContext.BundleAsset:
+                    imported = (ImmutableArray<T>.Builder?)(object?)(importType as IDatTypeWithBundleAssets).BundleAssetsBuilder;
+                    break;
+                default:
+                    continue;
             }
 
-            propertyBuilder[i] = (T)imported[0];
-            for (int j = 1; j < imported.Length; ++j)
+            if (imported == null)
             {
-                propertyBuilder.Insert(i + j, (T)imported[j]);
+                ImmutableArray<DatProperty> propertyList = importType.GetPropertyArray(property.Context);
+
+                if (propertyList.Length == 0)
+                {
+                    propertyBuilder.RemoveAt(i);
+                    --i;
+                    continue;
+                }
+
+                propertyBuilder[i] = (T)propertyList[0];
+                for (int j = 1; j < propertyList.Length; ++j)
+                {
+                    propertyBuilder.Insert(i + j, (T)propertyList[j]);
+                }
+
+                ApplyImports(propertyBuilder, i, propertyList.Length);
+
+                i += propertyList.Length - 1;
             }
+            else
+            {
+                if (imported.Count == 0)
+                {
+                    propertyBuilder.RemoveAt(i);
+                    --i;
+                    continue;
+                }
 
-            ApplyImports(propertyBuilder, i, imported.Length);
+                propertyBuilder[i] = imported[0];
+                for (int j = 1; j < imported.Count; ++j)
+                {
+                    propertyBuilder.Insert(i + j, imported[j]);
+                }
 
-            i += imported.Length - 1;
+                ApplyImports(propertyBuilder, i, imported.Count);
+
+                i += imported.Count - 1;
+            }
         }
     }
+}
+
+[Flags]
+internal enum DatTypeSecondPassReadProperty : uint
+{
+    StringParseableInfo = 1 << 0
 }

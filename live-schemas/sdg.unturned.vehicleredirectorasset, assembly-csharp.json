@@ -18,7 +18,8 @@
             "Required": true,
             "Description": "Actual vehicle to use when attempting to load or spawn this asset.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-redirector-asset.html#targetvehicle-asset-pointer",
-            "Variable": "TargetVehicle"
+            "Variable": "TargetVehicle",
+            "Rarity": 0
         },
         {
             "Key": "LoadPaintColor",
@@ -34,7 +35,8 @@
                     "Key": "$cr$::SDG.Unturned.VehicleAsset, Assembly-CSharp::PaintableSections",
                     "Value": null
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "SpawnPaintColor",
@@ -50,7 +52,8 @@
                     "Key": "$cr$::SDG.Unturned.VehicleAsset, Assembly-CSharp::PaintableSections",
                     "Value": null
                 }
-            ]
+            ],
+            "Rarity": 4
         }
     ]
 }

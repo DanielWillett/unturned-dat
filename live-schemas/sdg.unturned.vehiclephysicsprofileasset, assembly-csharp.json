@@ -14,7 +14,8 @@
             "Description": "If set, overrides vehicle rigidbody's mass.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "rootMassOverride",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Root_Mass_Multiplier",
@@ -24,7 +25,8 @@
             "Description": "If set, multiplies vehicle rigidbody's mass.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "rootMassMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Root_Drag_Multiplier",
@@ -34,7 +36,8 @@
             "Description": "If set, multiplies vehicle rigidbody's positional drag force.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "rootDragMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Root_Angular_Drag_Multiplier",
@@ -44,7 +47,8 @@
             "Description": "If set, multiplies vehicle rigidbody's angular drag force.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "rootAngularDragMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Carjack_Force_Multiplier",
@@ -53,7 +57,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "If set, multiplies carjack item's force applied.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
-            "Variable": "carjackForceMultiplier"
+            "Variable": "carjackForceMultiplier",
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Mass",
@@ -63,7 +68,8 @@
             "Description": "If set, overrides wheel collider mass. Ignored if vehicle asset has @(SDG.Unturned.VehicleAsset, Assembly-CSharp::Wheel_Collider_Mass_Override) set.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "wheelMassOverride",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 20
         },
         {
             "Key": "Wheel_Mass_Multiplier",
@@ -73,7 +79,8 @@
             "Description": "If set, multiplies wheel collider mass.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "wheelMassMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 20
         },
         {
             "Key": "Wheel_Damping_Rate",
@@ -83,7 +90,8 @@
             "Description": "If set, override wheel collider damping rate. Lower values accelerate faster.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "wheelDampingRate",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 20
         },
         {
             "Key": "Wheel_Stiffness_Traction_Multiplier",
@@ -93,7 +101,8 @@
             "Description": "Wheel collider stiffness multiplier when driving in snow. Wheels use 0.25 by default for this value.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "wheelStiffnessTractionMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Suspension_Force",
@@ -103,7 +112,8 @@
             "Description": "If set, overrides wheel collider suspension force.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "wheelSuspensionForce",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Suspension_Damper",
@@ -113,7 +123,8 @@
             "Description": "If set, overrides wheel collider suspension damper.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "wheelSuspensionDamper",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Friction_Sideways",
@@ -125,7 +136,8 @@
             },
             "Description": "Friction settings for wheels when moving sideways.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
-            "Variable": "sidewaysFriction"
+            "Variable": "sidewaysFriction",
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Friction_Forward",
@@ -137,7 +149,8 @@
             },
             "Description": "Friction settings for wheels when moving forwards/backwards.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
-            "Variable": "forwardFriction"
+            "Variable": "forwardFriction",
+            "Rarity": 25
         },
         {
             "Key": "Motor_Torque_Multiplier",
@@ -147,7 +160,8 @@
             "Description": "If set, multiplies wheel collider motor torque which is usually driven by vehicle speed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "motorTorqueMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Motor_Torque_Clamp_Multiplier",
@@ -157,7 +171,8 @@
             "Description": "If set, multiplies wheel collider motor torque when exceeding maximum speed. Wheels default to a value of 0.5.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "motorTorqueClampMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Brake_Torque_Multiplier",
@@ -167,7 +182,8 @@
             "Description": "If set, multiplies wheel collider brake torque.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "brakeTorqueMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Brake_Torque_Traction_Multiplier",
@@ -177,7 +193,8 @@
             "Description": "If set, multiplies wheel collider brake torque when driving in snow. Wheels default to a value of 0.5.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
             "Variable": "brakeTorqueTractionMultiplier",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Drive_Model",
@@ -186,7 +203,8 @@
             "IncludedDefaultValue": "Front",
             "Description": "Defines which wheels are powered when driving (front/rear/all-wheel-drive).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
-            "Variable": "wheelDriveModel"
+            "Variable": "wheelDriveModel",
+            "Rarity": 25
         },
         {
             "Key": "Wheel_Brake_Model",
@@ -195,7 +213,8 @@
             "IncludedDefaultValue": "Front",
             "Description": "Defines which wheels are use for braking (front/rear/all-wheel-drive).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-physics-profile-asset.html",
-            "Variable": "wheelBrakeModel"
+            "Variable": "wheelBrakeModel",
+            "Rarity": 25
         }
     ],
     "Types":
@@ -213,7 +232,8 @@
                     "Description": "Overrides friction curve extremum slip. See @https://docs.unity3d.com/2022.3/Documentation/ScriptReference/WheelFrictionCurve.html for more information.",
                     "Variable": "extremumSlip",
                     "Minimum": 0.0,
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Extremum_Value",
@@ -222,7 +242,8 @@
                     "Description": "Overrides friction curve extremum value. See @https://docs.unity3d.com/2022.3/Documentation/ScriptReference/WheelFrictionCurve.html for more information.",
                     "Variable": "extremumValue",
                     "Minimum": 0.0,
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Asymptote_Slip",
@@ -231,7 +252,8 @@
                     "Description": "Overrides friction curve asymptote slip. See @https://docs.unity3d.com/2022.3/Documentation/ScriptReference/WheelFrictionCurve.html for more information.",
                     "Variable": "asymptoteSlip",
                     "Minimum": 0.0,
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Asymptote_Value",
@@ -240,7 +262,8 @@
                     "Description": "Overrides friction curve asymptote value. See @https://docs.unity3d.com/2022.3/Documentation/ScriptReference/WheelFrictionCurve.html for more information.",
                     "Variable": "asymptoteValue",
                     "Minimum": 0.0,
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 },
                 {
                     "Key": "Stiffness",
@@ -249,7 +272,8 @@
                     "Description": "Overrides friction curve stiffness. Multiplies the extremum and asymptote values. Sideways default is 1.0 and forward default is 2.0. See @https://docs.unity3d.com/2022.3/Documentation/ScriptReference/WheelFrictionCurve.html for more information.",
                     "Variable": "stiffness",
                     "Minimum": 0.0,
-                    "Required": true
+                    "Required": true,
+                    "Rarity": 0
                 }
             ]
         },

@@ -38,38 +38,41 @@ public sealed class ThisDataRef : RootDataRef<ThisDataRef>
         return false;
     }
 
-    protected override bool AcceptProperty(in IncludedProperty property, ref FileEvaluationContext ctx, out bool value)
+    protected override bool AcceptProperty(in IncludedProperty property, ref FileEvaluationContext ctx, out bool value, out bool isInconclusive)
     {
         if (TryGetThis(out ObjectStackObjectContext? context))
         {
-            value = context.EvaluateIsIncluded(null, in property);
+            value = context.EvaluateIsIncluded(null, in property, out isInconclusive);
             return true;
         }
 
+        isInconclusive = false;
         value = false;
         return false;
     }
 
-    protected override bool AcceptProperty(in ExcludedProperty property, ref FileEvaluationContext ctx, out bool value)
+    protected override bool AcceptProperty(in ExcludedProperty property, ref FileEvaluationContext ctx, out bool value, out bool isInconclusive)
     {
         if (TryGetThis(out ObjectStackObjectContext? context))
         {
-            value = context.EvaluateIsExcluded(null, in property);
+            value = context.EvaluateIsExcluded(null, in property, out isInconclusive);
             return true;
         }
 
+        isInconclusive = false;
         value = false;
         return false;
     }
 
-    protected override bool AcceptProperty(in KeyProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out string? value)
+    protected override bool AcceptProperty(in KeyProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out string? value, out bool isInconclusive)
     {
         if (TryGetThis(out ObjectStackObjectContext? context))
         {
-            value = context.EvaluateKey(null, in property);
+            value = context.EvaluateKey(null, in property, out isInconclusive);
             return value != null;
         }
 
+        isInconclusive = false;
         value = null;
         return false;
     }

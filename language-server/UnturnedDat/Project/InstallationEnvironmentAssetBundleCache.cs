@@ -3,6 +3,7 @@ using AssetsTools.NET.Extra;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Contracts;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -15,14 +16,15 @@ using UnturnedDat.Data.Utility;
 
 namespace UnturnedDat.Data.Project;
 
-internal class InstallationEnvironmentAssetBundleCache
+internal class InstallationEnvironmentAssetBundleCache : IDisposable
 {
     private static readonly DateTime ReadmeLastModified = new DateTime(2026, 9, 20, 10, 00, 00, DateTimeKind.Utc);
     private static readonly TimeSpan BundlesKeepCacheTime = TimeSpan.FromDays(31);
 
     private readonly InstallationEnvironment _environment;
     private readonly ILoggerFactory _loggerFactory;
-    private readonly string? _rootDir;
+
+    private readonly ISpecDatabaseCache? _cache;
 
     private delegate void EditManifest<TState>(ref TState state, FileStream fs)
 #if NET9_0_OR_GREATER
@@ -34,38 +36,56 @@ internal class InstallationEnvironmentAssetBundleCache
     private ILogger<InstallationEnvironmentAssetBundleCache> Logger
         => field ??= _loggerFactory.CreateLogger<InstallationEnvironmentAssetBundleCache>();
 
+    internal TfmLock? CacheLock => _cache?.RootDirectoryLock;
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     public InstallationEnvironmentAssetBundleCache(InstallationEnvironment env, ILoggerFactory loggerFactory, IAssetSpecDatabase database)
     {
         _environment = env;
         _loggerFactory = loggerFactory;
-        ISpecDatabaseCache? cache = (database.ReadContext as SpecificationFileReader)?.Cache;
+        _cache = (database.ReadContext as SpecificationFileReader)?.Cache;
 
-        if (cache?.RootDirectory is not { Length: > 0 } rootDir)
-        {
+        if (_cache == null)
             return;
-        }
 
-        _rootDir = Path.Combine(rootDir, "Bundles");
+        _cache.RootDirectoryAboutToChange += OnCacheDirectoryAboutToChange;
+        _cache.RootDirectoryChanged += OnCacheDirectoryChanged;
+    }
 
+    private void OnCacheDirectoryChanged(string obj)
+    {
         CheckForOutdatedCaches();
-
-        Directory.CreateDirectory(_rootDir);
-
         WriteReadme();
+    }
+
+    private void OnCacheDirectoryAboutToChange(string obj)
+    {
+        _environment.UnloadAllBundles();
+    }
+
+    private string? GetAssetsPath()
+    {
+        // assume lock (_config.RootDirectoryLock)
+
+        string? path = _cache?.RootDirectory;
+        return path == null ? null : Path.Combine(path, "Assets");
     }
 
     private void WriteReadme()
     {
-        if (_rootDir == null)
+        // assume lock (_config.RootDirectoryLock)
+
+        string? path = GetAssetsPath();
+        if (path == null)
             return;
 
-        string readmePath = Path.Combine(_rootDir, "README.md");
+        OSPathHelper.CreateReadWriteDirectoryForAllUsers(path);
+        string readmePath = Path.Combine(path, "README.md");
 
         if (File.Exists(readmePath) && FileHelper.GetLastWriteTimeUTCSafe(readmePath, DateTime.MinValue) >= ReadmeLastModified)
             return;
 
-        Directory.CreateDirectory(_rootDir);
+        Directory.CreateDirectory(path);
         Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("UnturnedDat.Data.Project.InstallationEnvironmentAssetBundleCache_README.md");
         if (stream != null)
         {
@@ -91,33 +111,45 @@ internal class InstallationEnvironmentAssetBundleCache
 
     private void CheckForOutdatedCaches()
     {
-        if (_rootDir == null || !Directory.Exists(_rootDir))
+        // assume lock (_config.RootDirectoryLock)
+
+        string? path = GetAssetsPath();
+        if (path == null)
             return;
 
         DateTime now = DateTime.UtcNow;
-        foreach (string file in Directory.GetFiles(_rootDir, "*.unity3d", SearchOption.TopDirectoryOnly))
+        try
         {
-            DateTime lastAccessTime = FileHelper.GetLastWriteTimeUTCSafe(file, DateTime.MinValue);
-            if (lastAccessTime == DateTime.MinValue)
-                continue;
-
-            if (now - lastAccessTime < BundlesKeepCacheTime)
-                continue;
-
-            try
+            foreach (string file in Directory.GetFiles(path, "*.unity3d", SearchOption.TopDirectoryOnly))
             {
-                File.Delete(file);
-                Logger.LogDebug("Deleted stale cache file \"{0}\" last accessed {1}.", Path.GetFileName(file), lastAccessTime.ToLocalTime());
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Error deleting stale cache file: {0}.", Path.GetFileName(file));
+                DateTime lastAccessTime = FileHelper.GetLastAccessTimeUTCSafe(file, DateTime.MinValue);
+                if (lastAccessTime == DateTime.MinValue)
+                    continue;
+
+                if (now - lastAccessTime < BundlesKeepCacheTime)
+                    continue;
+
+                try
+                {
+                    File.Delete(file);
+                    Logger.LogDebug("Deleted stale cache file \"{0}\" last accessed {1}.", Path.GetFileName(file), lastAccessTime.ToLocalTime());
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogError(ex, "Error deleting stale cache file: {0}.", Path.GetFileName(file));
+                }
             }
         }
+        catch (DirectoryNotFoundException) { }
     }
 
+    /// <summary>
+    /// Callers of this need to lock <see cref="CacheLock"/> and <see cref="InstallationEnvironment.AssetBundleLock"/>.
+    /// </summary>
     internal AssetBundleFile? CreateBundleCacheFile(string bundleFile, string cacheLocation, BundleFileInstance file)
     {
+        // assume lock (_config.RootDirectoryLock)
+
         string? dir = Path.GetDirectoryName(cacheLocation);
         if (!string.IsNullOrEmpty(dir))
         {
@@ -270,22 +302,33 @@ internal class InstallationEnvironmentAssetBundleCache
     internal bool ReadOrUpdateCachedFile(DateTime sourceFileLastModifiedUtc, string sourceFile, Action<FileStream> writeStream, Action<FileStream>? readStream)
     {
         bool needsCaching = false;
-        if (!TryGetPathToCacheNoLock(sourceFile, out string? bundlePath))
+
+        TfmLock? @lock = _cache?.RootDirectoryLock;
+        bool hasLock = false;
+        PlatformLockHelper.EnterLockIfNotNull(@lock, ref hasLock);
+        try
         {
-            bundlePath = sourceFile;
-        }
-        else
-        {
-            DateTime cacheFileModified = FileHelper.GetLastWriteTimeUTCSafe(bundlePath, DateTime.MinValue);
-            if (sourceFileLastModifiedUtc > cacheFileModified)
+            if (!TryGetPathToCacheNoLock(sourceFile, out string? bundlePath))
             {
-                needsCaching = true;
+                bundlePath = sourceFile;
+            }
+            else
+            {
+                DateTime cacheFileModified = FileHelper.GetLastWriteTimeUTCSafe(bundlePath, DateTime.MinValue);
+                if (sourceFileLastModifiedUtc > cacheFileModified)
+                {
+                    needsCaching = true;
+                }
+            }
+
+            if (needsCaching)
+            {
+                UpdateCachedFile(bundlePath, writeStream, readStream);
             }
         }
-
-        if (needsCaching)
+        finally
         {
-            UpdateCachedFile(bundlePath, writeStream, readStream);
+            PlatformLockHelper.ExitLockIfTrue(hasLock, @lock);
         }
 
         return needsCaching;
@@ -293,6 +336,8 @@ internal class InstallationEnvironmentAssetBundleCache
 
     private void UpdateCachedFile(string cacheLocation, Action<FileStream> writeStream, Action<FileStream>? readStream)
     {
+        // assume lock (_cache.RootDirectoryLock)
+
         string? dir = Path.GetDirectoryName(cacheLocation);
         if (!string.IsNullOrEmpty(dir))
         {
@@ -365,26 +410,44 @@ internal class InstallationEnvironmentAssetBundleCache
 
     internal bool TryGetPathToCache(string bundle, [NotNullWhen(true)] out string? cache, string ext = ".unity3d")
     {
-        lock (_environment.AssetBundleLock)
+        TfmLock? @lock = _cache?.RootDirectoryLock;
+        bool hasLock = false;
+        try
         {
-            return TryGetPathToCacheNoLock(bundle, out cache, ext);
+            PlatformLockHelper.EnterLockIfNotNull(@lock, ref hasLock);
+            lock (_environment.AssetBundleLock)
+            {
+                return TryGetPathToCacheNoLock(bundle, out cache, ext);
+            }
+        }
+        finally
+        {
+            PlatformLockHelper.ExitLockIfTrue(hasLock, @lock);
         }
     }
 
+    /// <summary>
+    /// Callers of this need to lock <see cref="CacheLock"/> and <see cref="InstallationEnvironment.AssetBundleLock"/>.
+    /// </summary>
     internal bool TryGetPathToCacheNoLock(string bundleFile, [NotNullWhen(true)] out string? cache, string ext = ".unity3d")
     {
-        if (string.IsNullOrEmpty(_rootDir))
+        // assume lock (_cache.RootDirectoryLock)
+
+        string? path = GetAssetsPath();
+        if (path == null)
         {
             cache = null;
             return false;
         }
 
+        OSPathHelper.CreateReadWriteDirectoryForAllUsers(path);
         GetPathToCacheState s;
-        string manifestFile = GetManifestFile(bundleFile, out string manifestFolder);
+        string manifestFile = GetManifestFile(path, bundleFile, out string manifestFolder);
 
         s.BundleFile = bundleFile;
         s.CacheFile = manifestFolder;
         s.Extension = ext;
+        s.RootFolder = path;
 
         try
         {
@@ -409,7 +472,7 @@ internal class InstallationEnvironmentAssetBundleCache
                         if (!bundleFile.Equals(state.BundleFile, OSPathHelper.PathComparison))
                             continue;
 
-                        state.CacheFile = cacheFile.ToString();
+                        state.CacheFile = OSPathHelper.GetFullPath(cacheFile.ToString(), state.RootFolder);
                         return;
                     }
                 }
@@ -428,11 +491,13 @@ internal class InstallationEnvironmentAssetBundleCache
 
                 state.CacheFile = newCacheFile;
 
-                int sz1 = Encoding.UTF8.GetByteCount(newCacheFile);
+                string relativeCacheFile = OSPathHelper.GetRelativePath(state.RootFolder, newCacheFile);
+
+                int sz1 = Encoding.UTF8.GetByteCount(relativeCacheFile);
                 int sz2 = Encoding.UTF8.GetByteCount(state.BundleFile);
                 int sz = sz1 + 2 + sz2;
                 byte[] buffer = new byte[sz];
-                sz1 = Encoding.UTF8.GetBytes(newCacheFile, 0, newCacheFile.Length, buffer, 0);
+                sz1 = Encoding.UTF8.GetBytes(relativeCacheFile, 0, relativeCacheFile.Length, buffer, 0);
                 buffer[sz1] = (byte)'\0';
                 sz2 = Encoding.UTF8.GetBytes(state.BundleFile, 0, state.BundleFile.Length, buffer, sz1 + 1);
                 buffer[sz1 + 1 + sz2] = (byte)'\n';
@@ -461,18 +526,22 @@ internal class InstallationEnvironmentAssetBundleCache
         public string BundleFile;
         public string CacheFile;
         public string Extension;
+        public string RootFolder;
     }
 
-    private string GetManifestFile(string bundleFile, out string manifestFolder)
+    [Pure]
+    private static string GetManifestFile(string rootPath, string bundleFile, out string manifestFolder)
     {
         int hash = OSPathHelper.CreateStablePathHash(bundleFile);
 
-        manifestFolder = Path.Combine(_rootDir!, hash.ToString("x8", CultureInfo.InvariantCulture));
+        manifestFolder = Path.Combine(rootPath, hash.ToString("x8", CultureInfo.InvariantCulture));
         return manifestFolder + ".toc";
     }
 
     private static void ReadOrEditManifest<TState>(string manifestFile, ref TState state, EditManifest<TState> action)
     {
+        // assume lock (_cache.RootDirectoryLock)
+
         string? dirName = Path.GetDirectoryName(manifestFile);
         if (!string.IsNullOrEmpty(dirName))
         {
@@ -512,5 +581,14 @@ internal class InstallationEnvironmentAssetBundleCache
 #endif
             }
         }
+    }
+
+    public void Dispose()
+    {
+        if (_cache == null)
+            return;
+
+        _cache.RootDirectoryAboutToChange -= OnCacheDirectoryAboutToChange;
+        _cache.RootDirectoryChanged -= OnCacheDirectoryChanged;
     }
 }

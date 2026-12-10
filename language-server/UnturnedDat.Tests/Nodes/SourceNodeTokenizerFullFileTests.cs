@@ -988,6 +988,27 @@ Rot_Z Z++
         Assert.That(sourceFile.Properties, Has.Length.EqualTo(282 - 16));
     }
 
+    [Test]
+    public void BadlyDefinedListRangeTest([Values(SourceNodeTokenizerOptions.Lazy, SourceNodeTokenizerOptions.Metadata, SourceNodeTokenizerOptions.Lazy | SourceNodeTokenizerOptions.Metadata, SourceNodeTokenizerOptions.None)] SourceNodeTokenizerOptions options, [Values(true, false)] bool unix)
+    {
+        string file = 
+"""
+Asset
+{
+    Blueprints
+    []
+}
+""";
+
+        FixLineEnds(unix, ref file, out int endlLen);
+
+        using SourceNodeTokenizer tok = new SourceNodeTokenizer(file, options);
+
+        ISourceFile sourceFile = tok.ReadRootDictionary(SourceNodeTokenizer.RootInfo.Asset(new TestWorkspaceFile(), _database));
+
+        Assert.That(sourceFile.Range, Is.EqualTo(new FileRange(1, 1, 5, 1)));
+    }
+
     private static TNode AssertNode<TNode>(IAnyChildrenSourceNode parent, ref int childIndex, bool metadata, FileRange range, int length, int prevOffset, ref int charIndex, Action<TNode> other) where TNode : class, ISourceNode
     {
         if (!metadata && (typeof(TNode) == typeof(ICommentSourceNode) || typeof(TNode) == typeof(IWhiteSpaceSourceNode)))

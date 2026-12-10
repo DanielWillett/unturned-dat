@@ -241,30 +241,30 @@ public static class Value
         return new ConcreteValue<IType>(type, TypeOfType.Factory);
     }
 
-    /// <inheritdoc cref="FromExpression{TResult,TDataRefReadContext}(IType{TResult},string,DatProperty,IAssetSpecDatabase,ref TDataRefReadContext,bool)"/>
+    /// <inheritdoc cref="FromExpression{TResult,TDataRefReadContext}(IType{TResult},string,DatProperty,IParsingServices,ref TDataRefReadContext,bool)"/>
     public static IValue<TResult> FromExpression<TResult>(
         IType<TResult> resultType,
         string expression,
         DatProperty owner,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         bool simplifyConstantExpressions = true
     ) where TResult : IEquatable<TResult>
     {
         DataRefs.NilDataRefContext c;
-        return FromExpression(resultType, expression, owner, database, ref c, simplifyConstantExpressions);
+        return FromExpression(resultType, expression, owner, services, ref c, simplifyConstantExpressions);
     }
 
-    /// <inheritdoc cref="FromExpression{TResult,TDataRefReadContext}(IType{TResult},string,DatProperty,IAssetSpecDatabase,ref TDataRefReadContext,bool)"/>
+    /// <inheritdoc cref="FromExpression{TResult,TDataRefReadContext}(IType{TResult},string,DatProperty,IParsingServices,ref TDataRefReadContext,bool)"/>
     public static IValue<TResult> FromExpression<TResult>(
         IType<TResult> resultType,
         ReadOnlySpan<char> expression,
         DatProperty owner,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         bool simplifyConstantExpressions = true
     ) where TResult : IEquatable<TResult>
     {
         DataRefs.NilDataRefContext c;
-        return FromExpression(resultType, expression, owner, database, ref c, simplifyConstantExpressions);
+        return FromExpression(resultType, expression, owner, services, ref c, simplifyConstantExpressions);
     }
 
     /// <summary>
@@ -286,7 +286,7 @@ public static class Value
         IType<TResult> resultType,
         string expression,
         DatProperty owner,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         ref TDataRefReadContext dataRefContext,
         bool simplifyConstantExpressions = true
     ) where TResult : IEquatable<TResult>
@@ -295,7 +295,7 @@ public static class Value
         // trim '='
         if (expression.Length > 0 && expression[0] == '=')
         {
-            return FromExpression(resultType, expression.AsSpan(1), owner, database, ref dataRefContext, simplifyConstantExpressions);
+            return FromExpression(resultType, expression.AsSpan(1), owner, services, ref dataRefContext, simplifyConstantExpressions);
         }
 
         IExpressionNode rootNode;
@@ -306,7 +306,7 @@ public static class Value
         using (ExpressionNodeParser<TDataRefReadContext> parser = new ExpressionNodeParser<TDataRefReadContext>(
                    expression,
                    owner,
-                   database,
+                   services,
 #if NET7_0_OR_GREATER
                    ref dataRefContext,
 #else
@@ -330,12 +330,12 @@ public static class Value
         return new ExpressionValue<TResult>(resultType, (IFunctionExpressionNode)rootNode);
     }
 
-    /// <inheritdoc cref="FromExpression{TResult,TDataRefReadContext}(IType{TResult},string,DatProperty,IAssetSpecDatabase,ref TDataRefReadContext,bool)"/>
+    /// <inheritdoc cref="FromExpression{TResult,TDataRefReadContext}(IType{TResult},string,DatProperty,IParsingServices,ref TDataRefReadContext,bool)"/>
     public static unsafe IValue<TResult> FromExpression<TResult, TDataRefReadContext>(
         IType<TResult> resultType,
         ReadOnlySpan<char> expression,
         DatProperty owner,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         ref TDataRefReadContext dataRefContext,
         bool simplifyConstantExpressions = true
     ) where TResult : IEquatable<TResult>
@@ -353,7 +353,7 @@ public static class Value
         using (ExpressionNodeParser<TDataRefReadContext> parser = new ExpressionNodeParser<TDataRefReadContext>(
                    expression,
                    owner,
-                   database,
+                   services,
 #if NET7_0_OR_GREATER
                    ref dataRefContext,
 #else
@@ -386,18 +386,18 @@ public static class Value
         }
     }
 
-    /// <inheritdoc cref="TryReadValueFromJson{TDataRefReadContext}(in JsonElement,ValueReadOptions,IPropertyType,IAssetSpecDatabase,IDatSpecificationObject,ref TDataRefReadContext)"/>
+    /// <inheritdoc cref="TryReadValueFromJson{TDataRefReadContext}(in JsonElement,ValueReadOptions,IPropertyType,IParsingServices,IDatSpecificationObject,ref TDataRefReadContext)"/>
     public static IValue? TryReadValueFromJson(
         in JsonElement root,
         ValueReadOptions options,
         IPropertyType? valueType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner
     )
     {
         NullReadValueVisitor v;
         DataRefs.NilDataRefContext c;
-        return TryReadValueFromJson(in root, options, ref v, valueType, database, owner, ref c);
+        return TryReadValueFromJson(in root, options, ref v, valueType, services, owner, ref c);
     }
 
     /// <summary>
@@ -408,13 +408,13 @@ public static class Value
         in JsonElement root,
         ValueReadOptions options,
         IPropertyType? valueType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         ref TDataRefReadContext dataRefContext
     ) where TDataRefReadContext : IDataRefReadContext?
     {
         NullReadValueVisitor v;
-        return TryReadValueFromJson(in root, options, ref v, valueType, database, owner, ref dataRefContext);
+        return TryReadValueFromJson(in root, options, ref v, valueType, services, owner, ref dataRefContext);
     }
 
     /// <inheritdoc cref="TryReadValueFromJson{TVisitor,TDataRefReadContext}(in JsonElement,ValueReadOptions,ref TVisitor,IPropertyType,IAssetSpecDatabase,IDatSpecificationObject,ref TDataRefReadContext)"/>
@@ -423,7 +423,7 @@ public static class Value
         ValueReadOptions options,
         ref TVisitor visitor,
         IPropertyType? valueType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner
     ) where TVisitor : IReadValueVisitor
 #if NET9_0_OR_GREATER
@@ -431,7 +431,7 @@ public static class Value
 #endif
     {
         DataRefs.NilDataRefContext c;
-        return TryReadValueFromJson(in root, options, ref visitor, valueType, database, owner, ref c);
+        return TryReadValueFromJson(in root, options, ref visitor, valueType, services, owner, ref c);
     }
 
     /// <summary>
@@ -443,7 +443,7 @@ public static class Value
         ValueReadOptions options,
         ref TVisitor visitor,
         IPropertyType? valueType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         ref TDataRefReadContext dataRefContext
     ) where TDataRefReadContext : IDataRefReadContext?
@@ -458,7 +458,7 @@ public static class Value
             ReadStronglyTypedValueVisitor<TVisitor> v;
             v.Value = null;
             v.Options = options;
-            v.Database = database;
+            v.Services = services;
             v.Owner = owner;
             fixed (TVisitor* ptr = &visitor)
             fixed (JsonElement* elementPtr = &root)
@@ -583,7 +583,7 @@ public static class Value
                         else
                             pRef = PropertyReference.Parse(data, null);
 
-                        return pRef.CreateValue(propertyOwner, database);
+                        return pRef.CreateValue(propertyOwner, services);
 
                     case ExpressionValueType.Expression:
                         if (valueType == null || !valueType.TryGetConcreteType(out IType? concreteType))
@@ -599,7 +599,7 @@ public static class Value
                         expressionVisitor.String = str.Length == data.Length ? str : data.ToString();
                         expressionVisitor.ExpressionValue = null;
                         expressionVisitor.Property = propertyOwner;
-                        expressionVisitor.Database = database;
+                        expressionVisitor.Services = services;
                         fixed (TDataRefReadContext* dataRefContextPtr = &dataRefContext)
                         {
                             expressionVisitor.DataRefContext = dataRefContextPtr;
@@ -624,7 +624,9 @@ public static class Value
                 if (root.GetArrayLength() == 0)
                     return NullValue.Instance;
 
-                if (valueType != null && SwitchValue.TryRead(in root, valueType, database, owner, out SwitchValue? value, ref dataRefContext))
+                if (valueType != null
+                    && (options & ValueReadOptions.AllowSwitch) != 0
+                    && SwitchValue.TryRead(in root, valueType, services, owner, out SwitchValue? value, ref dataRefContext))
                 {
                     return value;
                 }
@@ -636,6 +638,71 @@ public static class Value
                     return Null(type);
 
                 return NullValue.Instance;
+
+            case JsonValueKind.Object:
+                if ((options & ValueReadOptions.AllowComplexConditions) == ValueReadOptions.AllowComplexConditions)
+                {
+                    if (Conditions.TryReadComplexOrBasicConditionFromJson(in root, services, owner, out IValue<bool>? condition, ref dataRefContext))
+                    {
+                        return condition;
+                    }
+                }
+                else if ((options & ValueReadOptions.AllowCondition) == ValueReadOptions.AllowCondition)
+                {
+                    if (Conditions.TryReadConditionFromJson(in root, services, owner, out IValue<bool>? condition, ref dataRefContext))
+                    {
+                        return condition;
+                    }
+                }
+
+                if (owner is not DatProperty propOwner || !root.TryGetProperty("$udat-type"u8, out JsonElement typeElement))
+                {
+                    return null;
+                }
+
+                string udatType;
+                if (typeElement.ValueKind == JsonValueKind.String)
+                {
+                    udatType = typeElement.GetString()!;
+                }
+                else if (typeElement.ValueKind == JsonValueKind.Object
+                         && typeElement.TryGetProperty("Type"u8, out JsonElement typeStrElement)
+                         && typeStrElement.ValueKind == JsonValueKind.String)
+                {
+                    udatType = typeStrElement.GetString()!;
+                }
+                else
+                {
+                    return null;
+                }
+
+                if (CommonTypes.TypeFactories.TryGetValue(udatType, out Func<ITypeFactory> factoryGetter))
+                {
+                    ITypeFactory typeFactory = factoryGetter();
+                    type = typeFactory.CreateType(in typeElement, udatType, services.Database.ReadContext, propOwner);
+                }
+                else
+                {
+                    Type? intlType = System.Type.GetType(udatType, throwOnError: false, ignoreCase: true);
+                    if (intlType == null || !CommonTypes.TryCreateBuiltInType(intlType, services.Database.ReadContext, owner, udatType, out type, throwExceptions: false, requireDatType: true))
+                    {
+                        return null;
+                    }
+                }
+
+                ReadStronglyTypedValueVisitor<TVisitor> readVisitor;
+                readVisitor.Value = null;
+                readVisitor.Options = options;
+                readVisitor.Services = services;
+                readVisitor.Owner = owner;
+                fixed (TVisitor* ptr = &visitor)
+                fixed (JsonElement* elementPtr = &root)
+                {
+                    readVisitor.Visitor = ptr;
+                    readVisitor.Element = elementPtr;
+                    type.Visit(ref readVisitor);
+                }
+                return readVisitor.Value;
         }
 
         return null;
@@ -646,12 +713,12 @@ public static class Value
         in JsonElement root,
         ValueReadOptions options,
         IType<TValue> valueType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner
     ) where TValue : IEquatable<TValue>
     {
         DataRefs.NilDataRefContext c;
-        return TryReadValueFromJson(in root, options, valueType, database, owner, ref c);
+        return TryReadValueFromJson(in root, options, valueType, services, owner, ref c);
     }
 
     /// <summary>
@@ -662,7 +729,7 @@ public static class Value
         in JsonElement root,
         ValueReadOptions options,
         IType<TValue> valueType,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         IDatSpecificationObject owner,
         ref TDataRefReadContext dataRefContext
     ) where TValue : IEquatable<TValue>
@@ -674,12 +741,12 @@ public static class Value
                 if (typeof(TValue) == typeof(bool))
                 {
                     if ((options & ValueReadOptions.AllowComplexConditions) == ValueReadOptions.AllowComplexConditions
-                        && Conditions.TryReadComplexOrBasicConditionFromJson(in root, database, owner, out IValue<bool>? conditionValue, ref dataRefContext))
+                        && Conditions.TryReadComplexOrBasicConditionFromJson(in root, services, owner, out IValue<bool>? conditionValue, ref dataRefContext))
                     {
                         return (IValue<TValue>)conditionValue;
                     }
                     if ((options & ValueReadOptions.AllowCondition) != 0
-                        && Conditions.TryReadConditionFromJson(in root, database, owner, out conditionValue, ref dataRefContext))
+                        && Conditions.TryReadConditionFromJson(in root, services, owner, out conditionValue, ref dataRefContext))
                     {
                         return (IValue<TValue>)conditionValue;
                     }
@@ -746,7 +813,7 @@ public static class Value
                         else
                             pRef = PropertyReference.Parse(data, null);
 
-                        return pRef.CreateValue(valueType, propertyOwner, database);
+                        return pRef.CreateValue(valueType, propertyOwner, services);
 
                     case ExpressionValueType.Expression:
                         propertyOwner = owner as DatProperty;
@@ -754,7 +821,7 @@ public static class Value
                             return null;
                         try
                         {
-                            return FromExpression(valueType, str, propertyOwner, database, ref dataRefContext);
+                            return FromExpression(valueType, str, propertyOwner, services, ref dataRefContext);
                         }
                         catch
                         {
@@ -769,7 +836,7 @@ public static class Value
 
             case JsonValueKind.Array:
                 if ((options & ValueReadOptions.AllowSwitch) != 0
-                    && SwitchValue.TryRead(in root, valueType, database, owner, out SwitchValue<TValue>? value, ref dataRefContext))
+                    && SwitchValue.TryRead(in root, valueType, services, owner, out SwitchValue<TValue>? value, ref dataRefContext))
                 {
                     return value;
                 }
@@ -898,12 +965,12 @@ public static class Value
         public TVisitor* Visitor;
         public JsonElement* Element;
         public ValueReadOptions Options;
-        public IAssetSpecDatabase Database;
+        public IParsingServices Services;
         public IDatSpecificationObject Owner;
         public void Accept<TValue>(IType<TValue> type)
             where TValue : IEquatable<TValue>
         {
-            IValue<TValue>? value = TryReadValueFromJson(in Unsafe.AsRef<JsonElement>(Element), Options, type, Database, Owner);
+            IValue<TValue>? value = TryReadValueFromJson(in Unsafe.AsRef<JsonElement>(Element), Options, type, Services, Owner);
             if (value != null)
             {
                 Visitor->Accept(value);
@@ -957,12 +1024,12 @@ public static class Value
         public string String;
         public IValue? ExpressionValue;
         public DatProperty Property;
-        public IAssetSpecDatabase Database;
+        public IParsingServices Services;
         public TDataRefReadContext* DataRefContext;
 
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
         {
-            ExpressionValue = FromExpression(type, String, Property, Database, ref Unsafe.AsRef<TDataRefReadContext>(DataRefContext));
+            ExpressionValue = FromExpression(type, String, Property, Services, ref Unsafe.AsRef<TDataRefReadContext>(DataRefContext));
         }
     }
 

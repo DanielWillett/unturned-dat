@@ -35,7 +35,8 @@ public sealed class LegacyAssetReferenceType :
     ITypeParser<ushort>,
     ITypeFactory,
     IAssetReferenceType,
-    IValueMetadataProviderType<ushort>
+    IValueMetadataProviderType<ushort>,
+    IAutoCompleteProviderType
 {
     /// <summary>
     /// Gets the default instance for a <see cref="LegacyAssetReferenceType"/>.
@@ -229,4 +230,10 @@ public sealed class LegacyAssetReferenceType :
     {
         return HashCode.Combine(2142610343, _baseTypes, SupportsThis, PreventSelfReference);
     }
+
+    bool IAssetReferenceType.CanDefineAsObject => false;
+    bool IAssetReferenceType.AcceptsIds => true;
+    bool IAssetReferenceType.AcceptsGuids => false;
+    bool IAssetReferenceType.AcceptsCategoryPrefix => false;
+    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => new AssetReferenceAutoCompleteProvider(this);
 }

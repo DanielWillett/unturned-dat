@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
@@ -120,6 +118,13 @@ public interface IAssetReferenceType : IType
     /// List of available base asset types.
     /// </summary>
     OneOrMore<QualifiedType> BaseTypes { get; }
+
+    bool SupportsThis { get; }
+    bool PreventSelfReference { get; }
+    bool CanDefineAsObject { get; }
+    bool AcceptsIds { get; }
+    bool AcceptsGuids { get; }
+    bool AcceptsCategoryPrefix { get; }
 }
 
 /// <summary>

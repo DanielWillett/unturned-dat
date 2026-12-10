@@ -22,14 +22,13 @@ internal class OrderfileTests
 
         database.ReadOrderfile = false;
 
-        InstallationEnvironment env = new InstallationEnvironment(database, loggerFactory);
-
+        StaticSourceFileWorkspaceEnvironment wsEnv = new StaticSourceFileWorkspaceEnvironment(useCache: true, new Lazy<IParsingServices>(() => _parsingServices));
         _parsingServices = new ParsingServiceProvider(
             database,
             loggerFactory,
-            new StaticSourceFileWorkspaceEnvironment(useCache: true, new Lazy<IParsingServices>(() => _parsingServices), installationEnvironment: env),
+            wsEnv,
             database.UnturnedInstallDirectory,
-            env,
+            new InstallationEnvironment(database, loggerFactory, wsEnv),
             new NilProjectFileProvider(database)
         );
 

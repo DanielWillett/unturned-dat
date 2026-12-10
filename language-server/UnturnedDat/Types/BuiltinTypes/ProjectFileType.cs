@@ -172,6 +172,18 @@ public class ProjectFileType : DatFileType
         keywordCasingStyle.DefaultValue = keywordCasingEnumType.Values[0];
         builder.Add(keywordCasingStyle);
 
+#if DEBUG
+        // properties used to debug things
+        /*
+        ListTypeArgs<int, DatEnumValue> testList = new ListTypeArgs<int, DatEnumValue>()
+        {
+            RequireUniqueValues = false,
+            Mode = ListMode.ModernList
+        };
+        DatProperty testProp = DatProperty.Create("Test_List", ListType.Create(in testList, AssetCategory.Instance), this, none, SpecPropertyContext.Property);
+        builder.Add(testProp);
+        */
+#endif
         Properties = builder.MoveToImmutableOrCopy();
     }
 

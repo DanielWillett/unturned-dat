@@ -277,7 +277,8 @@
     <Midl Include="IconHandler.idl" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\unturned-dat\resources\unturned-dat.ico" />
+    <Image Include="..\..\extensions\vscode\unturned-dat\resources\unturned-dat.ico" />
+    <Image Include="..\LanguageServer\favicon.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

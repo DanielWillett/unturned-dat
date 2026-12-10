@@ -19,8 +19,11 @@ internal static class FileHelper
         return a < b ? a : b;
     }
 
-    public static DateTime GetLastWriteTimeUTCSafe(string file, DateTime defaultValue)
+    public static DateTime GetLastWriteTimeUTCSafe(string? file, DateTime defaultValue)
     {
+        if (file == null)
+            return defaultValue;
+
         DateTime dt;
         try
         {
@@ -34,8 +37,11 @@ internal static class FileHelper
         return dt == FileNotExistsWriteTimeReturnValue ? defaultValue : dt;
     }
 
-    public static DateTime GetLastAccessTimeUTCSafe(string file, DateTime defaultValue)
+    public static DateTime GetLastAccessTimeUTCSafe(string? file, DateTime defaultValue)
     {
+        if (file == null)
+            return defaultValue;
+
         DateTime dt;
         try
         {

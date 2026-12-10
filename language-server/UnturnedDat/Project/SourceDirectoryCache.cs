@@ -287,7 +287,8 @@ internal sealed class SourceDirectoryCache
         //          1           enables shader consolidation (256)
         //         1            disables shader consolidation (512)
         //        1             exclude from master bundle (1024)
-        //  5432 1              asset bundle version (allows up to 31 versions excl. 0)
+        //   432 1              asset bundle version (allows up to 15 versions excl. 0)
+        //  1                   bundle path includes file name (32768)
         public ushort Flags;
         public int LocalizationFileIndex;
         public OneOrMore<ushort> Calibers;
@@ -311,7 +312,7 @@ internal sealed class SourceDirectoryCache
                 flags |= 8;
             }
 
-            flags |= (Flags >>> 11) & 0b11111;
+            flags |= ((Flags >>> 11) & 0b01111) << 8; // asset bundle version
             return flags;
         }
     }

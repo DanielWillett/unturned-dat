@@ -97,6 +97,33 @@ namespace UnturnedDat.Data.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A value of `false` means **disabled** or **no**..
+        /// </summary>
+        internal static string AutoComplete_Desc_Keyword_False {
+            get {
+                return ResourceManager.GetString("AutoComplete_Desc_Keyword_False", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A value of `this` refers to the asset defined by this file..
+        /// </summary>
+        internal static string AutoComplete_Desc_Keyword_This {
+            get {
+                return ResourceManager.GetString("AutoComplete_Desc_Keyword_This", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A value of `true` means **enabled** or **yes**..
+        /// </summary>
+        internal static string AutoComplete_Desc_Keyword_True {
+            get {
+                return ResourceManager.GetString("AutoComplete_Desc_Keyword_True", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open U3 Documentation.
         /// </summary>
         internal static string AutoCompleteViewDocsLink {
@@ -867,6 +894,15 @@ namespace UnturnedDat.Data.Properties {
         internal static string Type_Name_HairIndex {
             get {
                 return ResourceManager.GetString("Type_Name_HairIndex", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inconclusive.
+        /// </summary>
+        internal static string Type_Name_Inconclusive {
+            get {
+                return ResourceManager.GetString("Type_Name_Inconclusive", resourceCulture);
             }
         }
         

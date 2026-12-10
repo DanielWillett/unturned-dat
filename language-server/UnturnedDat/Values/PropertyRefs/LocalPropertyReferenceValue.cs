@@ -1,9 +1,8 @@
-﻿using Microsoft.Extensions.Logging;
-using System;
+﻿using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
-using System.Threading.Tasks;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
@@ -20,59 +19,24 @@ namespace UnturnedDat.Data.Values;
 public class LocalPropertyReferenceValue : IPropertyReferenceValue
 {
     private PropertyReference _propertyReference;
-    private readonly IAssetSpecDatabase? _database;
-
-    private DatProperty? _property;
 
     /// <inheritdoc />
     public ref readonly PropertyReference Reference => ref _propertyReference;
 
     /// <inheritdoc />
-    public DatProperty Property
-    {
-        get
-        {
-            if (_property != null)
-                return _property;
-
-            throw new InvalidOperationException("Unable to cache property at this moment.");
-        }
-    }
+    public DatProperty Property { get; }
 
     /// <inheritdoc />
     public DatProperty Owner { get; }
 
-    public LocalPropertyReferenceValue(in PropertyReference pref, DatProperty owner, IAssetSpecDatabase database)
+    public LocalPropertyReferenceValue(in PropertyReference pref, DatProperty owner, DatProperty property)
     {
+        if (pref.IsCrossReference)
+            throw new ArgumentException("Expected non-cross-reference property reference.", nameof(pref));
+
         Owner = owner;
         _propertyReference = pref;
-        _database = database;
-        
-        if (_propertyReference.IsCrossReference || _database == null)
-            return;
-
-        _database.OnInitialize(parsingServices =>
-        {
-            if (_property != null)
-                return Task.CompletedTask;
-
-            FileEvaluationContext ctx = new FileEvaluationContext(parsingServices, null!);
-            if (!TryCacheProperty(ref ctx))
-            {
-                parsingServices.CreateLogger<LocalPropertyReferenceValue>().LogError(
-                    "Failed to resolve property reference \"{0}\" from property \"{1}\".", _propertyReference.ToString(), ((IDatSpecificationObject)Owner).FullName
-                );
-            }
-
-            return Task.CompletedTask;
-        });
-    }
-
-    [MemberNotNullWhen(true, nameof(_property))]
-    private bool TryCacheProperty(ref FileEvaluationContext ctx)
-    {
-        return _database is { IsInitialized: true }
-               && _propertyReference.TryGetProperty(Owner, ref ctx, out _property);
+        Property = property;
     }
 
     /// <inheritdoc />
@@ -97,14 +61,9 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
         if (_propertyReference.IsCrossReference)
             return false;
 
-        if (_property == null && !TryCacheProperty(ref ctx))
+        if (!PropertyReference.TryFindPropertyOwnerFromContext(Property, out ObjectStackObjectContext? context))
         {
-            return false;
-        }
-
-        if (!PropertyReference.TryFindPropertyOwnerFromContext(_property, out ObjectStackObjectContext? context))
-        {
-            return _property.VisitValue(
+            return Property.VisitValue(
                 ref visitor,
                 ref ctx,
                 _propertyReference.Breadcrumbs,
@@ -115,14 +74,14 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
         if (context == null)
         {
             ctx.CreateRootContext(out FileEvaluationContext rootCtx);
-            return _property.VisitValue(
+            return Property.VisitValue(
                 ref visitor,
                 ref rootCtx,
                 missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue
             );
         }
 
-        if (context.TryGetPropertyValue(_property, out IValue? value))
+        if (context.TryGetPropertyValue(Property, out IValue? value))
         {
             if (_propertyReference.Breadcrumbs.IsRoot)
             {
@@ -177,8 +136,8 @@ public class PropertyReferenceValue<TReferencedValue> : LocalPropertyReferenceVa
     /// <inheritdoc />
     public IType<TReferencedValue> Type { get; }
 
-    public PropertyReferenceValue(in PropertyReference pref, DatProperty owner, IAssetSpecDatabase database, IType<TReferencedValue> type)
-        : base(in pref, owner, database)
+    public PropertyReferenceValue(in PropertyReference pref, DatProperty owner, DatProperty property, IType<TReferencedValue> type)
+        : base(in pref, owner, property)
     {
         Type = type;
     }

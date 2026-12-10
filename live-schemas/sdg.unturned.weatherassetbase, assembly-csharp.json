@@ -13,7 +13,8 @@
             "Description": "Seconds between weather event starting and reaching full intensity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
             "Variable": "fadeInDuration",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 1
         },
         {
             "Key": "Fade_Out_Duration",
@@ -22,7 +23,8 @@
             "Description": "Seconds between weather event ending and reaching zero intensity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
             "Variable": "fadeOutDuration",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 1
         },
         {
             "Key": "Ambient_Audio_Clip",
@@ -34,7 +36,8 @@
             "DefaultValue": null,
             "Description": "Audio clip to play globally. Volume matches intensity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "ambientAudio"
+            "Variable": "ambientAudio",
+            "Rarity": 4
         },
         {
             "Key": "Ambient_Audio_Takes_Priority_Over_Ambiance_Volumes",
@@ -43,7 +46,8 @@
             "Description": "Whether or not @Ambient_Audio_Clip causes per-ambiance-volume audio to fade out.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
             "Variable": "IsAudioHigherPriorityThanAmbianceVolumes",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 15
         },
         {
             "Key": "Component_Type",
@@ -81,7 +85,8 @@
                         "Comparand": "SDG.Unturned.WeatherAsset, Assembly-CSharp"
                     }
                 }
-            ]
+            ],
+            "Rarity": 35
         },
         {
             "Key": "Volume_Mask",
@@ -90,7 +95,8 @@
             "IncludedDefaultValue": 0,
             "Description": "Only enabled while inside an ambience volume with non-zero bitwise AND result. A player's current volume mask has to share bits with this value for this weather to be visible.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "volumeMask"
+            "Variable": "volumeMask",
+            "Rarity": 15
         },
         {
             "Key": "Has_Lightning",
@@ -98,7 +104,8 @@
             "DefaultValue": false,
             "Description": "If true, lightning will be enabled for this weather type. In the future this should get cleaned up, but for now it is hardcoded for assigning a net id.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/weather-asset.html#properties-reference",
-            "Variable": "hasLightning"
+            "Variable": "hasLightning",
+            "Rarity": 2
         },
         {
             "Key": "Min_Lightning_Interval",
@@ -114,7 +121,8 @@
                     "Key": "Has_Lightning",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Max_Lightning_Interval",
@@ -130,7 +138,8 @@
                     "Key": "Has_Lightning",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Lightning_Target_Radius",
@@ -146,7 +155,8 @@
                     "Key": "Has_Lightning",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Fish_Bite_Interval_Multiplier",
@@ -155,7 +165,8 @@
             "Minimum": 0.0,
             "Description": "Multiplier for the amount of time it takes for a fish to take the bait.",
             "Variable": "FishBiteIntervalMultiplier",
-            "Version": "3.26.2.0"
+            "Version": "3.26.2.0",
+            "Rarity": 2
         }
     ]
 }

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Values;
@@ -100,5 +99,7 @@ public enum AutoCompleteFlags
 {
     None,
     Experimental = 1,
-    Deprecated = 2
+    Deprecated = 2,
+    Keyword = 4,
+    Preselected = 8
 }

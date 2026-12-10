@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -11,6 +12,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Utility;
@@ -28,6 +30,7 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
 
     private readonly ILoggerFactory _loggerFactory;
     private readonly Lazy<HttpClient> _httpClientFactory;
+    private readonly Lazy<IParsingServices> _parsingServicesAccessor;
     internal readonly InstallDirUtility? InstallDirUtility;
     internal readonly ISpecDatabaseCache? Cache;
     private readonly ILogger<SpecificationFileReader> _logger;
@@ -58,6 +61,8 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
     /// <inheritdoc />
     public IAssetSpecDatabase Database => _database ?? throw new InvalidOperationException("Not yet initialized.");
 
+    public IParsingServices ParsingServices => _parsingServicesAccessor.Value;
+
     /// <inheritdoc />
     public ILoggerFactory LoggerFactory => _loggerFactory;
 
@@ -70,6 +75,7 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
         bool allowInternet,
         ILoggerFactory loggerFactory,
         Lazy<HttpClient> httpClientFactory,
+        Lazy<IParsingServices> parsingServicesAccessor,
         JsonSerializerOptions serializerOptions,
         InstallDirUtility? installDir,
         Func<SpecificationFileReader, ISpecificationFileProvider[]>? fileProviderFactory = null,
@@ -78,6 +84,7 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
         _logger = loggerFactory.CreateLogger<SpecificationFileReader>();
         _loggerFactory = loggerFactory;
         _httpClientFactory = httpClientFactory;
+        _parsingServicesAccessor = parsingServicesAccessor;
         JsonOptions = serializerOptions;
         InstallDirUtility = installDir;
         Cache = cache;
@@ -278,8 +285,6 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
             _fileTypeBuilder = ImmutableDictionary.CreateBuilder<QualifiedType, DatFileType>();
             _allTypeBuilder = ImmutableDictionary.CreateBuilder<QualifiedType, DatType>();
 
-
-
             _parsedFiles = new HashSet<QualifiedType>();
 
             for (int i = 0; i < typeReadOrder.Count; i++)
@@ -293,7 +298,57 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
                     $"Reading {type.GetTypeName()} data"
                 );
 
-                ReadFileType(_assetFiles[type], type.CaseInsensitive);
+                try
+                {
+                    ReadFileType(_assetFiles[type], type.CaseInsensitive);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error encountered during the first pass while reading file {0}.", type);
+                    throw new InvalidOperationException("Failed to read specification.");
+                }
+            }
+
+            ReportProgress(0.91f, "Reading data - second pass");
+            foreach (DatFileType fileType in _fileTypeBuilder.Values)
+            {
+                try
+                {
+                    ReadTypeSecondPass(fileType);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error encountered during the second pass while reading file {0}.", fileType.TypeName);
+                    throw new InvalidOperationException("Failed to read specification.");
+                }
+            }
+
+            ReportProgress(0.92f, "Reading data - third pass");
+            foreach (DatFileType fileType in _fileTypeBuilder.Values)
+            {
+                try
+                {
+                    ReadTypeThirdPass(fileType);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error encountered during the third pass while reading file {0}.", fileType.TypeName);
+                    throw new InvalidOperationException("Failed to read specification.");
+                }
+            }
+
+            ReportProgress(0.93f, "Reading data - fourth pass");
+            foreach (DatFileType fileType in _fileTypeBuilder.Values)
+            {
+                try
+                {
+                    ReadTypeFourthPass(fileType);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error encountered during the fourth pass while reading file {0}.", fileType.TypeName);
+                    throw new InvalidOperationException("Failed to read specification.");
+                }
             }
 
             _parsedFiles = null;
@@ -346,6 +401,7 @@ public partial class SpecificationFileReader : IDatSpecificationReadContext
 
         ReportProgress(1f, null);
 
+        _isFullyRead = true;
         return new SpecificationReadResult
         {
             Information = _readInformation,

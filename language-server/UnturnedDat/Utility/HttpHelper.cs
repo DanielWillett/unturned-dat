@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using UnturnedDat.Data.Spec;
 
 namespace UnturnedDat.Data.Utility;
 
@@ -21,7 +22,7 @@ internal static class HttpHelper
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void AddUserAgentHeader(HttpRequestMessage msg)
     {
-        _userAgent ??= $"unturned-asset-file-vscode/{Assembly.GetExecutingAssembly().GetName().Version!.ToString(3)}";
+        _userAgent ??= $"{GitHubSpecificationFileProvider.ThisProjectRepository}/{Assembly.GetExecutingAssembly().GetName().Version!.ToString(3)}";
 
         msg.Headers.Add("User-Agent", _userAgent);
     }

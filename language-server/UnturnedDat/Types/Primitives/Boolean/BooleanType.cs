@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Project;
+using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Types;
 
@@ -46,7 +47,7 @@ public sealed class BooleanType : PrimitiveType<bool, BooleanType>, IAutoComplet
         results.Add(new AutoCompleteResult(@true, AutoCompleteResultType.Value, valueNode, in keyContext)
         {
             InlineDescription = "1",
-            Description = "A value of `true` means **enabled** or **yes**.",
+            Description = Properties.Resources.AutoComplete_Desc_Keyword_True,
             DescriptionIsMarkdown = true,
             SortingKey = firstChar switch
             {
@@ -54,13 +55,15 @@ public sealed class BooleanType : PrimitiveType<bool, BooleanType>, IAutoComplet
                 1 => "1",
                 _ => "0"
             },
-            ValueType = this
+            ValueType = this,
+            Value = Value.True,
+            Flags = AutoCompleteFlags.Keyword | (firstChar is 0 or 2 ? AutoCompleteFlags.Preselected : 0)
         });
 
         results.Add(new AutoCompleteResult(@false, AutoCompleteResultType.Value, valueNode, in keyContext)
         {
             InlineDescription = "0",
-            Description = "A value of `false` means **disabled** or **no**.",
+            Description = Properties.Resources.AutoComplete_Desc_Keyword_False,
             DescriptionIsMarkdown = true,
             SortingKey = firstChar switch
             {
@@ -68,7 +71,9 @@ public sealed class BooleanType : PrimitiveType<bool, BooleanType>, IAutoComplet
                 1 => "0",
                 _ => "1"
             },
-            ValueType = this
+            ValueType = this,
+            Value = Value.False,
+            Flags = AutoCompleteFlags.Keyword | (firstChar == 1 ? AutoCompleteFlags.Preselected : 0)
         });
     }
 

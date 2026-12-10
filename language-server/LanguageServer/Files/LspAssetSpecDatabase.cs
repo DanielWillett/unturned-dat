@@ -18,6 +18,7 @@ internal sealed class LspAssetSpecDatabase : AssetSpecDatabase
             allowInternet: true,
             loggerFactory,
             new Lazy<HttpClient>(() => new HttpClient()),
+            parsingServices,
             options,
             new InstallDirUtility("Unturned", "304930"),
             cache: cache

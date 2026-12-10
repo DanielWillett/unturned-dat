@@ -26,10 +26,10 @@ public static class BundleExtensions
         /// </summary>
         public static IBundleProxy Null => NullBundleProxy.Instance;
 
-        /// <inheritdoc cref="BundleExtensions.GetCorrespondingAsset(IBundleProxy,DatBundleAsset,ref FileEvaluationContext,OneOrMore{int})"/>
-        public UnityObject? GetCorrespondingAsset(DatBundleAsset asset, ref FileEvaluationContext ctx)
+        /// <inheritdoc cref="BundleExtensions.GetCorrespondingAsset(IBundleProxy,DatBundleAsset,ref FileEvaluationContext,OneOrMore{int},out bool)"/>
+        public UnityObject? GetCorrespondingAsset(DatBundleAsset asset, ref FileEvaluationContext ctx, out bool isInconclusive)
         {
-            return bundle.GetCorrespondingAsset(asset, ref ctx, OneOrMore<int>.Null);
+            return bundle.GetCorrespondingAsset(asset, ref ctx, OneOrMore<int>.Null, out isInconclusive);
         }
 
         /// <summary>
@@ -38,13 +38,21 @@ public static class BundleExtensions
         /// <param name="asset">Bundle asset.</param>
         /// <param name="ctx">Workspace context.</param>
         /// <param name="templateArgs">Indicies of template arguments, such as <c>Panic_#</c>.</param>
+        /// <param name="isInconclusive"><see langword="True"/> if the object wasn't able to be loaded but it could exist. Usually this is because <see cref="InstallationEnvironment.BundleFeaturesEnabled"/> is <see langword="false"/>.</param>
         /// <returns>An object representing the given unity asset, or <see langword="null"/> if it's not present.</returns>
-        public UnityObject? GetCorrespondingAsset(DatBundleAsset asset, ref FileEvaluationContext ctx, OneOrMore<int> templateArgs)
+        public UnityObject? GetCorrespondingAsset(DatBundleAsset asset, ref FileEvaluationContext ctx, OneOrMore<int> templateArgs, out bool isInconclusive)
         {
+            if (!ctx.Services.Installation.BundleFeaturesEnabled)
+            {
+                isInconclusive = true;
+                return null;
+            }
+
+            isInconclusive = false;
             ImmutableArray<DatPropertyKey> keys = asset.Keys;
             if (keys.IsDefaultOrEmpty)
             {
-                return bundle.GetCorrespondingAsset(asset.Key, asset.Type, ref ctx);
+                return bundle.GetCorrespondingAsset(asset.Key, asset.Type, ref ctx, out isInconclusive);
             }
 
             foreach (DatPropertyKey key in keys)
@@ -66,7 +74,7 @@ public static class BundleExtensions
                     name = templateKey.TemplateProcessor.CreateKey(name, templateArgs);
                 }
 
-                UnityObject? obj = bundle.GetCorrespondingAsset(name, asset.Type, ref ctx);
+                UnityObject? obj = bundle.GetCorrespondingAsset(name, asset.Type, ref ctx, out isInconclusive);
                 if (obj == null)
                     continue;
 
@@ -81,10 +89,18 @@ public static class BundleExtensions
         /// </summary>
         /// <param name="assetName">The asset name, such as <c>Item</c>.</param>
         /// <param name="type">The type of asset to get.</param>
-        /// <param name="parsingServices">Workspace services.</param>
+        /// <param name="ctx">Workspace context.</param>
+        /// <param name="isInconclusive"><see langword="True"/> if the object wasn't able to be loaded but it could exist. Usually this is because <see cref="InstallationEnvironment.BundleFeaturesEnabled"/> is <see langword="false"/>.</param>
         /// <returns>An object representing the given unity asset, or <see langword="null"/> if it's not present.</returns>
-        public UnityObject? GetCorrespondingAsset(string assetName, IPropertyType type, ref FileEvaluationContext ctx)
+        public UnityObject? GetCorrespondingAsset(string assetName, IPropertyType type, ref FileEvaluationContext ctx, out bool isInconclusive)
         {
+            if (!ctx.Services.Installation.BundleFeaturesEnabled)
+            {
+                isInconclusive = true;
+                return null;
+            }
+
+            isInconclusive = false;
             if (bundle is NullBundleProxy)
             {
                 return null;
@@ -117,6 +133,12 @@ public static class BundleExtensions
                     }
 
                     break;
+                }
+
+                if (!ctx.Services.Installation.BundleFeaturesEnabled)
+                {
+                    isInconclusive = true;
+                    return null;
                 }
 
                 if (bndl == null)
@@ -185,12 +207,12 @@ public static class BundleExtensions
             Func<AssetFileInfo, bool>? selector = null
         )
         {
-            BundleProxyEnumerator enumerator = new BundleProxyEnumerator(services, bundle, classId, selector);
-
-            if (bundle is NullBundleProxy)
+            if (bundle is NullBundleProxy || !services.Installation.BundleFeaturesEnabled)
             {
-                return enumerator;
+                return new BundleProxyEnumerator(null!, null!);
             }
+
+            BundleProxyEnumerator enumerator = new BundleProxyEnumerator(services, bundle, classId, selector);
 
             try
             {
@@ -274,7 +296,6 @@ public static class BundleExtensions
     }
 }
 
-
 /// <summary>
 /// Enumerates bundle assets within a <see cref="IBundleProxy"/>.
 /// <para>
@@ -284,8 +305,13 @@ public static class BundleExtensions
 /// <remarks>Objects are created lazily so they will only be read as the enumerator progresses.</remarks>
 public sealed class BundleProxyEnumerator : IEnumerator<UnityObject>
 {
+#nullable disable
+
     private readonly IParsingServices _services;
     private readonly IBundleProxy _bundle;
+
+#nullable restore
+
     private readonly AssetClassID _classId;
     private readonly Func<AssetFileInfo, bool>? _selector;
 
@@ -308,6 +334,11 @@ public sealed class BundleProxyEnumerator : IEnumerator<UnityObject>
         _bundle = bundle;
         _classId = classId;
         _selector = selector;
+        if (_services == null)
+        {
+            // empty enumerator
+            _state = -1;
+        }
     }
 
 #nullable disable

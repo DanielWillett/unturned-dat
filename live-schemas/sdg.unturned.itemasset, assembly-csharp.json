@@ -315,7 +315,7 @@
                     {
                         "Variable": "Useable",
                         "Operation": "neq",
-                        "Comparand": "null"
+                        "Comparand": "=NULL"
                     },
                     "Value": true
                 },

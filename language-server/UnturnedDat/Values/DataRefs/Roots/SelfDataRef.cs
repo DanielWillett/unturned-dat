@@ -34,42 +34,46 @@ public sealed class SelfDataRef : RootDataRef<SelfDataRef>
         return false;
     }
 
-    protected override bool AcceptProperty(in IncludedProperty property, ref FileEvaluationContext ctx, out bool value)
+    protected override bool AcceptProperty(in IncludedProperty property, ref FileEvaluationContext ctx, out bool value, out bool isInconclusive)
     {
         if (PropertyReference.TryFindPropertyOwnerFromContext(Owner, out ObjectStackObjectContext? context))
         {
-            value = context?.EvaluateIsIncluded(Owner, in property) ?? Owner.IsIncluded(property.RequireValue, ref ctx);
+            value = context?.EvaluateIsIncluded(Owner, in property, out isInconclusive) ?? Owner.IsIncluded(property.RequireValue, ref ctx, out isInconclusive);
             return true;
         }
 
+        isInconclusive = false;
         value = false;
         return false;
     }
 
-    protected override bool AcceptProperty(in ExcludedProperty property, ref FileEvaluationContext ctx, out bool value)
+    protected override bool AcceptProperty(in ExcludedProperty property, ref FileEvaluationContext ctx, out bool value, out bool isInconclusive)
     {
         if (PropertyReference.TryFindPropertyOwnerFromContext(Owner, out ObjectStackObjectContext? context))
         {
-            value = context?.EvaluateIsExcluded(Owner, in property) ?? Owner.IsExcluded(ref ctx);
+            value = context?.EvaluateIsExcluded(Owner, in property, out isInconclusive) ?? Owner.IsExcluded(ref ctx, out isInconclusive);
             return true;
         }
 
+        isInconclusive = false;
         value = false;
         return false;
     }
 
-    protected override bool AcceptProperty(in KeyProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out string? value)
+    protected override bool AcceptProperty(in KeyProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out string? value, out bool isInconclusive)
     {
         if (PropertyReference.TryFindPropertyOwnerFromContext(Owner, out ObjectStackObjectContext? context))
         {
+            isInconclusive = false;
             string key = context != null
-                ? context.EvaluateKey(Owner, in property)
-                : PropertyDataRef.GetPropertyKey(Owner, ref ctx);
+                ? context.EvaluateKey(Owner, in property, out isInconclusive)
+                : PropertyDataRef.GetPropertyKey(Owner, ref ctx, out isInconclusive);
 
             value = key;
             return key != null;
         }
 
+        isInconclusive = false;
         value = null;
         return false;
     }

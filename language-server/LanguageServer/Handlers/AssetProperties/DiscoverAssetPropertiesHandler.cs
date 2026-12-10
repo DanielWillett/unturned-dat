@@ -25,11 +25,42 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
     private readonly IParsingServices _parsingServices;
     private readonly StartupWaitUtility _startupWait;
 
+    private const int IconBundleAssets = 1;
+    private const int IconError = 2;
+    private const int IconClass = 3;
+    private const int IconNumber = 4;
+    private const int IconEnum = 5;
+    private const int IconString = 6;
+    private const int IconBoolean = 7;
+    private const int IconStruct = 8;
+    private const int IconArray = 9;
+    private const int IconObject = 10;
+
     public DiscoverAssetPropertiesHandler(OpenedFileTracker fileTracker, IParsingServices parsingServices, StartupWaitUtility startupWait)
     {
         _fileTracker = fileTracker;
         _parsingServices = parsingServices;
         _startupWait = startupWait;
+    }
+
+    private static int GetIconFromType(IType type)
+    {
+        SymbolKind symbolKind = type.GetSymbolKind();
+        return symbolKind switch
+        {
+            SymbolKind.Class => IconClass,
+            SymbolKind.Enum => IconEnum,
+            SymbolKind.Interface => IconClass,
+            SymbolKind.Constant => IconString,
+            SymbolKind.String => IconString,
+            SymbolKind.Number => IconNumber,
+            SymbolKind.Boolean => IconBoolean,
+            SymbolKind.Array => IconArray,
+            SymbolKind.Object => IconObject,
+            SymbolKind.EnumMember => IconEnum,
+            SymbolKind.Struct => IconStruct,
+            _ => IconClass
+        };
     }
 
     public async Task<Container<AssetProperty>> Handle(DiscoverAssetPropertiesParams request, CancellationToken cancellationToken)
@@ -52,21 +83,24 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
 
         int headerSize = 0;
 
-        if (fileType is DatAssetFileType { HasBundleAssets: true })
+        if (_parsingServices.Installation.BundleFeaturesEnabled && fileType is DatAssetFileType { HasBundleAssets: true })
         {
             AssetProperty bundleAssetsHeader = new AssetProperty
             {
                 Key = "Bundle Assets",
                 Description = Properties.Resources.AssetList_BundleAssetsHeaderTooltip,
                 Property = null!,
-                IsBundleHeader = true
+                IsBundleHeader = true,
+                Icon = IconBundleAssets
             };
 
             outputProperties.Add(bundleAssetsHeader);
             headerSize = 1;
         }
 
-        if (sourceFile is IAssetSourceFile assetFile)
+        IAssetSourceFile? assetFile = sourceFile as IAssetSourceFile;
+        assetFile ??= (sourceFile as ILocalizationSourceFile)?.Asset;
+        if (assetFile != null)
         {
             IDictionarySourceNode? asset = assetFile.GetAssetDataDictionary();
             IDictionarySourceNode? meta = assetFile.GetMetadataDictionary();
@@ -76,7 +110,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
             if (asset != null)
                 Execute(asset, state, AssetDatPropertyPosition.Asset, outputProperties);
             else
-                Execute(sourceFile, state, AssetDatPropertyPosition.Root, outputProperties);
+                Execute(assetFile, state, AssetDatPropertyPosition.Root, outputProperties);
         }
         else
         {
@@ -142,6 +176,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                 v.Property = prop;
                 v.ParentProperty = property;
                 v.Index = -1;
+                v.Type = type;
 
                 if (ctx.TryGetTargetPropertyNodeForProperty(property, out IPropertySourceNode? propertyNode))
                 {
@@ -153,7 +188,11 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                     v.Node = null;
                 }
 
-                property.VisitValue(ref v, ref ctx, referencedPropertySink: state, missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue);
+                if (!property.VisitValue(ref v, ref ctx, referencedPropertySink: state, missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue))
+                {
+                    v.Type = null;
+                }
+
                 if (state.ReferencedProperties.Count > 0)
                 {
                     FileRange range = state.ReferencedProperties[0].Range;
@@ -165,9 +204,41 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                     prop.Range = range.ToRange();
                 }
 
+                ApplyVisitedValues(ref v, prop);
+
                 state.ReferencedProperties.Clear();
                 outputProperties.Add(prop);
             }
+        }
+    }
+
+    private static void ApplyVisitedValues(ref ValueVisitor v, AssetProperty prop)
+    {
+        if (prop.IsInconclusive)
+        {
+            if (!string.IsNullOrEmpty(prop.Markdown))
+            {
+                prop.Markdown += Environment.NewLine + Environment.NewLine + "---" + Environment.NewLine + Environment.NewLine + Properties.Resources.Hover_InconclusiveValue;
+            }
+
+            if (string.IsNullOrEmpty(prop.Description))
+            {
+                prop.Description = Properties.Resources.Hover_InconclusiveValue;
+            }
+            else
+            {
+                prop.Description += Environment.NewLine + Properties.Resources.Hover_InconclusiveValue;
+            }
+
+            prop.Icon = IconError;
+        }
+        else if (v.Type == null)
+        {
+            prop.Icon = IconError;
+        }
+        else
+        {
+            prop.Icon = GetIconFromType(v.Type);
         }
     }
 
@@ -177,9 +248,18 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
         public DatProperty? ParentProperty;
         public int Index;
         public ISourceNode? Node;
+        public IType? Type;
         public ref FileEvaluationContext Context;
         public void Accept<TValue>(IType<TValue> type, Optional<TValue> value) where TValue : IEquatable<TValue>
         {
+            Type = type;
+            if (type is IInconclusiveType)
+            {
+                Property.IsInconclusive = true;
+                Property.Value = null;
+                return;
+            }
+
             Accept(value);
         }
 
@@ -257,11 +337,16 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                     break;
 
                 case IEquatableArray<TValue> arr:
+                    IType? t = Type;
                     arr.Visit(ref this);
+                    Type = t;
                     break;
 
                 case IDictionaryPair<TValue> pair:
+                    t = Type;
+                    Type = null;
                     pair.Visit(ref this);
+                    Type = t;
                     break;
 
                 default:
@@ -308,6 +393,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
             scoped ValueVisitor v;
             v.Context = ref Context;
             v.Index = -1;
+            v.Type = null;
 
             for (int i = 0; i < arr.Length; ++i)
             {
@@ -328,6 +414,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                 v.ParentProperty = pair.Property;
 
                 pair.Value.VisitValue(ref v, ref ctx);
+                ApplyVisitedValues(ref v, v.Property);
                 container[i] = v.Property;
             }
 
@@ -344,6 +431,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
             scoped ValueVisitor v;
             v.Context = ref Context;
             v.ParentProperty = ParentProperty;
+            v.Type = (Type as IListType)?.ElementType;
 
             for (int i = 0; i < arr.Length; ++i)
             {
@@ -359,8 +447,9 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                     Property = ParentProperty!
                 };
                 v.Index = i;
-
+                
                 v.Accept(new Optional<T>(arr[i]));
+                ApplyVisitedValues(ref v, v.Property);
                 container[i] = v.Property;
             }
 

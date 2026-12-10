@@ -573,4 +573,16 @@
   <data name="JsonException_RarityOutOfRange" xml:space="preserve">
     <value>Failed to read Rarity in file "{0}". Expected a value between {1} and {2} (inclusive).</value>
   </data>
+  <data name="AutoComplete_Desc_Keyword_True" xml:space="preserve">
+    <value>A value of `true` means **enabled** or **yes**.</value>
+  </data>
+  <data name="AutoComplete_Desc_Keyword_False" xml:space="preserve">
+    <value>A value of `false` means **disabled** or **no**.</value>
+  </data>
+  <data name="AutoComplete_Desc_Keyword_This" xml:space="preserve">
+    <value>A value of `this` refers to the asset defined by this file.</value>
+  </data>
+  <data name="Type_Name_Inconclusive" xml:space="preserve">
+    <value>Inconclusive</value>
+  </data>
 </root>

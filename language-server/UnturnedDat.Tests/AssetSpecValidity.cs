@@ -22,7 +22,7 @@ public class AssetSpecValidity
                   .AddProvider(new TestLoggerProvider(msg => failed.Add(msg)))
         );
 #if TEST_LSP
-        EnvironmentCache cache = new EnvironmentCache(loggerFactory.CreateLogger<EnvironmentCache>());
+        EnvironmentCache cache = EnvironmentCache.CreateEmpty();
 #else
         ISpecDatabaseCache? cache = null;
 #endif

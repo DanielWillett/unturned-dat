@@ -155,7 +155,7 @@ internal sealed class PropertyKeyCompletionStrategy(
             
             if (prop.Keys.IsDefaultOrEmpty)
             {
-                if (!searchStartSpan.IsEmpty && !prop.Key.AsSpan().StartsWith(searchStartSpan))
+                if (!searchStartSpan.IsEmpty && !prop.Key.AsSpan().StartsWith(searchStartSpan, StringComparison.InvariantCultureIgnoreCase))
                     continue;
 
                 state.Key = prop.Key;
@@ -168,7 +168,7 @@ internal sealed class PropertyKeyCompletionStrategy(
                 if (!ctx.MatchesKeyFilter(propKey.Filter))
                     continue;
 
-                if (!searchStartSpan.IsEmpty && !propKey.Key.AsSpan().StartsWith(searchStartSpan))
+                if (!searchStartSpan.IsEmpty && !propKey.Key.AsSpan().StartsWith(searchStartSpan, StringComparison.InvariantCultureIgnoreCase))
                     continue;
 
                 if (propKey.Condition != null &&

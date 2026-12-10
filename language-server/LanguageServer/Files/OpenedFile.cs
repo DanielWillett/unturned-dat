@@ -3,7 +3,7 @@
 
 // The 'virtual file system' is used to check that files are being synced properly,
 // and just writes the LSP's version of the file to the debug folder every time it updates.
-#define KEEP_VIRTUAL_FILE_SYSTEM
+// #define KEEP_VIRTUAL_FILE_SYSTEM
 
 #endif
 

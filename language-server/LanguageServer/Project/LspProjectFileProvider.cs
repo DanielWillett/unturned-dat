@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Primitives;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using UnturnedDat.Data.Files;
@@ -13,14 +12,16 @@ using UnturnedDat.LanguageServer.Files;
 
 namespace UnturnedDat.LanguageServer.Project;
 
-internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
+internal sealed class LspProjectFileProvider : IProjectFileProvider, IDisposable, IObserver<IConfigurationSection>
 {
     private readonly Lazy<IParsingServices> _services;
     private readonly IAssetSpecDatabase _database;
-    private readonly IConfiguration _config;
     private readonly ILogger<LspProjectFileProvider> _logger;
-    private readonly Lock _cacheFileLock;
-    private IDisposable? _configChangeToken;
+    private readonly LanguageServerConfigurationManager _configManager;
+    private readonly DataLocationUtility _pathUtil;
+    private readonly LspWorkspaceEnvironment? _workspace;
+
+    private IDisposable? _configObserverHandle;
     private PropertyOrderFile? _globalProjectFileOrderfile;
 
     private ProjectFile _globalProjectFile;
@@ -28,33 +29,35 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
     private Uri? _projectFileUrl;
     private DateTime _lastDownload;
     private HttpClient? _httpClient;
-    private LspWorkspaceEnvironment? _workspace;
 
     private int _hasGlobalProjectFile;
-
 
     internal LspProjectFileProvider(
         Lazy<IParsingServices> services,
         IAssetSpecDatabase database,
-        IConfiguration config,
         ILogger<LspProjectFileProvider> logger,
+        LanguageServerConfigurationManager configManager,
+        DataLocationUtility pathUtil,
         LspWorkspaceEnvironment? workspace = null)
     {
         _services = services;
         _database = database;
-        _config = config;
         _logger = logger;
+        _configManager = configManager;
+        _pathUtil = pathUtil;
         _workspace = workspace;
-        _cacheFileLock = new Lock();
         ApplyGlobalProjectFile(null);
         _hasGlobalProjectFile = 0;
     }
-
-    private void OnConfigChange()
+    void IObserver<IConfigurationSection>.OnCompleted() { }
+    void IObserver<IConfigurationSection>.OnError(Exception error) { }
+    void IObserver<IConfigurationSection>.OnNext(IConfigurationSection value)
     {
-        string? globalFile = _config[$"{UnturnedDatLanguageServer.ConfigurationSectionId}:globalProjectFile"];
+        string? globalFile = value[KnownOptions.GlobalProjectFile];
 
-        if (!string.IsNullOrWhiteSpace(globalFile))
+        OSPathHelper.NormalizeFilePath(ref globalFile);
+
+        if (!string.IsNullOrEmpty(globalFile))
         {
             _logger.LogInformation("Loading configured global project file from {0}...", globalFile);
             if (File.Exists(globalFile))
@@ -91,7 +94,9 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
                         if (oldCts != null)
                         {
                             await oldCts.CancelAsync();
+                            oldCts.Dispose();
                         }
+
                         try
                         {
                             await DownloadProjectFileFromUriAsync(uri, cts.Token);
@@ -100,6 +105,11 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
                         {
                             _logger.LogError(ex, "Error downloading global project file from {0}.", uri);
                             ApplyGlobalProjectFile(null);
+                        }
+                        finally
+                        {
+                            Interlocked.CompareExchange(ref _projectFileUpdatedCts, null, cts);
+                            cts.Dispose();
                         }
                     });
                     return;
@@ -121,17 +131,15 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
     {
         _globalProjectFile = file ?? new ProjectFile(string.Empty);
 
-        IConfigurationSection config = _config.GetSection(UnturnedDatLanguageServer.ConfigurationSectionId);
-
         if (_globalProjectFile.GuidStyle == null)
         {
-            string? guidStyle = config["guidStyle"];
+            string? guidStyle = _configManager.Section[KnownOptions.GuidStyle];
             _globalProjectFile.GuidStyle = ProjectFileType.TryParseGuidType(guidStyle, out GuidStyle s) ? s : 0;
         }
 
         if (_globalProjectFile.KeywordCasingStyle == null)
         {
-            string? keywordStyle = config["keywordStyle"];
+            string? keywordStyle = _configManager.Section[KnownOptions.KeywordStyle];
             _globalProjectFile.KeywordCasingStyle = ProjectFileType.TryParseKeywordStyle(keywordStyle, out KeywordCasingStyle s) ? s : 0;
         }
 
@@ -157,6 +165,9 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
         _hasGlobalProjectFile = 2;
     }
 
+    private string CacheDataPath => Path.Combine(_pathUtil.CacheLocation, "Global Project File.txt");
+    private string CacheFilePath => Path.Combine(_pathUtil.CacheLocation, "Global Project File.udatproj");
+
     private async Task DownloadProjectFileFromUriAsync(Uri uri, CancellationToken token = default)
     {
         HttpClient? webClient = _httpClient;
@@ -176,15 +187,13 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
         {
             string? etag = null;
             string uriStr = uri.ToString();
-            string cacheDataPath = Path.Combine(UnturnedDatLanguageServer.DataPath, "Cache", "Global Project File.txt");
-            string cacheFilePath = Path.Combine(UnturnedDatLanguageServer.DataPath, "Cache", "Global Project File.udatproj");
             if (useCache)
             {
-                lock (_cacheFileLock)
+                lock (_pathUtil.CacheUpdateLock)
                 {
                     try
                     {
-                        string[] lines = File.ReadAllLines(cacheDataPath);
+                        string[] lines = File.ReadAllLines(CacheDataPath);
                         if (lines.Length >= 2 && lines[0].Equals(uriStr, OSPathHelper.PathComparison))
                         {
                             etag = lines[1];
@@ -192,11 +201,13 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
                     }
                     catch (FileNotFoundException) { }
                     catch (DirectoryNotFoundException) { }
+
+                    useCache = File.Exists(CacheFilePath);
                 }
             }
 
             HttpRequestMessage message = new HttpRequestMessage(HttpMethod.Get, uri);
-            if (!string.IsNullOrEmpty(etag) && File.Exists(cacheFilePath))
+            if (useCache && !string.IsNullOrEmpty(etag))
             {
                 message.Headers.Add("If-None-Match", etag);
             }
@@ -204,13 +215,14 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
             HttpResponseMessage response = await webClient.GetAsync(uri, HttpCompletionOption.ResponseContentRead, token);
             if (useCache && response.StatusCode == HttpStatusCode.NotModified)
             {
-                string text;
-                lock (_cacheFileLock)
+                string text, path;
+                lock (_pathUtil.CacheUpdateLock)
                 {
-                    text = File.ReadAllText(cacheFilePath);
+                    path = CacheFilePath;
+                    text = File.ReadAllText(path);
                 }
                 _logger.LogDebug("Loaded global project file from cache since \"{0}\" returned 304.", uri);
-                if (!UpdateGlobalProjectFileText(cacheFilePath, text, isFromWeb: true))
+                if (!UpdateGlobalProjectFileText(path, text, isFromWeb: true))
                 {
                     _logger.LogWarning("Failed to read global project file from cache. Retrying without reading from cache...");
                     useCache = false;
@@ -222,15 +234,17 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
                 string text = await response.Content.ReadAsStringAsync(token);
                 etag = response.Headers.ETag?.ToString();
                 bool cached = false;
-                lock (_cacheFileLock)
+                string cacheFilePath;
+                lock (_pathUtil.CacheUpdateLock)
                 {
+                    cacheFilePath = CacheFilePath;
                     for (int i = 0; i < 10; ++i)
                     {
                         try
                         {
                             if (!string.IsNullOrEmpty(etag))
                             {
-                                File.WriteAllText(cacheDataPath, $"{uriStr}{Environment.NewLine}{etag}");
+                                File.WriteAllText(CacheDataPath, $"{uriStr}{Environment.NewLine}{etag}");
                                 File.WriteAllText(cacheFilePath, text);
                                 _logger.LogDebug("Saved global project file from \"{0}\" to cache.", uri);
                                 cached = true;
@@ -239,7 +253,7 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
                             {
                                 try
                                 {
-                                    File.Delete(cacheDataPath);
+                                    File.Delete(CacheDataPath);
                                 }
                                 catch (FileNotFoundException) { }
                                 catch (DirectoryNotFoundException) { }
@@ -391,13 +405,13 @@ internal class LspProjectFileProvider : IProjectFileProvider, IDisposable
                 return;
         }
 
-        _configChangeToken = ChangeToken.OnChange(_config.GetReloadToken, OnConfigChange);
-        OnConfigChange();
+        _configObserverHandle = _configManager.Subscribe(this, KnownOptions.GlobalProjectFile);
+        ((IObserver<IConfigurationSection>)this).OnNext(_configManager.Section);
     }
 
     public void Dispose()
     {
-        Interlocked.Exchange(ref _configChangeToken, null)?.Dispose();
+        Interlocked.Exchange(ref _configObserverHandle, null)?.Dispose();
         Interlocked.Exchange(ref _httpClient, null)?.Dispose();
     }
 }

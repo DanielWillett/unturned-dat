@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Diagnostics;
 using UnturnedDat.Data;
+using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
@@ -31,7 +32,7 @@ public class InstallationEnvironmentTest
 
         await _database.InitializeAsync();
 
-        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance);
+        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, new StaticSourceFileWorkspaceEnvironment(false, null!));
         _runner.AddUnturnedSearchableDirectories(_database.UnturnedInstallDirectory.InstallDirectory);
 
         Stopwatch sw = Stopwatch.StartNew();
@@ -105,7 +106,7 @@ public class InstallationEnvironmentTest
 
         await _database.InitializeAsync();
 
-        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, homeDir.FullName);
+        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, new StaticSourceFileWorkspaceEnvironment(false, null!), homeDir.FullName);
         _runner.Discover();
 
         Assert.That(_runner.FileCount, Is.EqualTo(4));
@@ -165,7 +166,7 @@ public class InstallationEnvironmentTest
         _database = AssetSpecDatabase.FromOffline();
         await _database.InitializeAsync();
 
-        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, homeDir.FullName);
+        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, new StaticSourceFileWorkspaceEnvironment(false, null!), homeDir.FullName);
         _runner.Discover();
 
         _runner.OnFileUpdated += RunnerOnOnFileUpdated;
@@ -283,7 +284,7 @@ public class InstallationEnvironmentTest
         _database = AssetSpecDatabase.FromOffline();
         await _database.InitializeAsync();
 
-        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, homeDir.FullName);
+        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, new StaticSourceFileWorkspaceEnvironment(false, null!), homeDir.FullName);
         _runner.Discover();
 
         Assert.That(_runner.FileCount, Is.EqualTo(1));
@@ -361,7 +362,7 @@ public class InstallationEnvironmentTest
         _database = AssetSpecDatabase.FromOffline();
         await _database.InitializeAsync();
 
-        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, homeDir.FullName);
+        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, new StaticSourceFileWorkspaceEnvironment(false, null!), homeDir.FullName);
         _runner.Discover();
 
         Assert.That(_runner.FileCount, Is.EqualTo(1));
@@ -415,7 +416,7 @@ public class InstallationEnvironmentTest
         _database = AssetSpecDatabase.FromOffline();
         await _database.InitializeAsync();
 
-        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, homeDir.FullName);
+        _runner = new InstallationEnvironment(_database, NullLoggerFactory.Instance, new StaticSourceFileWorkspaceEnvironment(false, null!), homeDir.FullName);
         _runner.Discover();
 
         Assert.That(_runner.FileCount, Is.EqualTo(1));

@@ -37,6 +37,12 @@ public class AssetProperty
     [JsonProperty("isBundleHeader", DefaultValueHandling = DefaultValueHandling.Ignore)]
     public bool IsBundleHeader { get; set; }
 
+    [JsonProperty("isInconclusive", DefaultValueHandling = DefaultValueHandling.Ignore)]
+    public bool IsInconclusive { get; set; }
+
+    [JsonProperty("icon")]
+    public int Icon { get; set; }
+
     public class TypeHierarchyElement
     {
         public required string Type { get; init; }

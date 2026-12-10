@@ -1,9 +1,9 @@
 import { existsSync, accessSync, constants } from 'fs';
 import { join } from 'path';
-import { commands, Disposable, env, ExtensionContext, LogLevel, window, workspace, LogOutputChannel, ConfigurationTarget, MarkdownString, ConfigurationChangeEvent } from 'vscode';
-import { DidChangeConfigurationNotification, ExecutableOptions, LanguageClient, LanguageClientOptions, ServerOptions, State, TransportKind } from 'vscode-languageclient/node';
+import { commands, Disposable, ExtensionContext, window, workspace, LogOutputChannel, ConfigurationTarget, MarkdownString, ConfigurationChangeEvent } from 'vscode';
+import { ExecutableOptions, LanguageClient, LanguageClientOptions, ServerOptions, State } from 'vscode-languageclient/node';
 
-import { execFile, execFileSync, spawnSync } from 'child_process';
+import { execFileSync } from 'child_process';
 
 import { AssetPropertiesViewProvider } from './views/asset-properties';
 
@@ -15,13 +15,11 @@ import { refreshAssetProperties } from './commands/refresh-asset-properties';
 // request handlers
 import { GetDocumentText, handleGetDocumentText } from './jsonrpc/get-document-text';
 import { Ready } from './jsonrpc/ready';
-import { getEnvironmentData } from 'worker_threads';
-import { Trace } from "vscode-jsonrpc";
 import { RequestAdminPrivileges, SendAdminPrivilegesResponse } from "./jsonrpc/request-admin-privileges";
 
 
 export const languageId = "unturned-dat";
-export const configSection = "unturned-data-file-langserver";
+export const configSection = "unturnedDataFileLangserver";
 export const fileMatcher = "{**/*.dat,**/*.asset,**/*.udatproj,**/Config_*Difficulty.txt,**/Config.txt}";
 export const dotnetVersion = 10;
 
@@ -295,7 +293,7 @@ export async function activate(context: ExtensionContext): Promise<void>
 
         registrations.push(client.onRequest(GetDocumentText, handleGetDocumentText));
 
-        registrations.push(workspace.onDidChangeConfiguration(onConfigChanged))
+        registrations.push(workspace.onDidChangeConfiguration(onConfigChanged));
     }
 }
 

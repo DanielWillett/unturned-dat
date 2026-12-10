@@ -330,7 +330,7 @@ public readonly struct OneOrMore<T> : IEquatable<OneOrMore<T>>, IEquatable<T>, I
 
         for (int i = 0; i < Values.Length; ++i)
         {
-            T v = Values[0];
+            T v = Values[i];
             if (selector(v))
                 return v;
         }
@@ -353,7 +353,7 @@ public readonly struct OneOrMore<T> : IEquatable<OneOrMore<T>>, IEquatable<T>, I
 
         for (int i = 0; i < Values.Length; ++i)
         {
-            T v = Values[0];
+            T v = Values[i];
             if (selector(v))
                 return true;
         }
@@ -377,7 +377,7 @@ public readonly struct OneOrMore<T> : IEquatable<OneOrMore<T>>, IEquatable<T>, I
 
         for (int i = 0; i < Values.Length; ++i)
         {
-            T v = Values[0];
+            T v = Values[i];
             if (!selector(v))
                 return false;
         }
@@ -401,7 +401,7 @@ public readonly struct OneOrMore<T> : IEquatable<OneOrMore<T>>, IEquatable<T>, I
 
         for (int i = 0; i < Values.Length; ++i)
         {
-            T v = Values[0];
+            T v = Values[i];
             if (selector(v))
                 return v;
         }

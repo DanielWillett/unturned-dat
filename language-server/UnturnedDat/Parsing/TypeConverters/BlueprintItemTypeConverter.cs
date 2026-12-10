@@ -37,7 +37,7 @@ internal class BlueprintItemTypeConverter : ITypeConverter<DatObjectValue>
         _idType = new BackwardsCompatibleAssetReferenceType(
             BackwardsCompatibleAssetReferenceKind.BcAssetReference,
             baseTypes: [ QualifiedType.ItemAssetType ],
-            type.Context,
+            type.Services,
             supportsThis: true
         );
     }

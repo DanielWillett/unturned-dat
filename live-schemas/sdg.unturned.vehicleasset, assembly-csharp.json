@@ -451,7 +451,8 @@
             "DefaultValue": null,
             "Description": "Audio clip to play after entering the driver's seat.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#ignitionaudioclip-master-bundle-pointer",
-            "Variable": "ignition"
+            "Variable": "ignition",
+            "Rarity": 65
         },
         {
             "Key": "HornAudioClip",
@@ -463,7 +464,8 @@
             "DefaultValue": null,
             "Description": "Audio clip to play when using the horn.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#hornaudioclip-master-bundle-pointer",
-            "Variable": "horn"
+            "Variable": "horn",
+            "Rarity": 65
         },
         {
             "Key": "Has_Horn",
@@ -483,9 +485,10 @@
                     "Value": false
                 }
             ],
-            "Description": "Audio clip to play when using the horn.",
+            "Description": "Whether or not the vehicle should have a horn.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#hornaudioclip-master-bundle-pointer",
-            "Variable": "hasHorn"
+            "Variable": "hasHorn",
+            "Rarity": 90
         },
         {
             "Key": "Speed_Min",
@@ -493,7 +496,8 @@
             "DefaultValue": 0.0,
             "Description": "This vehicle's maximum velocity to aim for while accelerating in reverse, in m/s. Usually will be negative.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#speed-min-float32-0",
-            "Variable": "TargetReverseVelocity"
+            "Variable": "TargetReverseVelocity",
+            "Rarity": 0
         },
         {
             "Key": "Speed_Max",
@@ -501,7 +505,8 @@
             "DefaultValue": 0.0,
             "Description": "This vehicle's maximum velocity to aim for while accelerating forward, in m/s.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#speed-max-float32-0",
-            "Variable": "TargetForwardVelocity"
+            "Variable": "TargetForwardVelocity",
+            "Rarity": 0
         },
         {
             "Key": "Steering_Angle_Max",
@@ -522,9 +527,10 @@
                 }
             ],
             "Description": "Steering angle range at target maximum speed (for the current forward/backward direction). Alternative for @Steer_Max that doesn't multiply by 0.75.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steer-max-float32-0",
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steering-angle-max-float32-0",
             "Variable": "MaxSteeringAngle",
-            "ExclusiveWith": [ "Steer_Max" ]
+            "ExclusiveWith": [ "Steer_Max" ],
+            "Rarity": 0
         },
         {
             "Key": "Steer_Max",
@@ -538,16 +544,18 @@
                         "Operation": "eq",
                         "Comparand": true
                     },
-                    "Value": "=DIV(@Steer_Max 0.75)"
+                    "Value": "=DIV(@Steering_Angle_Max 0.75)"
                 },
                 {
                     "Value": 0
                 }
             ],
-            "Description": "This vehicle's maximum velocity (in m/s) to aim for while accelerating forward. This value ends up getting multiplied by 0.75.",
+            "Description": "Steering angle range at target maximum speed (for the current forward/backward direction). This value ends up getting multiplied by 0.75. Use @Steering_Angle_Max instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steer-max-float32-0",
             "Variable": "MaxSteeringAngle",
-            "ExclusiveWith": [ "Steering_Angle_Max" ]
+            "ExclusiveWith": [ "Steering_Angle_Max" ],
+            "Deprecated": true,
+            "Rarity": 1
         },
         {
             "Key": "Steering_Angle_FullSpeed_Factor",
@@ -568,9 +576,10 @@
                 }
             ],
             "Description": "Multiplier for @Steering_Angle_Max used to determine the steering angle range at zero speed.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steer-max-float32-0",
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steering-angle-fullspeed-factor-float32-0",
             "Variable": "MaxSteeringAngleAtFullSpeed",
-            "ExclusiveWith": [ "Steer_Min" ]
+            "ExclusiveWith": [ "Steer_Min" ],
+            "Rarity": 0
         },
         {
             "Key": "Steer_Min",
@@ -590,10 +599,12 @@
                     "Value": 0
                 }
             ],
-            "Description": "Steering angle range at zero speed.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steer-max-float32-0",
+            "Description": "Steering angle range at zero speed. Use @Steering_Angle_FullSpeed_Factor instead.",
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steer-min-float32-0",
             "Variable": "MaxSteeringAngleAtFullSpeed",
-            "ExclusiveWith": [ "Steering_Angle_FullSpeed_Factor" ]
+            "ExclusiveWith": [ "Steering_Angle_FullSpeed_Factor" ],
+            "Deprecated": true,
+            "Rarity": 1
         },
         {
             "Key": "CrawlerTrackSteering_Torque",
@@ -601,7 +612,8 @@
             "DefaultValue": 0.0,
             "Description": "A torque value that's added to or subtracted from the wheel motor torque in CrawlerTrack mode.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#crawlertracksteering-torque-float32-1-0",
-            "Variable": "CrawlerTrackSteeringTorque"
+            "Variable": "CrawlerTrackSteeringTorque",
+            "Rarity": 5
         },
         {
             "Key": "CrawlerTrackSteering_SidewaysFrictionMultiplier",
@@ -609,7 +621,8 @@
             "DefaultValue": 1.0,
             "Description": "For a wheel in CrawlerTrack mode, the wheel collider's sideways friction stiffness is multiplied by this value while a steering input is applied.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#crawlertracksteering-sidewaysfrictionmultiplier-float32-1-0",
-            "Variable": "CrawlerTrackSteeringSidewaysFrictionMultiplier"
+            "Variable": "CrawlerTrackSteeringSidewaysFrictionMultiplier",
+            "Rarity": 5
         },
         {
             "Key": "CrawlerTrackSteering_MaxSpeedScale",
@@ -617,7 +630,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier for crawler track steering torque and sideways friction multiplier while driving at maximum speed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#crawlertracksteering-maxspeedscale-float32-1-0",
-            "Variable": "CrawlerTrackSteeringMaxSpeedScale"
+            "Variable": "CrawlerTrackSteeringMaxSpeedScale",
+            "Rarity": 5
         },
         {
             "Key": "Steering_Angle_Turn_Speed",
@@ -625,7 +639,8 @@
             "DefaultValue": "=MUL(@Steering_Angle_Max 5)",
             "Description": "How quickly wheels can turn to meet player input, measured in degrees per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steering-angle-turn-speed-float32",
-            "Variable": "SteeringAngleTurnSpeed"
+            "Variable": "SteeringAngleTurnSpeed",
+            "Rarity": 8
         },
         {
             "Key": "Steering_LeaningForceMultiplier",
@@ -634,7 +649,8 @@
             "DefaultValue": -1.0,
             "Description": "If greater than zero, torque is applied on the forward axis according to steering input for bikes and motorcycles.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steering-leaningforcemultiplier-float32-1-0",
-            "Variable": "steeringLeaningForceMultiplier"
+            "Variable": "steeringLeaningForceMultiplier",
+            "Rarity": 6
         },
         {
             "Key": "Steering_LeaningForce_ScaleWithSpeed",
@@ -642,7 +658,8 @@
             "DefaultValue": false,
             "Description": "Whether or not leaning force is multiplied by normalized speed to the power of @Steering_LeaningForce_SpeedExponent.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#steering-leaningforce-scalewithspeed-bool-false",
-            "Variable": "steeringLeaningForceShouldScaleWithSpeed"
+            "Variable": "steeringLeaningForceShouldScaleWithSpeed",
+            "Rarity": 6
         },
         {
             "Key": "Steering_LeaningForce_SpeedExponent",
@@ -657,7 +674,8 @@
                     "Key": "Steering_LeaningForce_ScaleWithSpeed",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 7
         },
         {
             "Key": "Brake",
@@ -665,7 +683,8 @@
             "DefaultValue": 0.0,
             "Description": "The amount of braking force to apply. This value is 4 times the breaking torque for each wheel.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#brake-float32",
-            "Variable": "brake"
+            "Variable": "brake",
+            "Rarity": 0
         },
         {
             "Key": "Lift",
@@ -680,7 +699,8 @@
                     "Key": "Engine",
                     "Value": "PLANE"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Fuel_Min",
@@ -689,7 +709,8 @@
             "Maximum": "@Fuel_Max",
             "Description": "Minimum possible fuel to spawn with.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#fuel-min-uint16-0",
-            "Variable": "fuelMin"
+            "Variable": "fuelMin",
+            "Rarity": 0
         },
         {
             "Key": "Fuel_Max",
@@ -699,7 +720,8 @@
             "Maximum": "@Fuel",
             "Description": "Maximum possible fuel to spawn with.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#fuel-max-uint16-0",
-            "Variable": "fuelMax"
+            "Variable": "fuelMax",
+            "Rarity": 0
         },
         {
             "Key": "Fuel",
@@ -707,7 +729,8 @@
             "DefaultValue": 0,
             "Description": "Total fuel capacity.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#fuel-uint16-0",
-            "Variable": "fuel"
+            "Variable": "fuel",
+            "Rarity": 0
         },
         {
             "Key": "Health_Min",
@@ -716,7 +739,8 @@
             "Maximum": "@Health_Max",
             "Description": "Minimum possible health to spawn with.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#health-min-uint16-0",
-            "Variable": "healthMin"
+            "Variable": "healthMin",
+            "Rarity": 0
         },
         {
             "Key": "Health_Max",
@@ -726,7 +750,8 @@
             "Maximum": "@Health",
             "Description": "Maximum possible health to spawn with.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#health-max-uint16-0",
-            "Variable": "healthMax"
+            "Variable": "healthMax",
+            "Rarity": 0
         },
         {
             "Key": "Health",
@@ -734,7 +759,8 @@
             "DefaultValue": 0,
             "Description": "Total health value.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#health-uint16-0",
-            "Variable": "health"
+            "Variable": "health",
+            "Rarity": 0
         },
         {
             "Key": "Explosion",
@@ -746,7 +772,8 @@
             "DefaultValue": "00000000-0000-0000-0000-000000000000",
             "Description": "Effect to play when this vehicle is destroyed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosion-doc-data-guid-or-uint16",
-            "Variable": "ExplosionEffectGuid"
+            "Variable": "ExplosionEffectGuid",
+            "Rarity": 0
         },
         {
             "Key": "ShouldExplosionCauseDamage",
@@ -775,7 +802,8 @@
             ],
             "Description": "Whether or not the explosion caused by this vehicle being destroyed will deal damage to nearby entities and kill any passengers.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#shouldexplosioncausedamage-bool",
-            "Variable": "ShouldExplosionCauseDamage"
+            "Variable": "ShouldExplosionCauseDamage",
+            "Rarity": 50
         },
         {
             "Key": "ShouldExplosionBurnMaterials",
@@ -804,7 +832,8 @@
             ],
             "Description": "Whether or not the materials of this vehicle's model will be tinted black when it's destroyed.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#shouldexplosionburnmaterials-bool",
-            "Variable": "ShouldExplosionBurnMaterials"
+            "Variable": "ShouldExplosionBurnMaterials",
+            "Rarity": 30
         },
         {
             "Key": "ExplosionBurnMaterialSections",
@@ -824,14 +853,16 @@
                     "Key": "ShouldExplosionBurnMaterials",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 20
         },
         {
             "Key": "Explosion_Force_Multiplier",
             "Type": "Float32",
             "DefaultValue": 1.0,
             "Description": "A multiplier on the force applied when this vehicle explodes. Should scale with your vehicle's mass.",
-            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosion-force-multiplier-float32-1-0"
+            "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosion-force-multiplier-float32-1-0",
+            "Rarity": 3
         },
         {
             "Key": "Explosion_Min_Force",
@@ -845,7 +876,8 @@
             "DefaultValue": "=MUL(=MUL(1024 @Explosion_Force_Multiplier) 0,1,0)",
             "Description": "Minimum amount of force applied to this vehicle when it explodes.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosion-min-force-vector3-0-1024-0",
-            "Variable": "minExplosionForce"
+            "Variable": "minExplosionForce",
+            "Rarity": 55
         },
         {
             "Key": "Explosion_Max_Force",
@@ -859,7 +891,8 @@
             "DefaultValue": "=MUL(=MUL(1024 @Explosion_Force_Multiplier) 0,1,0)",
             "Description": "Maximum amount of force applied to this vehicle when it explodes.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosion-max-force-vector3-0-1024-0",
-            "Variable": "maxExplosionForce"
+            "Variable": "maxExplosionForce",
+            "Rarity": 55
         },
         {
             "Key": "Exit",
@@ -868,7 +901,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "Distance away from this vehicle to teleport when exiting.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#exit-float-2",
-            "Variable": "exit"
+            "Variable": "exit",
+            "Rarity": 1
         },
         {
             "Key": "Cam_Follow_Distance",
@@ -877,7 +911,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "Distance of the third-person camera from the player when inside this vehicle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#cam-follow-distance-float32-5-5",
-            "Variable": "camFollowDistance"
+            "Variable": "camFollowDistance",
+            "Rarity": 4
         },
         {
             "Key": "Cam_Driver_Offset",
@@ -885,7 +920,8 @@
             "DefaultValue": 0.0,
             "Description": "The extra vertical offset (in meters) from @Cam_Passenger_Offset for the driver's first-person camera.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#cam-driver-offset-float32-0",
-            "Variable": "camDriverOffset"
+            "Variable": "camDriverOffset",
+            "Rarity": 6
         },
         {
             "Key": "Cam_Passenger_Offset",
@@ -893,7 +929,8 @@
             "DefaultValue": 0.0,
             "Description": "The vertical offset (in meters) for any passenger's and driver's first-person cameras.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#cam-passenger-offset-float32-0",
-            "Variable": "camPassengerOffset"
+            "Variable": "camPassengerOffset",
+            "Rarity": 9
         },
         {
             "Key": "Bumper_Multiplier",
@@ -902,7 +939,8 @@
             "IncludedDefaultValue": 0.0,
             "Description": "Multiplied by this vehicle's speed (in m/s) when calculating roadkill damage, the result of which is multiplied by the @Bumper_PlayerDamage property (or the corresponding entity's property).",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-multiplier-float32-1-0",
-            "Variable": "bumperMultiplier"
+            "Variable": "bumperMultiplier",
+            "Rarity": 5
         },
         {
             "Key": "Bumper_SpeedDamageThreshold",
@@ -910,7 +948,8 @@
             "DefaultValue": 3.0,
             "Description": "After multiplying this vehicle's speed (in m/s) by @Bumper_Multiplier, if the value is less than this value, no roadkill damage is applied.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-speeddamagethreshold-float32-3-0",
-            "Variable": "BumperSpeedDamageThreshold"
+            "Variable": "BumperSpeedDamageThreshold",
+            "Rarity": 20
         },
         {
             "Key": "Bumper_PlayerDamage",
@@ -918,7 +957,8 @@
             "DefaultValue": 10.0,
             "Description": "Roadkill damage multiplier for players, which is multiplied by this vehicle's speed (in m/s) and @Bumper_Multiplier. This value is the damage done when this vehicle is traveling at 1 m/s with a @Bumper_Multiplier of 1.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-playerdamage-float32-10",
-            "Variable": "BumperPlayerDamage"
+            "Variable": "BumperPlayerDamage",
+            "Rarity": 25
         },
         {
             "Key": "Bumper_ZombieDamage",
@@ -926,7 +966,8 @@
             "DefaultValue": 15.0,
             "Description": "Roadkill damage multiplier for zombies, which is multiplied by this vehicle's speed (in m/s) and @Bumper_Multiplier. This value is the damage done when this vehicle is traveling at 1 m/s with a @Bumper_Multiplier of 1.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-zombiedamage-float32-15",
-            "Variable": "BumperZombieDamage"
+            "Variable": "BumperZombieDamage",
+            "Rarity": 25
         },
         {
             "Key": "Bumper_AnimalDamage",
@@ -934,7 +975,8 @@
             "DefaultValue": 15.0,
             "Description": "Roadkill damage multiplier for animals, which is multiplied by this vehicle's speed (in m/s) and @Bumper_Multiplier. This value is the damage done when this vehicle is traveling at 1 m/s with a @Bumper_Multiplier of 1.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-animaldamage-float32-15",
-            "Variable": "BumperAnimalDamage"
+            "Variable": "BumperAnimalDamage",
+            "Rarity": 25
         },
         {
             "Key": "Bumper_ObjectDamage",
@@ -942,7 +984,8 @@
             "DefaultValue": 30.0,
             "Description": "Roadkill damage multiplier for objects, which is multiplied by this vehicle's speed (in m/s) and @Bumper_Multiplier. This value is the damage done when this vehicle is traveling at 1 m/s with a @Bumper_Multiplier of 1.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-objectdamage-float32-30",
-            "Variable": "BumperObjectDamage"
+            "Variable": "BumperObjectDamage",
+            "Rarity": 25
         },
         {
             "Key": "Bumper_ResourceDamage",
@@ -950,7 +993,8 @@
             "DefaultValue": 85.0,
             "Description": "Roadkill damage multiplier for resources, which is multiplied by this vehicle's speed (in m/s) and @Bumper_Multiplier. This value is the damage done when this vehicle is traveling at 1 m/s with a @Bumper_Multiplier of 1.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-resourcedamage-float32-85",
-            "Variable": "BumperResourceDamage"
+            "Variable": "BumperResourceDamage",
+            "Rarity": 25
         },
         {
             "Key": "Bumper_SelfDamageMultiplier",
@@ -959,7 +1003,8 @@
             "Description": "Roadkill damage multiplier for damage done to this vehicle when it hits another entity, which is multiplied by this vehicle's speed (in m/s) and @Bumper_Multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-selfdamagemultiplier-float32-1-0",
             "Variable": "BumperSelfDamageMultiplier",
-            "ExclusiveWith": [ "Bumper_Invulnerable" ]
+            "ExclusiveWith": [ "Bumper_Invulnerable" ],
+            "Rarity": 25
         },
         {
             "Key": "Passenger_Explosion_Armor",
@@ -967,7 +1012,8 @@
             "DefaultValue": 1.0,
             "Description": "Damage multiplier for passengers and the driver from explosions.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#passenger-explosion-armor-float32-1",
-            "Variable": "passengerExplosionArmor"
+            "Variable": "passengerExplosionArmor",
+            "Rarity": 18
         },
         {
             "Key": "Valid_Speed_Horizontal",
@@ -1005,7 +1051,8 @@
             ],
             "Description": "Maximum distance (in m) this vehicle can move horizontally in a second without being rubber-banded.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#valid-speed-horizontal-float32",
-            "Variable": "sqrDelta"
+            "Variable": "sqrDelta",
+            "Rarity": 10
         },
         {
             "Key": "Valid_Speed_Up",
@@ -1036,7 +1083,8 @@
             ],
             "Description": "Maximum distance (in m) this vehicle can move vertically upwards in a single tick without being rubber-banded. Vehicles are simulated at 12.5 ticks per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#valid-speed-up-float32",
-            "Variable": "validSpeedUp"
+            "Variable": "validSpeedUp",
+            "Rarity": 10
         },
         {
             "Key": "Valid_Speed_Down",
@@ -1065,14 +1113,16 @@
             ],
             "Description": "Maximum distance (in m) this vehicle can move vertically downwards in a single tick without being rubber-banded. Vehicles are simulated at 12.5 ticks per second.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#valid-speed-down-float32",
-            "Variable": "validSpeedDown"
+            "Variable": "validSpeedDown",
+            "Rarity": 10
         },
         {
             "Key": "Valid_Hit_Distance_Multiplier",
             "Type": "Float32",
             "DefaultValue": 1.0,
             "Description": "A multiplier for the maximum distance between the client's reported position and the server's expected position of a gunshot hit from a turret on this vehicle. This value is multiplied by 64 to calculate the threshold.",
-            "Variable": "ValidHitDistanceMultiplier"
+            "Variable": "ValidHitDistanceMultiplier",
+            "Rarity": 30
         },
         {
             "Key": "Turrets",
@@ -1086,7 +1136,8 @@
             "DefaultValue": [ ],
             "Description": "The number of seats designated as turrets.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turrets-uint8-0",
-            "Variable": "turrets"
+            "Variable": "turrets",
+            "Rarity": 3
         },
         {
             "Key": "Invulnerable",
@@ -1094,7 +1145,8 @@
             "DefaultValue": false,
             "Description": "Indicates that this vehicle can only be damaged by weapons that have the @(SDG.Unturned.ItemWeaponAsset, Assembly-CSharp::Invulnerable) flag.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#invulnerable-flag",
-            "Variable": "isVulnerable"
+            "Variable": "isVulnerable",
+            "Rarity": 2
         },
         {
             "Key": "Explosions_Invulnerable",
@@ -1102,7 +1154,8 @@
             "DefaultValue": false,
             "Description": "This vehicle cannot be damaged by explosions.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosions-invulnerable-flag",
-            "Variable": "isVulnerableToExplosions"
+            "Variable": "isVulnerableToExplosions",
+            "Rarity": 8
         },
         {
             "Key": "Environment_Invulnerable",
@@ -1110,7 +1163,8 @@
             "DefaultValue": false,
             "Description": "This vehicle cannot be damaged by animals, zombie melee attacks, or boulders thrown by mega zombies.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#environment-invulnerable-flag",
-            "Variable": "isVulnerableToEnvironment"
+            "Variable": "isVulnerableToEnvironment",
+            "Rarity": 8
         },
         {
             "Key": "Bumper_Invulnerable",
@@ -1118,7 +1172,8 @@
             "DefaultValue": false,
             "Description": "This vehicle cannot be damaged by collisions.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bumper-invulnerable-flag",
-            "Variable": "isVulnerableToBumper"
+            "Variable": "isVulnerableToBumper",
+            "Rarity": 8
         },
         {
             "Key": "Tires_Invulnerable",
@@ -1126,7 +1181,8 @@
             "DefaultValue": false,
             "Description": "This vehicle's tires cannot be damaged.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#tires-invulnerable-flag",
-            "Variable": "canTiresBeDamaged"
+            "Variable": "canTiresBeDamaged",
+            "Rarity": 3
         },
         {
             "Key": "Can_Repair_While_Seated",
@@ -1134,7 +1190,8 @@
             "DefaultValue": false,
             "Description": "Whether or not this vehicle can be repaired by seated players.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#can-repair-while-seated-bool-false",
-            "Variable": "canRepairWhileSeated"
+            "Variable": "canRepairWhileSeated",
+            "Rarity": 35
         },
         {
             "Key": "Child_Explosion_Armor_Multiplier",
@@ -1142,7 +1199,8 @@
             "DefaultValue": 0.2,
             "Description": "Multiplier on the damage that barricades placed on this vehicle receive when damaged by explosions.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#child-explosion-armor-multiplier-float32-0-2",
-            "Variable": "childExplosionArmorMultiplier"
+            "Variable": "childExplosionArmorMultiplier",
+            "Rarity": 45
         },
         {
             "Key": "Air_Turn_Responsiveness",
@@ -1174,7 +1232,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 3
         },
         {
             "Key": "Air_Steer_Min",
@@ -1190,7 +1249,8 @@
                     "Key": "Engine",
                     "Value": "PLANE"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Air_Steer_Max",
@@ -1206,7 +1266,8 @@
                     "Key": "Engine",
                     "Value": "PLANE"
                 }
-            ]
+            ],
+            "Rarity": 2
         },
         {
             "Key": "Bicycle_Anim_Speed",
@@ -1216,7 +1277,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#bicycle-anim-speed-float32-0",
             "Variable": "bicycleAnimSpeed",
             "InclusiveWith": [ "Bicycle" ],
-            "Version": "o:3.20.9.0"
+            "Version": "o:3.20.9.0",
+            "Rarity": 0
         },
         {
             "Key": "Stamina_Boost",
@@ -1225,7 +1287,8 @@
             "Description": "Indicates that this vehicle should use the stamina boosting feature found in bicycles, where the value of this property is a multiplier for the maximum vehicle speed applied when not boosting. Usually this would be less than 1.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#stamina-boost-float32",
             "Variable": "staminaBoost",
-            "Version": "o:3.20.9.0"
+            "Version": "o:3.20.9.0",
+            "Rarity": 10
         },
         {
             "Key": "Stamina_Powered",
@@ -1235,7 +1298,8 @@
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#stamina-powered-flag",
             "Variable": "isStaminaPowered",
             "ExclusiveWith": [ "Battery_Powered" ],
-            "Version": "o:3.20.9.0"
+            "Version": "o:3.20.9.0",
+            "Rarity": 10
         },
         {
             "Key": "Battery_Powered",
@@ -1244,7 +1308,8 @@
             "Description": "Indicates that this vehicle doesn't use fuel and relies on battery power instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#battery-powered-flag",
             "Variable": "isBatteryPowered",
-            "ExclusiveWith": [ "Stamina_Powered" ]
+            "ExclusiveWith": [ "Stamina_Powered" ],
+            "Rarity": 10
         },
         {
             "Key": "Supports_Mobile_Buildables",
@@ -1254,7 +1319,8 @@
             "Description": "Indicates that all barricades can be placed on this vehicle, even if they have @(SDG.Unturned.ItemBarricadeAsset, Assembly-CSharp::Allow_Placement_On_Vehicle) set to false. Set @Buildable_Placement_Rule to @(SDG.Unturned.EVehicleBuildablePlacementRule, Assembly-CSharp::AlwaysAllow) instead.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#buildable-placement-rule-evehiclebuildableplacementrule-none",
             "Variable": "BuildablePlacementRule",
-            "ExclusiveWith": [ "Buildable_Placement_Rule" ]
+            "ExclusiveWith": [ "Buildable_Placement_Rule" ],
+            "Rarity": 25
         },
         {
             "Key": "Buildable_Placement_Rule",
@@ -1276,7 +1342,8 @@
             ],
             "Description": "Indicates which barricades are allowed to be placed on this vehicle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#buildable-placement-rule-evehiclebuildableplacementrule-none",
-            "Variable": "BuildablePlacementRule"
+            "Variable": "BuildablePlacementRule",
+            "Rarity": 25
         },
         {
             "Key": "Should_Spawn_Seat_Capsules",
@@ -1284,7 +1351,8 @@
             "DefaultValue": false,
             "Description": "Whether or not capsule colliders will be attached to the \"Seat\" GameObject in order to prevent players from clipping into the ground.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#should-spawn-seat-capsules-bool-false",
-            "Variable": "shouldSpawnSeatCapsules"
+            "Variable": "shouldSpawnSeatCapsules",
+            "Rarity": 5
         },
         {
             "Key": "Can_Be_Locked",
@@ -1292,7 +1360,8 @@
             "DefaultValue": true,
             "Description": "Whether or not this vehicle can be locked by a player.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#can-be-locked-bool-true",
-            "Variable": "canBeLocked"
+            "Variable": "canBeLocked",
+            "Rarity": 45
         },
         {
             "Key": "Can_Steal_Battery",
@@ -1300,7 +1369,8 @@
             "DefaultValue": true,
             "Description": "Whether or not this vehicle's battery can be removed by a player.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#can-steal-battery-bool-true",
-            "Variable": "canStealBattery"
+            "Variable": "canStealBattery",
+            "Rarity": 45
         },
         {
             "Key": "Trunk_Storage_X",
@@ -1308,7 +1378,8 @@
             "DefaultValue": 0,
             "Description": "Number of columns of inventory space in this vehicle's trunk.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#trunk-storage-x-uint8-0",
-            "Variable": "trunkStorage_X"
+            "Variable": "trunkStorage_X",
+            "Rarity": 1
         },
         {
             "Key": "Trunk_Storage_Y",
@@ -1316,7 +1387,8 @@
             "DefaultValue": 0,
             "Description": "Number of rows of inventory space in this vehicle's trunk.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#trunk-storage-y-uint8-0",
-            "Variable": "trunkStorage_Y"
+            "Variable": "trunkStorage_Y",
+            "Rarity": 1
         },
         {
             "Key": "Drops_Table_ID",
@@ -1328,7 +1400,8 @@
             "DefaultValue": 962,
             "Description": "Spawn table ID to use to drop scrap items when this vehicle explodes.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#drops-table-id-uint16-962",
-            "Variable": "dropsTableId"
+            "Variable": "dropsTableId",
+            "Rarity": 12
         },
         {
             "Key": "Drops_Min",
@@ -1337,7 +1410,8 @@
             "DefaultValue": 3,
             "Description": "Minimum amount of item drops to spawn from @Drops_Table_ID when this vehicle explodes.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#drops-min-uint8-3",
-            "Variable": "dropsMin"
+            "Variable": "dropsMin",
+            "Rarity": 11
         },
         {
             "Key": "Drops_Max",
@@ -1346,7 +1420,8 @@
             "DefaultValue": 7,
             "Description": "Maximum amount of item drops to spawn from @Drops_Table_ID when this vehicle explodes.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#drops-max-uint8-7",
-            "Variable": "dropsMax"
+            "Variable": "dropsMax",
+            "Rarity": 11
         },
         {
             "Key": "Tire_ID",
@@ -1358,7 +1433,8 @@
             "DefaultValue": 1451,
             "Description": "ID of the item that acts as the tire for this vehicle, meaning it can be added to and removed from the wheels.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#tire-id-uint16-1451",
-            "Variable": "tireID"
+            "Variable": "tireID",
+            "Rarity": 9
         },
         {
             "Key": "Override_Center_Of_Mass",
@@ -1378,7 +1454,8 @@
                         "Comparand": true
                     }
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Center_Of_Mass",
@@ -1398,7 +1475,8 @@
                     "Key": "Override_Center_Of_Mass",
                     "Value": true
                 }
-            ]
+            ],
+            "Rarity": 25
         },
         {
             "Key": "Carjack_Force_Multiplier",
@@ -1406,7 +1484,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier for the force applied when using a Carjack on this vehicle. Should scale with vehicle mass.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#carjack-force-multiplier-float32-1-0",
-            "Variable": "carjackForceMultiplier"
+            "Variable": "carjackForceMultiplier",
+            "Rarity": 3
         },
         {
             "Key": "Engine_Force_Multiplier",
@@ -1421,7 +1500,8 @@
                     "Key": "Engine",
                     "Value": "PLANE"
                 }
-            ]
+            ],
+            "Rarity": 11
         },
         {
             "Key": "Wheel_Collider_Mass_Override",
@@ -1431,7 +1511,8 @@
             "Description": "Overrides the mass (in kilograms) of wheels.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#wheel-collider-mass-override-float32-null",
             "Variable": "wheelColliderMassOverride",
-            "Minimum": 0.0
+            "Minimum": 0.0,
+            "Rarity": 55
         },
         {
             "Key": "Train_Track_Offset",
@@ -1447,7 +1528,8 @@
                     "Value": "TRAIN"
                 }
             ],
-            "Version": "o:3.21.0.0"
+            "Version": "o:3.21.0.0",
+            "Rarity": 2
         },
         {
             "Key": "Train_Wheel_Offset",
@@ -1463,7 +1545,8 @@
                     "Value": "TRAIN"
                 }
             ],
-            "Version": "o:3.21.0.0"
+            "Version": "o:3.21.0.0",
+            "Rarity": 2
         },
         {
             "Key": "Train_Car_Length",
@@ -1479,7 +1562,8 @@
                     "Value": "TRAIN"
                 }
             ],
-            "Version": "o:3.21.0.0"
+            "Version": "o:3.21.0.0",
+            "Rarity": 1
         },
         {
             "Key": "Bypass_Hash_Verification",
@@ -1488,7 +1572,8 @@
             "Description": "Disable hash verification checks, allowing for mismatched files.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#train-car-length-float32-0",
             "Variable": "shouldVerifyHash",
-            "Version": "o:3.14.7.0"
+            "Version": "o:3.14.7.0",
+            "Rarity": 50
         },
         {
             "Key": "PaintableSections",
@@ -1500,7 +1585,8 @@
             "DefaultValue": [ ],
             "Description": "Each section's material's \"_PaintColor\" property is set to the paint color. This vehicle is not paintable unless this property is defined with at least one section.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#explosionburnmaterialsections-list-of-paintablevehiclesection",
-            "Variable": "PaintableVehicleSections"
+            "Variable": "PaintableVehicleSections",
+            "Rarity": 3
         },
         {
             "Key": "IsPaintable",
@@ -1513,7 +1599,8 @@
             },
             "Description": "Whether or not players can paint this vehicle using vehicle paint tools.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#ispaintable-bool",
-            "Variable": "IsPaintable"
+            "Variable": "IsPaintable",
+            "Rarity": 35
         },
         {
             "Key": "CrawlerTrackTilingMaterials",
@@ -1525,7 +1612,8 @@
             "DefaultValue": [ ],
             "Description": "List of materials which offset their UVs in sync with wheels rolling.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#crawlertracktilingmaterials-list-of-crawlertracktilingmaterial",
-            "Variable": "crawlerTrackTilingMaterials"
+            "Variable": "crawlerTrackTilingMaterials",
+            "Rarity": 5
         },
         {
             "Key": "AdditionalTransparentSections",
@@ -1537,7 +1625,8 @@
             "DefaultValue": [ ],
             "Description": "Materials to register as needing transparent sorting. Their render queue is periodically updated according to whether their pivot point is underwater.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#additionaltransparentsections-list-of-paintablevehiclesection",
-            "Variable": "extraTransparentSections"
+            "Variable": "extraTransparentSections",
+            "Rarity": 30
         },
         {
             "Key": "DefaultPaintColors",
@@ -1573,7 +1662,8 @@
                 "Variable": "DefaultPaintColor_Mode",
                 "Operation": "eq",
                 "Comparand": "List"
-            }
+            },
+            "Rarity": 3
         },
         {
             "Key": "DefaultPaintColor_Mode",
@@ -1596,7 +1686,8 @@
             "Version": "3.24.5.0",
             "Description": "This property controls the mode that should be used when randomly picking a paint color for a newly-spawned vehicle.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#defaultpaintcolor-mode-evehicledefaultpaintcolormode",
-            "Variable": "defaultPaintColorMode"
+            "Variable": "defaultPaintColorMode",
+            "Rarity": 4
         },
         {
             "Key": "DefaultPaintColor_Configuration",
@@ -1641,7 +1732,8 @@
                 "Variable": "DefaultPaintColor_Mode",
                 "Operation": "eq",
                 "Comparand": "RandomHueOrGrayscale"
-            }
+            },
+            "Rarity": 5
         },
         {
             "Key": "WheelBalancing_ForceMultiplier",
@@ -1651,7 +1743,8 @@
             "Except": [ -1.0 ],
             "Description": "If greater than zero, torque is applied on the Z axis multiplied by this factor to align vehicle up with ground up.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#wheelbalancing-forcemultiplier-float32-1-0",
-            "Variable": "wheelBalancingForceMultiplier"
+            "Variable": "wheelBalancingForceMultiplier",
+            "Rarity": 8
         },
         {
             "Key": "WheelBalancing_UprightExponent",
@@ -1660,7 +1753,8 @@
             "Minimum": 0.0,
             "Description": "Exponent on the 0 to 1 factor representing how aligned the vehicle is with the ground up vector. For example, a value of 2 would apply much less force while nearly aligned with up, whereas a value of 0.5 would apply more force even while nearly aligned with up.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#wheelbalancing-uprightexponent-float32-1-5",
-            "Variable": "wheelBalancingUprightExponent"
+            "Variable": "wheelBalancingUprightExponent",
+            "Rarity": 8
         },
         {
             "Key": "RollAngularVelocityDamping",
@@ -1670,7 +1764,8 @@
             "Except": [ -1.0 ],
             "Description": "If greater than zero, an acceleration is applied to angular velocity on Z-axis toward zero.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#rollangularvelocitydamping-float32-1-0",
-            "Variable": "rollAngularVelocityDamping"
+            "Variable": "rollAngularVelocityDamping",
+            "Rarity": 8
         },
         {
             "Key": "WheelConfigurations",
@@ -1682,7 +1777,8 @@
             "DefaultValue": [ ],
             "Description": "Controls WheelCollider components and their corresponding visual models.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#wheelconfigurations-list-of-vehiclewheelconfiguration",
-            "Variable": "wheelConfiguration"
+            "Variable": "wheelConfiguration",
+            "Rarity": 1
         },
         {
             "Key": "ReverseGearRatio",
@@ -1691,7 +1787,8 @@
             "Minimum": 0.0,
             "Description": "Ratio between engine RPM and wheel RPM when reversing. For example, if the wheel RPM is 6 and the gear ratio is 5 then the engine RPM is 30.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#reversegearratio-float32-1-0",
-            "Variable": "reverseGearRatio"
+            "Variable": "reverseGearRatio",
+            "Rarity": 1
         },
         {
             "Key": "ForwardGearRatios",
@@ -1704,7 +1801,8 @@
             "DefaultValue": [ ],
             "Description": "Ratio between engine RPM and wheel RPM in a given gear. For example, if the wheel RPM is 6 and the gear ratio is 5 then the engine RPM is 30.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#reversegearratio-float32-1-0",
-            "Variable": "forwardGearRatios"
+            "Variable": "forwardGearRatios",
+            "Rarity": 1
         },
         {
             "Key": "GearShift_VisibleInHUD",
@@ -1729,7 +1827,8 @@
                         "Comparand": [ ]
                     }
                 }
-            ]
+            ],
+            "Rarity": 4
         },
         {
             "Key": "GearShift_DownThresholdRPM",
@@ -1738,7 +1837,8 @@
             "DefaultValue": 1500.0,
             "Description": "When engine RPM is below this value and a lower gear is available the car will shift gears down.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#gearshift-downthresholdrpm-float32-1500-0",
-            "Variable": "GearShiftDownThresholdRpm"
+            "Variable": "GearShiftDownThresholdRpm",
+            "Rarity": 1
         },
         {
             "Key": "GearShift_UpThresholdRPM",
@@ -1747,7 +1847,8 @@
             "DefaultValue": 5500.0,
             "Description": "When engine RPM is above this value and a higher gear is available the car will shift gears up.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#gearshift-upthresholdrpm-float32-5500-0",
-            "Variable": "GearShiftUpThresholdRpm"
+            "Variable": "GearShiftUpThresholdRpm",
+            "Rarity": 1
         },
         {
             "Key": "GearShift_Duration",
@@ -1756,7 +1857,8 @@
             "DefaultValue": 0.5,
             "Description": "How long it takes to shift gears, measured in seconds. Wheels do not provide any torque for this duration.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#gearshift-duration-float32-0-5",
-            "Variable": "GearShiftDuration"
+            "Variable": "GearShiftDuration",
+            "Rarity": 1
         },
         {
             "Key": "GearShift_Interval",
@@ -1765,7 +1867,8 @@
             "DefaultValue": 1.0,
             "Description": "How long to wait since the last gear change before shifting gears, measured in seconds. It can take a moment for the engine RPM to adjust after a gear change, so without a delay the RPM would still exceed the threshold.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#gearshift-interval-float32-1-0",
-            "Variable": "GearShiftInterval"
+            "Variable": "GearShiftInterval",
+            "Rarity": 1
         },
         {
             "Key": "EngineIdleRPM",
@@ -1774,7 +1877,8 @@
             "DefaultValue": 1000.0,
             "Description": "Engine RPM will never drop below this value regardless of whether wheel RPM * gear ratio is lower. Otherwise, the engine wouldn't be able to start the wheels rolling from zero.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#engineidlerpm-float32-1000-0",
-            "Variable": "EngineIdleRpm"
+            "Variable": "EngineIdleRpm",
+            "Rarity": 1
         },
         {
             "Key": "EngineMaxRPM",
@@ -1783,7 +1887,8 @@
             "DefaultValue": 7000.0,
             "Description": "Engine RPM will never exceed this value regardless of whether wheel RPM * gear ratio is higher. It should be kept to a reasonable value because the normalized engine RPM is used in a variety of places like sampling the torque curve and network replication.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#enginemaxrpm-float32-7000-0",
-            "Variable": "EngineMaxRpm"
+            "Variable": "EngineMaxRpm",
+            "Rarity": 1
         },
         {
             "Key": "EngineRPM_IncreaseRate",
@@ -1793,7 +1898,8 @@
             "DefaultValue": -1.0,
             "Description": "How quickly engine RPM can increase in RPM/s. For example, 1000 will take 2 seconds to go from 2000 to 4000 RPM. Defaults to -1 which instantly changes RPM.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#enginerpm-increaserate-float32-1-0",
-            "Variable": "EngineRpmIncreaseRate"
+            "Variable": "EngineRpmIncreaseRate",
+            "Rarity": 10
         },
         {
             "Key": "EngineRPM_DecreaseRate",
@@ -1803,7 +1909,8 @@
             "DefaultValue": -1.0,
             "Description": "How quickly engine RPM can decrease in RPM/s. For example, 1000 will take 2 seconds to go from 4000 to 2000 RPM. Defaults to -1 which instantly changes RPM.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#enginerpm-decreaserate-float32-1-0",
-            "Variable": "EngineRpmDecreaseRate"
+            "Variable": "EngineRpmDecreaseRate",
+            "Rarity": 10
         },
         {
             "Key": "EngineMaxTorque",
@@ -1812,7 +1919,8 @@
             "DefaultValue": 1.0,
             "Description": "Multiplier for the amount of torque provided to the wheels.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#enginemaxtorque-float32-1-0",
-            "Variable": "EngineMaxTorque"
+            "Variable": "EngineMaxTorque",
+            "Rarity": 1
         },
         {
             "Key": "EngineSound_Type",
@@ -1820,7 +1928,8 @@
             "DefaultValue": "Legacy",
             "Description": "The sound system used for vehicle engine sounds.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#enginesound-type-evehicleenginesoundtype-legacy",
-            "Variable": "engineSoundType"
+            "Variable": "engineSoundType",
+            "Rarity": 1
         },
         {
             "Key": "EngineSound",
@@ -1835,7 +1944,8 @@
                     "Key": "EngineSound_Type",
                     "Value": "EngineRPMSimple"
                 }
-            ]
+            ],
+            "Rarity": 1
         },
         {
             "Key": "Armor_FalloffMaxRange",
@@ -1846,7 +1956,8 @@
             "Description": "Ranged damage (guns) from greater than this distance finishes decreasing toward falloff multiplier. -1 indicates that falloff should be ignored.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMaxRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         },
         {
             "Key": "Armor_FalloffRange",
@@ -1858,7 +1969,8 @@
             "Description": "Ranged damage (guns) from greater than this distance begins decreasing toward falloff multiplier.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffRange",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         },
         {
             "Key": "Armor_FalloffMultiplier",
@@ -1870,7 +1982,8 @@
             "Description": "Percentage of incoming damage to apply past @Armor_FalloffMaxRange.",
             "Docs": "https://docs.smartlydressedgames.com/en/stable/items/barricade-asset.html#barricade-asset-properties",
             "Variable": "ArmorFalloffMultiplier",
-            "Version": "3.25.10.0"
+            "Version": "3.25.10.0",
+            "Rarity": 35
         }
     ],
     "Types":
@@ -1967,7 +2080,8 @@
                                 "Comparand": "Value"
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaterialIndex",
@@ -1975,7 +2089,8 @@
                     "DefaultValue": 0,
                     "Description": "Zero-based index in the Renderer's material list.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-paintablevehiclesection-materialindex",
-                    "Variable": "materialIndex"
+                    "Variable": "materialIndex",
+                    "Rarity": 1
                 },
                 {
                     "Key": "AllMaterials",
@@ -1984,7 +2099,8 @@
                     "Description": "Whether or not all materials should be painted instead of just @MaterialIndex.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-paintablevehiclesection-allmaterials",
                     "Variable": "allMaterials",
-                    "Version": "3.24.7.0"
+                    "Version": "3.24.7.0",
+                    "Rarity": 1
                 }
             ]
         },
@@ -2001,7 +2117,8 @@
                     "Required": true,
                     "Description": "The zero-based index of the seat to mount turret #(This.Indices[0]) to.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-seat-index-uint8-0",
-                    "Variable": "seatIndex"
+                    "Variable": "seatIndex",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Item_ID",
@@ -2014,7 +2131,8 @@
                     "Required": true,
                     "Description": "The gun asset to use for turret #(This.Indices[0]).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-item-id-uint16-0",
-                    "Variable": "itemID"
+                    "Variable": "itemID",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Yaw_Min",
@@ -2025,7 +2143,8 @@
                     "Required": true,
                     "Description": "Maximum allowed rotation of turret #(This.Indices[0]) through the azimuth, in degrees. If this is set to 360, it can rotate rightward forever.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-yaw-min-float32-0",
-                    "Variable": "yawMin"
+                    "Variable": "yawMin",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Yaw_Max",
@@ -2036,7 +2155,8 @@
                     "Required": true,
                     "Description": "Minimum allowed rotation of turret #(This.Indices[0]) through the azimuth, in degrees. If this is set to -360, it can rotate leftward forever.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-yaw-max-float32-0",
-                    "Variable": "yawMax"
+                    "Variable": "yawMax",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Pitch_Min",
@@ -2047,7 +2167,8 @@
                     "Required": true,
                     "Description": "Minimum allowed rotation of the turret through the elevation, in degrees.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-pitch-min-float32-0",
-                    "Variable": "pitchMin"
+                    "Variable": "pitchMin",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Pitch_Max",
@@ -2058,7 +2179,8 @@
                     "Required": true,
                     "Description": "Maximum allowed rotation of the turret through the elevation, in degrees.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-pitch-max-float32-0",
-                    "Variable": "pitchMax"
+                    "Variable": "pitchMax",
+                    "Rarity": 0
                 },
                 {
                     "Key": "Ignore_Aim_Camera",
@@ -2066,7 +2188,8 @@
                     "DefaultValue": false,
                     "Description": "Normally, the player's camera is positioned at the \"Aim\" GameObject. Including this flag will disable this feature.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#turret-ignore-aim-camera-flag",
-                    "Variable": "useAimCamera"
+                    "Variable": "useAimCamera",
+                    "Rarity": 5
                 }
             ]
         },
@@ -2105,7 +2228,8 @@
                     "Required": true,
                     "Description": "Scene hierarchy path to a Renderer component relative to the vehicle's root transform.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-crawlertracktilingmaterial-path",
-                    "Variable": "path"
+                    "Variable": "path",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaterialIndex",
@@ -2113,7 +2237,8 @@
                     "DefaultValue": 0,
                     "Description": "Zero-based index in the Renderer's material list.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-crawlertracktilingmaterial-materialindex",
-                    "Variable": "materialIndex"
+                    "Variable": "materialIndex",
+                    "Rarity": 1
                 },
                 {
                     "Key": "UV_Direction",
@@ -2122,7 +2247,8 @@
                     "Required": true,
                     "Description": "Forward vector applied to the UV offset as the vehicle moves.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-crawlertracktilingmaterial-uv-direction",
-                    "Variable": "uvDirection"
+                    "Variable": "uvDirection",
+                    "Rarity": 0
                 },
                 {
                     "Key": "RepeatDistance",
@@ -2131,7 +2257,8 @@
                     "Required": true,
                     "Description": "How far to travel to offset UV by 1 track. See docs for more information.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-crawlertracktilingmaterial-repeatdistance",
-                    "Variable": "repeatDistance"
+                    "Variable": "repeatDistance",
+                    "Rarity": 0
                 },
                 {
                     "Key": "WheelIndices",
@@ -2143,7 +2270,7 @@
                     "Minimum": 0,
                     "DefaultValue": [ ],
                     "Required": true,
-                    "Description": "List of wheels which are averaged to calculate how fast crawler track is moving.",
+                    "Description": "List of wheels which are averaged to calculate how fast the crawler track is moving.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-crawlertracktilingmaterial-wheelindices",
                     "Variable": "repeatDistance",
                     "InclusiveWith":
@@ -2157,7 +2284,8 @@
                                 "Comparand": [ ]
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 0
                 }
             ]
         },
@@ -2197,7 +2325,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Minimum saturation value of the color of this vehicle. Saturation is used to blend between white (0) and the color determined by the hue (1).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-vehiclerandompaintcolorconfiguration-minsaturation",
-                    "Variable": "minSaturation"
+                    "Variable": "minSaturation",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaxSaturation",
@@ -2208,7 +2337,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Maximum saturation value of the color of this vehicle. Saturation is used to blend between white (0) and the color determined by the hue (1).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-vehiclerandompaintcolorconfiguration-maxsaturation",
-                    "Variable": "maxSaturation"
+                    "Variable": "maxSaturation",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MinValue",
@@ -2219,7 +2349,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Minimum white level (value) of the color of this vehicle. Value is used to blend between black (0) and white (1) which determines the brightness of the color.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-vehiclerandompaintcolorconfiguration-minvalue",
-                    "Variable": "minValue"
+                    "Variable": "minValue",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaxValue",
@@ -2230,7 +2361,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Maximum white level (value) of the color of this vehicle. Value is used to blend between black (0) and white (1) which determines the brightness of the color.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-vehiclerandompaintcolorconfiguration-maxvalue",
-                    "Variable": "maxValue"
+                    "Variable": "maxValue",
+                    "Rarity": 0
                 },
                 {
                     "Key": "GrayscaleChance",
@@ -2241,7 +2373,8 @@
                     "DefaultValue": 0.0,
                     "Description": "Percentage change that the color generated is greyscale, meaning the saturation will be 0.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-vehiclerandompaintcolorconfiguration-grayscalechance",
-                    "Variable": "grayscaleChance"
+                    "Variable": "grayscaleChance",
+                    "Rarity": 0
                 }
             ]
         },
@@ -2324,7 +2457,8 @@
                     "DefaultValue": null,
                     "Description": "Scene hierarchy path of a WheelCollider component relative to the vehicle's root transform.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-wheelcolliderpath",
-                    "Variable": "wheelColliderPath"
+                    "Variable": "wheelColliderPath",
+                    "Rarity": 1
                 },
                 {
                     "Key": "IsColliderPowered",
@@ -2332,7 +2466,8 @@
                     "DefaultValue": false,
                     "Description": "If true, collider is connected to the engine and responds to player's acceleration input.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-iscolliderpowered",
-                    "Variable": "isColliderPowered"
+                    "Variable": "isColliderPowered",
+                    "Rarity": 1
                 },
                 {
                     "Key": "IsColliderSteered",
@@ -2341,7 +2476,8 @@
                     "Deprecated": true,
                     "Description": "If true, collider's steering angle responds to player input. Use @SteeringMode instead.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-iscollidersteered",
-                    "Variable": "steeringMode"
+                    "Variable": "steeringMode",
+                    "Rarity": 1
                 },
                 {
                     "Key": "ModelPath",
@@ -2349,7 +2485,8 @@
                     "DefaultValue": null,
                     "Description": "Scene hierarchy path of visual representation of wheel relative to the vehicle's root transform.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-modelpath",
-                    "Variable": "modelPath"
+                    "Variable": "modelPath",
+                    "Rarity": 1
                 },
                 {
                     "Key": "IsModelSteered",
@@ -2364,7 +2501,8 @@
                             "Key": "ModelUseColliderPose",
                             "Value": true
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "ModelUseColliderPose",
@@ -2372,7 +2510,8 @@
                     "DefaultValue": false,
                     "Description": "If true, model ignores @IsModelSteered and instead uses the wheel collider state (or an approximation when not simulating).",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-modelusecolliderpose",
-                    "Variable": "modelUseColliderPose"
+                    "Variable": "modelUseColliderPose",
+                    "Rarity": 1
                 },
                 {
                     "Key": "ModelRadius",
@@ -2383,7 +2522,8 @@
                     "Version": "3.24.5.0",
                     "Description": "If greater than zero, visual-only wheels (without a collider) like the extra wheels of the Snowmobile use this radius to calculate their rolling speed.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-modelradius",
-                    "Variable": "modelRadius"
+                    "Variable": "modelRadius",
+                    "Rarity": 1
                 },
                 {
                     "Key": "CopyColliderRpmIndex",
@@ -2413,7 +2553,8 @@
                                 "Comparand": 0
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "CopyCrawlerTrackSpeedIndex",
@@ -2442,7 +2583,8 @@
                                 "Comparand": true
                             }
                         }
-                    ]
+                    ],
+                    "Rarity": 4
                 },
                 {
                     "Key": "SteeringAngleMultiplier",
@@ -2451,7 +2593,8 @@
                     "Version": "3.24.7.0",
                     "Description": "Target steering angle is multiplied by this value. For example, can be set to a negative number for rear-wheel steering.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-steeringanglemultiplier",
-                    "Variable": "steeringAngleMultiplier"
+                    "Variable": "steeringAngleMultiplier",
+                    "Rarity": 1
                 },
                 {
                     "Key": "ModelSuspensionOffset",
@@ -2460,7 +2603,8 @@
                     "Version": "3.24.7.0",
                     "Description": "Vertical offset of model from simulated suspension position. Used by crawler tracks because the visual wheel rests on the tread above the physics wheel.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-modelsuspensionoffset",
-                    "Variable": "modelSuspensionOffset"
+                    "Variable": "modelSuspensionOffset",
+                    "Rarity": 1
                 },
                 {
                     "Key": "ModelSuspensionSpeed",
@@ -2471,7 +2615,8 @@
                     "Version": "3.24.7.0",
                     "Description": "How quickly to interpolate model toward suspension position in meters per second. If negative, position teleports immediately.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-modelsuspensionspeed",
-                    "Variable": "modelSuspensionSpeed"
+                    "Variable": "modelSuspensionSpeed",
+                    "Rarity": 1
                 },
                 {
                     "Key": "MotionEffects",
@@ -2494,7 +2639,8 @@
                     "Version": "3.24.7.0",
                     "Description": "Controls whether wheel creates particle kickup effects for the ground surface material underneath.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-motioneffects",
-                    "Variable": "motionEffectsMode"
+                    "Variable": "motionEffectsMode",
+                    "Rarity": 3
                 },
                 {
                     "Key": "CanExplode",
@@ -2503,7 +2649,8 @@
                     "Version": "3.24.7.0",
                     "Description": "If true, wheel should fly off when vehicle explodes. Used to simplify destroying vehicles with crawler tracks.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-canexplode",
-                    "Variable": "canExplode"
+                    "Variable": "canExplode",
+                    "Rarity": 1
                 },
                 {
                     "Key": "SteeringMode",
@@ -2527,7 +2674,8 @@
                     "Description": "Controls whether wheel contributes to steering and if so, which kind of steering to simulate.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-wheelconfiguration-modelsuspensionspeed",
                     "Variable": "steeringMode",
-                    "ExclusiveWith": [ "IsColliderSteered" ]
+                    "ExclusiveWith": [ "IsColliderSteered" ],
+                    "Rarity": 1
                 },
                 {
                     "Key": "CrawlerTrackForwardMode",
@@ -2543,7 +2691,8 @@
                             "Key": "SteeringMode",
                             "Value": "CrawlerTrack"
                         }
-                    ]
+                    ],
+                    "Rarity": 4
                 }
             ]
         },
@@ -2578,7 +2727,8 @@
                     "Maximum": 3.0,
                     "Description": "AudioSource pitch when engine RPM is at @EngineIdleRPM.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-rpmenginesoundconfiguration-idlepitch",
-                    "Variable": "idlePitch"
+                    "Variable": "idlePitch",
+                    "Rarity": 0
                 },
                 {
                     "Key": "IdleVolume",
@@ -2588,7 +2738,8 @@
                     "Maximum": 1.0,
                     "Description": "AudioSource volume when engine RPM is at @EngineIdleRPM.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-rpmenginesoundconfiguration-idlevolume",
-                    "Variable": "idleVolume"
+                    "Variable": "idleVolume",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaxPitch",
@@ -2598,7 +2749,8 @@
                     "Maximum": 3.0,
                     "Description": "AudioSource pitch when engine RPM is at @EngineMaxRPM.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-rpmenginesoundconfiguration-maxpitch",
-                    "Variable": "maxPitch"
+                    "Variable": "maxPitch",
+                    "Rarity": 0
                 },
                 {
                     "Key": "MaxVolume",
@@ -2608,7 +2760,8 @@
                     "Maximum": 1.0,
                     "Description": "AudioSource volume when engine RPM is at @EngineMaxRPM.",
                     "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/vehicle-asset.html#doc-assets-vehicle-rpmenginesoundconfiguration-maxvolume",
-                    "Variable": "maxVolume"
+                    "Variable": "maxVolume",
+                    "Rarity": 0
                 }
             ]
         }

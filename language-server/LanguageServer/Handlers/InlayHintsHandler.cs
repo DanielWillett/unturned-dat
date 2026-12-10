@@ -89,6 +89,7 @@ file class InlayHintVisitor : ResolvedPropertyNodeVisitor, ITypeVisitor, IEquata
     {
         _parsingServices = parsingServices;
         _hints = hints;
+        VisitDuplicateProperties = true;
     }
 
     protected override void AcceptResolvedProperty(
@@ -224,7 +225,8 @@ file class InlayHintVisitor : ResolvedPropertyNodeVisitor, ITypeVisitor, IEquata
                 break;
 
             case 1:
-                DiscoveredDatFile f = _files.Value;
+            case > 1 when _files.All(x => string.Equals(x.AssetName, _files[0].AssetName, StringComparison.Ordinal) && x.Type.Equals(_files[0].Type)):
+                DiscoveredDatFile f = _files[0];
                 _hints.Add(new InlayHint
                 {
                     Label = new StringOrInlayHintLabelParts(f.FriendlyName ?? f.AssetName),

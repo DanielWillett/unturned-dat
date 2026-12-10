@@ -56,7 +56,8 @@ public sealed class BackwardsCompatibleAssetReferenceType :
     ITypeParser<GuidOrId>,
     ITypeFactory,
     IAssetReferenceType,
-    IValueMetadataProviderType<GuidOrId>
+    IValueMetadataProviderType<GuidOrId>,
+    IAutoCompleteProviderType
 {
     private static readonly BackwardsCompatibleAssetReferenceType?[] DefaultInstances = new BackwardsCompatibleAssetReferenceType?[(int)BackwardsCompatibleAssetReferenceKind.BcAssetReferenceString + 1];
 
@@ -141,7 +142,7 @@ public sealed class BackwardsCompatibleAssetReferenceType :
         PreventSelfReference = preventSelfReference;
     }
 
-    public BackwardsCompatibleAssetReferenceType(BackwardsCompatibleAssetReferenceKind kind, OneOrMore<QualifiedType> baseTypes, IDatSpecificationReadContext spec, bool supportsThis = false, bool preventSelfReference = false, QualifiedType defaultIdType = default)
+    public BackwardsCompatibleAssetReferenceType(BackwardsCompatibleAssetReferenceKind kind, OneOrMore<QualifiedType> baseTypes, IParsingServices services, bool supportsThis = false, bool preventSelfReference = false, QualifiedType defaultIdType = default)
     {
         if (kind is < BackwardsCompatibleAssetReferenceKind.GuidOrLegacyId or > BackwardsCompatibleAssetReferenceKind.BcAssetReferenceString)
             throw new ArgumentOutOfRangeException(nameof(kind));
@@ -153,11 +154,11 @@ public sealed class BackwardsCompatibleAssetReferenceType :
         DisplayName = AssetReferenceHelper.GetDisplayName(baseTypes, DisplayNames[(int)kind], DisplayNamesFormattable[(int)kind]);
         if (defaultIdType.IsNull)
         {
-            _defaultCategory = AssetReferenceHelper.GetDefaultCategory(baseTypes, spec);
+            _defaultCategory = AssetReferenceHelper.GetDefaultCategory(baseTypes, services.Database.ReadContext);
         }
         else
         {
-            int c = AssetCategory.GetCategoryFromType(defaultIdType, spec.Information);
+            int c = AssetCategory.GetCategoryFromType(defaultIdType, services.Database.Information);
             _defaultCategory = c < 0 ? AssetCategoryValue.None : new AssetCategoryValue(c);
         }
     }
@@ -381,7 +382,7 @@ public sealed class BackwardsCompatibleAssetReferenceType :
 
         return isDefault
             ? GetInstance(mode)
-            : new BackwardsCompatibleAssetReferenceType(mode, baseTypes, spec, allowThis, preventSelfRef, defaultIdType);
+            : new BackwardsCompatibleAssetReferenceType(mode, baseTypes, spec.ParsingServices, allowThis, preventSelfRef, defaultIdType);
     }
 
     public override void WriteToJson(Utf8JsonWriter writer, JsonSerializerOptions options)
@@ -416,4 +417,10 @@ public sealed class BackwardsCompatibleAssetReferenceType :
     {
         return HashCode.Combine(443291952, Kind, _baseTypes, SupportsThis, PreventSelfReference);
     }
+
+    bool IAssetReferenceType.CanDefineAsObject => Kind == BackwardsCompatibleAssetReferenceKind.BcAssetReference;
+    bool IAssetReferenceType.AcceptsIds => false;
+    bool IAssetReferenceType.AcceptsGuids => true;
+    bool IAssetReferenceType.AcceptsCategoryPrefix => false;
+    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => new AssetReferenceAutoCompleteProvider(this);
 }

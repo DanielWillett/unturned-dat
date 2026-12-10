@@ -7,8 +7,7 @@
     "version": "0.0.1",
     "icon": "resources/icon.png",
     "pricing": "Free",
-    "keywords":
-    [
+    "keywords": [
         "unturned",
         "SDG",
         "smartly dressed games",
@@ -25,41 +24,33 @@
         "datv2",
         "datv1"
     ],
-    "extensionKind":
-    [
+    "extensionKind": [
         "ui",
         "workspace"
     ],
-    "repository":
-    {
+    "repository": {
         "type": "git",
         "url": "https://github.com/DanielWillett/unturned-dat"
     },
     "license": "GPL-3.0-only",
-    "engines":
-    {
+    "engines": {
         "vscode": "^1.106.0"
     },
-    "categories":
-    [
+    "categories": [
         "Programming Languages"
     ],
     "main": "./dist/extension.js",
-    "contributes":
-    {
-        "languages":
-        [
+    "contributes": {
+        "languages": [
             {
                 "id": "unturned-dat",
-                "aliases":
-                [
+                "aliases": [
                     "Unturned Data File",
                     "unturned-dat",
                     "unturned-data-file",
                     "Unturned Asset File"
                 ],
-                "extensions":
-                [
+                "extensions": [
                     ".dat",
                     ".asset",
                     ".vdf",
@@ -69,8 +60,7 @@
                 ],
                 "configuration": "./language-configuration.json",
                 "firstLine": "^(?:\\/+\\s*udat-.*:\\s*(?:.*)\\s*|\\/\\/\\s\\>\\sUnturned\\sServer\\sConfiguration\\sFile)$",
-                "filenames":
-                [
+                "filenames": [
                     "Config_EasyDifficulty.txt",
                     "Config_NormalDifficulty.txt",
                     "Config_HardDifficulty.txt",
@@ -79,25 +69,21 @@
                     "Visibility.config",
                     "Curse_Words.txt"
                 ],
-                "icon":
-                {
+                "icon": {
                     "light": "./resources/file-icon-offcenter.png",
                     "dark": "./resources/file-icon-offcenter.png"
                 }
             }
         ],
-        "grammars":
-        [
+        "grammars": [
             {
                 "language": "unturned-dat",
                 "scopeName": "source.unturned-dat",
                 "path": "./syntaxes/unturned-dat.tmLanguage.json"
             }
         ],
-        "views":
-        {
-            "explorer":
-            [
+        "views": {
+            "explorer": [
                 {
                     "id": "unturnedDataFile.assetProperties",
                     "name": "Asset Properties",
@@ -105,8 +91,7 @@
                 }
             ]
         },
-        "commands":
-        [
+        "commands": [
             {
                 "command": "unturnedDataFile.reportIssue",
                 "title": "Report Issue"
@@ -125,100 +110,90 @@
                 "title": "Add Property"
             }
         ],
-        "menus":
-        {
-            "view/title":
-            [
+        "menus": {
+            "view/title": [
                 {
                     "command": "unturnedDataFile.assetProperties.refreshAssetProperties",
                     "when": "view == unturnedDataFile.assetProperties",
                     "group": "navigation"
                 }
             ],
-            "commandPalette":
-            [
+            "commandPalette": [
                 {
                     "command": "unturnedDataFile.assetProperties.refreshAssetProperties",
                     "when": "editorLangId == unturned-dat"
                 }
             ],
-            "issue/reporter":
-            [
+            "issue/reporter": [
                 {
                     "command": "unturnedDataFile.reportIssue"
                 }
             ]
         },
-        "configuration":
-        {
+        "configuration": {
             "type": "object",
             "title": "Unturned Data File",
-            "properties":
-            {
-                "unturned-data-file-langserver.dotnetLocation":
-                {
+            "properties": {
+                "unturnedDataFileLangserver.dotnetLocation": {
                     "type": "string",
                     "scope": "machine-overridable",
                     "markdownDescription": "Path to the dotnet runtime executable used to run the language server. Requires .NET 10 or higher. Specify 'dotnet' to pull from the `PATH` environment variable. Not required on Windows. Reload the extension to take effect.",
                     "default": ""
                 },
-                "unturned-data-file-langserver.registerFileAssociations":
-                {
+                "unturnedDataFileLangserver.registerFileAssociations": {
                     "type": "boolean",
                     "scope": "application",
                     "markdownDescription": "On Windows only, indicates whether or not `.dat`, `.asset`, `.udat`, and `.udatproj` files will be configured to launch in VS Code and have a custom icon set.",
-                    "default": false
+                    "default": true
                 },
-                "unturned-data-file-langserver.registerDiskCleanupHandler":
-                {
+                "unturnedDataFileLangserver.registerDiskCleanupHandler": {
                     "type": "boolean",
                     "scope": "machine",
                     "markdownDescription": "On Windows only, indicates whether or not the cache folder will attempt to be registered with the Windows Disk Cleanup utility on startup. Requires elevated permissions (a popup will be shown beforehand).",
                     "default": true
                 },
-                "unturned-data-file-langserver.offlineOnly":
-                {
+                "unturnedDataFileLangserver.offlineOnly": {
                     "type": "boolean",
                     "scope": "application",
-                    "markdownDescription": "When enabled, prevents loading asset information from the internet to get updated information. This means you'll be using asset information embedded in the extension, which will likely be out of date. Information is usually pulled from various GitHub repositories.",
+                    "markdownDescription": "When enabled, prevents loading asset information from the internet to get updated information. This means you'll be using asset information embedded in the extension, which will likely be out of date. Information is usually pulled from various GitHub repositories. Requires restart.",
                     "default": false
                 },
-                "unturned-data-file-langserver.u3dsInstallDir":
-                {
+                "unturnedDataFileLangserver.u3dsInstallDir": {
                     "type": "string",
                     "scope": "machine-overridable",
                     "description": "If set, overrides the absolute path to U3DS. If not set this will be automatically detected.",
                     "default": ""
                 },
-                "unturned-data-file-langserver.unturnedInstallDir":
-                {
+                "unturnedDataFileLangserver.unturnedInstallDir": {
                     "type": "string",
                     "scope": "machine-overridable",
                     "description": "If set, overrides the absolute path to the Unturned client. If not set this will be automatically detected.",
                     "default": ""
                 },
-                "unturned-data-file-langserver.unturnedWorkshopDirectory":
-                {
+                "unturnedDataFileLangserver.unturnedWorkshopDirectory": {
                     "type": "string",
                     "scope": "machine-overridable",
                     "description": "If set, overrides the absolute path to the Unturned client's workshop folder. If not set this will be automatically detected.",
                     "default": ""
                 },
-                "unturned-data-file-langserver.globalProjectFile":
-                {
+                "unturnedDataFileLangserver.globalProjectFile": {
                     "type": "string",
                     "scope": "machine-overridable",
                     "description": "If set, specifies the path to a global project file which will contain the default settings for all projects. Most LSP-specific settings should be configured here. It is valid to put an absolute file path or even a URL here as long as it can be accessed without any authorization and returns plain-text.",
                     "default": ""
                 },
-                "unturned-data-file-langserver.guidStyle":
-                {
+                "unturnedDataFileLangserver.cacheLocation": {
+                    "type": "string",
+                    "scope": "machine-overridable",
+                    "markdownDescription": "If set, overrides the path to use for caching decompressed masterbundle files, which can get quite large (the core bundle is around 1.5GB decompressed). The default for this is `C:\\ProgramData\\unturned-dat\\Cache` on Windows, `/Users/<user>/Library/Caches/unturned-dat/Cache` on MacOS, and `/var/cache/unturned-dat/Cache` on Linux.",
+                    "default": ""
+                },
+                "unturnedDataFileLangserver.guidStyle": {
                     "type": "string",
                     "scope": "resource",
                     "markdownDescription": "If set, overrides the default GUID/UUID style for GUID generation tools. This should be some value from the format specifier table on [this page](https://learn.microsoft.com/en-us/dotnet/api/system.guid.tostring?view=net-10.0#system-guid-tostring%28system-string%29). Lowercase values indicate a lowercase GUID, uppercase values indicate an uppercase GUID.",
-                    "default": "n",
-                    "enumItemLabels":
-                    [
+                    "default": "0123456789abcdef0123456789abcdef",
+                    "enumItemLabels": [
                         "n",
                         "N",
                         "d",
@@ -230,8 +205,7 @@
                         "x",
                         "X"
                     ],
-                    "markdownEnumDescriptions":
-                    [
+                    "markdownEnumDescriptions": [
                         "32 lowercase digits: `0123456789abcdef0123456789abcdef`",
                         "32 uppercase digits: `0123456789ABCDEF0123456789ABCDEF`",
                         "32 lowercase digits separated by hyphens: `01234567-89ab-cdef-0123-456789abcdef`",
@@ -243,8 +217,7 @@
                         "Four lowercase hexadecimal values enclosed in braces, where the fourth value is a subset of eight hexadecimal values that is also enclosed in braces: `{0x01234567,0x89ab,0xcdef,{0x01,0x23,0x45,0x67,0x89,0xab,0xcd,0xef}}`",
                         "Four uppercase hexadecimal values enclosed in braces, where the fourth value is a subset of eight hexadecimal values that is also enclosed in braces: `{0X01234567,0X89AB,0XCDEF,{0X01,0X23,0X45,0X67,0X89,0XAB,0XCD,0XEF}}`"
                     ],
-                    "enum":
-                    [
+                    "enum": [
                         "0123456789abcdef0123456789abcdef",
                         "0123456789ABCDEF0123456789ABCDEF",
                         "01234567-89ab-cdef-0123-456789abcdef",
@@ -257,28 +230,61 @@
                         "{0X01234567,0X89AB,0XCDEF,{0X01,0X23,0X45,0X67,0X89,0XAB,0XCD,0XEF}}"
                     ]
                 },
-                "unturned-data-file-langserver.keywordStyle":
-                {
+                "unturnedDataFileLangserver.keywordStyle": {
                     "type": "string",
                     "scope": "resource",
-                    "markdownDescription": "If set, overrides the default casing used for keywords like \"true\", \"false\", and \"this\".",
+                    "description": "If set, overrides the default casing used for keywords like \"true\", \"false\", and \"this\".",
                     "default": "lower-case",
-                    "enum":
-                    [
+                    "enum": [
                         "lower-case",
                         "proper-case"
                     ],
-                    "markdownEnumDescriptions":
-                    [
+                    "markdownEnumDescriptions": [
                         "true, false, this",
                         "True, False, This"
                     ]
+                },
+                "unturnedDataFileLangserver.checkForUpdates": {
+                    "type": "boolean",
+                    "scope": "resource",
+                    "markdownDescription": "Whether or not to check for updates to the extension. Also requires that `#unturnedDataFileLangserver.offlineOnly#` is `false`. Requires restart.",
+                    "default": true
+                },
+                "unturnedDataFileLangserver.enableBundleFeatures": {
+                    "type": "boolean",
+                    "scope": "resource",
+                    "markdownDescription": "Enables features that can read masterbundles and legacy bundles and run error checking on Unity objects. Can cause delays and large storage usage, especially with large bundles like the core bundle. Disable if you're low on storage or don't care about Unity asset error checking. You can also just change the `#unturnedDataFileLangserver.cacheLocation#` to another drive.",
+                    "default": true
                 }
+            }
+        },
+        "configurationDefaults": {
+            "[unturned-dat]": {
+                "editor.autoClosingBrackets": "always",
+                "editor.autoClosingDelete": "always",
+                "editor.autoClosingOvertype": "always",
+                "editor.autoClosingQuotes": "always",
+                "editor.autoIndent": "brackets",
+                "editor.autoIndentOnPaste": true,
+                "editor.autoIndentOnPasteWithinString": false,
+                "editor.autoSurround": "brackets",
+                "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+                "editor.guides.bracketPairs": true,
+                "editor.guides.bracketPairsHorizontal": "active",
+                "editor.guides.indentation": true,
+                "editor.formatOnPaste": true,
+                "editor.formatOnSave": true,
+                "editor.acceptSuggestionOnCommitCharacter": true,
+                "editor.suggest.insertMode": "replace",
+                "editor.suggest.filterGraceful": true,
+                "editor.suggest.matchOnWordStartOnly": false,
+                "editor.suggestOnTriggerCharacters": true,
+                "editor.suggestSelection": "recentlyUsed",
+                "editor.wordBasedSuggestions": "off"
             }
         }
     },
-    "scripts":
-    {
+    "scripts": {
         "vscode:prepublish": "npm run package",
         "compile": "npm run check-types && npm run lint && node esbuild.js",
         "watch": "npm-run-all -p watch:*",
@@ -288,9 +294,8 @@
         "check-types": "tsc --noEmit",
         "lint": "eslint src"
     },
-    "devDependencies":
-    {
-        "@types/node": "20.x",
+    "devDependencies": {
+        "@types/node": "^20.19.43",
         "@types/vscode": "^1.106.0",
         "@typescript-eslint/eslint-plugin": "^8.22.0",
         "@typescript-eslint/parser": "^8.22.0",
@@ -299,9 +304,8 @@
         "npm-run-all": "^4.1.5",
         "typescript": "^5.7.3"
     },
-    "dependencies":
-    {
+    "dependencies": {
         "vscode-jsonrpc": "^9.0.0-next.11",
-        "vscode-languageclient": "^10.0.0-next.20"
+        "vscode-languageclient": "^12.0.0"
     }
 }

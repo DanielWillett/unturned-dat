@@ -83,14 +83,16 @@ public class DefaultSwitchCase : ISwitchCase
         return Value.ToString();
     }
 
-    bool ISwitchCase.TryCheckConditionsConcrete(out bool doesPassConditions)
+    bool ISwitchCase.TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive)
     {
         doesPassConditions = true;
+        isInconclusive = false;
         return true;
     }
-    bool ISwitchCase.TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions)
+    bool ISwitchCase.TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions, out bool isInconclusive)
     {
         doesPassConditions = true;
+        isInconclusive = false;
         return true;
     }
     bool IValue.IsNull => Value.IsNull;

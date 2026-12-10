@@ -736,7 +736,7 @@ public ref partial struct SourceNodeTokenizer : IDisposable
             array = new ArraySegment<ISourceNode>(_nodeList!, startNodeListIndex, _nodeListSize - startNodeListIndex).ToArray();
 
         RemoveRangeFromNodeList(startNodeListIndex, _nodeListSize - startNodeListIndex);
-        thisObjRange.End = didClose ? _position : new FilePosition(_position.Line - 1, _prevLineCharCount);
+        thisObjRange.End = didClose || isRoot ? _position : new FilePosition(_position.Line - 1, Math.Max(1, _prevLineCharCount - 1 /* -1 cause newline */));
 
         comments = beginComment.Content == null
             ? OneOrMore<Comment>.Null
@@ -1589,7 +1589,7 @@ public ref partial struct SourceNodeTokenizer : IDisposable
         finishedLoop:
         // index is endIndex
 
-        endPos = new FilePosition(line, index - lastNewLineIndex);
+        endPos = new FilePosition(line, Math.Max(1, index - lastNewLineIndex));
         _readLastCharacterIndex = index;
         _index = index + 1;
         _position = endPos;

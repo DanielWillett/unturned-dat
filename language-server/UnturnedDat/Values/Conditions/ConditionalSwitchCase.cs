@@ -72,27 +72,31 @@ public class ConditionalSwitchCase<TComparand> : IConditionalSwitchCase
     }
 
     /// <inheritdoc />
-    public bool TryCheckConditionsConcrete(out bool doesPassConditions)
+    public bool TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive)
     {
         if (!Condition.TryGetConcreteValue(out Optional<bool> v))
         {
             doesPassConditions = false;
+            isInconclusive = false;
             return false;
         }
 
+        isInconclusive = !v.HasValue;
         doesPassConditions = v.GetValueOrDefault(false);
         return true;
     }
 
     /// <inheritdoc />
-    public bool TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions)
+    public bool TryCheckConditions(ref FileEvaluationContext ctx, out bool doesPassConditions, out bool isInconclusive)
     {
         if (!Condition.TryEvaluateValue(out Optional<bool> v, ref ctx))
         {
             doesPassConditions = false;
+            isInconclusive = false;
             return false;
         }
 
+        isInconclusive = !v.HasValue;
         doesPassConditions = v.GetValueOrDefault(false);
         return true;
     }
@@ -104,7 +108,16 @@ public class ConditionalSwitchCase<TComparand> : IConditionalSwitchCase
         , allows ref struct
 #endif
     {
-        if (!Condition.TryGetConcreteValue(out Optional<bool> v) || !v.GetValueOrDefault(false))
+        if (!Condition.TryGetConcreteValue(out Optional<bool> v))
+            return false;
+
+        if (!v.HasValue)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance,  Optional<bool>.Null);
+            return true;
+        }
+
+        if (!v.Value)
             return false;
 
         return Value.VisitConcreteValue(ref visitor);
@@ -117,7 +130,16 @@ public class ConditionalSwitchCase<TComparand> : IConditionalSwitchCase
         , allows ref struct
 #endif
     {
-        if (!Condition.TryEvaluateValue(out Optional<bool> v, ref ctx) || !v.GetValueOrDefault(false))
+        if (!Condition.TryEvaluateValue(out Optional<bool> v, ref ctx))
+            return false;
+
+        if (!v.HasValue)
+        {
+            visitor.Accept(InconclusiveType<bool>.Instance, Optional<bool>.Null);
+            return true;
+        }
+
+        if (!v.Value)
             return false;
 
         return Value.VisitValue(ref visitor, ref ctx);
@@ -126,7 +148,19 @@ public class ConditionalSwitchCase<TComparand> : IConditionalSwitchCase
     /// <inheritdoc />
     public bool TryCreateConcreteValue(ref FileEvaluationContext ctx, [NotNullWhen(true)] out IValue? value)
     {
-        if (!Condition.TryEvaluateValue(out Optional<bool> v, ref ctx) || !v.GetValueOrDefault(false))
+        if (!Condition.TryEvaluateValue(out Optional<bool> v, ref ctx))
+        {
+            value = null;
+            return false;
+        }
+
+        if (!v.HasValue)
+        {
+            value = InconclusiveType<bool>.Value;
+            return true;
+        }
+
+        if (!v.Value)
         {
             value = null;
             return false;

@@ -12,10 +12,22 @@ namespace UnturnedDat.Data.Spec;
 
 partial class SpecificationFileReader
 {
+    private bool _isFullyRead;
+
     public IType? GetOrReadType(IDatSpecificationObject owner, QualifiedType typeName)
     {
-        if (owner.Owner.TryGetType(typeName, out DatType? type))
+        return GetOrReadType(owner, typeName, needsSecondPass: true);
+    }
+
+    public IType? GetOrReadType(IDatSpecificationObject owner, QualifiedType typeName, bool needsSecondPass)
+    {
+        if (owner.Owner.TryGetType(typeName, out DatType? type) || _allTypeBuilder.TryGetValue(typeName, out type))
         {
+            if (!_isFullyRead && needsSecondPass)
+            {
+                ReadTypeSecondPass(type);
+                ReadTypeThirdPass(type);
+            }
             return type;
         }
 
@@ -37,6 +49,9 @@ partial class SpecificationFileReader
             return null;
         }
 
+        DatType? typeFound = null;
+
+        // case-sensitive
         for (int i = _currentTypeIndex + 1; i < typeCount; ++i)
         {
             JsonElement root = _typeRoot[i];
@@ -47,29 +62,46 @@ partial class SpecificationFileReader
                 continue;
             }
 
-            if (element.ValueEquals(typeNameSpan))
-            {
-                return ReadTypeFirstPass(in _typeRoot, i, ownerTypes, owner.Owner);
-            }
-        }
-
-        for (int i = _currentTypeIndex + 1; i < typeCount; ++i)
-        {
-            JsonElement root = _typeRoot[i];
-            if (root.ValueKind != JsonValueKind.Object
-                || !root.TryGetProperty("Type"u8, out JsonElement element)
-                || element.ValueKind != JsonValueKind.String)
-            {
+            if (!element.ValueEquals(typeNameSpan))
                 continue;
-            }
 
-            if (typeNameSpan.Equals(element.GetString(), StringComparison.OrdinalIgnoreCase))
+            typeFound = ReadTypeFirstPass(in _typeRoot, i, ownerTypes, owner.Owner);
+            if (typeFound != null)
+                break;
+        }
+
+        if (typeFound == null)
+        {
+            // case-insensitive
+            for (int i = _currentTypeIndex + 1; i < typeCount; ++i)
             {
-                return ReadTypeFirstPass(in _typeRoot, i, ownerTypes, owner.Owner);
+                JsonElement root = _typeRoot[i];
+                if (root.ValueKind != JsonValueKind.Object
+                    || !root.TryGetProperty("Type"u8, out JsonElement element)
+                    || element.ValueKind != JsonValueKind.String)
+                {
+                    continue;
+                }
+
+                if (!typeNameSpan.Equals(element.GetString(), StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                typeFound = ReadTypeFirstPass(in _typeRoot, i, ownerTypes, owner.Owner);
+                if (typeFound != null)
+                    break;
             }
         }
 
-        return null;
+        if (typeFound == null)
+            return null;
+
+        if (!_isFullyRead && needsSecondPass)
+        {
+            ReadTypeSecondPass(typeFound);
+            ReadTypeThirdPass(typeFound);
+        }
+
+        return typeFound;
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -160,7 +192,7 @@ partial class SpecificationFileReader
                 string? parentTypeName = element.GetString();
                 if (parentTypeName != null && !string.Equals(parentTypeName, typeName.Type, StringComparison.OrdinalIgnoreCase))
                 {
-                    parentType = GetOrReadType(file, new QualifiedType(parentTypeName, true)) as DatTypeWithProperties;
+                    parentType = GetOrReadType(file, new QualifiedType(parentTypeName, true), needsSecondPass: false) as DatTypeWithProperties;
                     if (parentType == null)
                     {
                         throw new JsonException(string.Format(Resources.JsonException_ParentTypeNotFound, parentTypeName, typeName.GetFullTypeName()), $"Types[{index}].Parent", null, null);
@@ -193,13 +225,8 @@ partial class SpecificationFileReader
                 for (int i = 0; i < propertyCount; ++i)
                 {
                     JsonElement prop = element[i];
-                    ReadPropertyFirstPass(in prop, i, "Properties", t => t.Properties, propertyBuilder, SpecPropertyContext.Property, customType);
+                    ReadPropertyFirstPass(in prop, i, "Properties", t => t.Properties, t => t.PropertiesBuilder, propertyBuilder, SpecPropertyContext.Property, customType);
                 }
-
-                ApplyImports(propertyBuilder);
-
-                customType.Properties = propertyBuilder.ToImmutable();
-                customType.PropertiesBuilder = null;
             }
 
             if (customType is DatCustomAssetType assetType)
@@ -215,13 +242,8 @@ partial class SpecificationFileReader
                     for (int i = 0; i < propertyCount; ++i)
                     {
                         JsonElement prop = element[i];
-                        ReadPropertyFirstPass(in prop, i, "Localization", t => t.LocalizationProperties, propertyBuilder, SpecPropertyContext.Localization, assetType);
+                        ReadPropertyFirstPass(in prop, i, "Localization", t => t.LocalizationProperties, t => t.LocalizationPropertiesBuilder, propertyBuilder, SpecPropertyContext.Localization, assetType);
                     }
-
-                    ApplyImports(propertyBuilder);
-
-                    assetType.LocalizationProperties = propertyBuilder.ToImmutable();
-                    assetType.LocalizationPropertiesBuilder = null;
                 }
 
                 if (root.TryGetProperty("BundleAssets"u8, out element) && element.ValueKind != JsonValueKind.Null)
@@ -235,17 +257,11 @@ partial class SpecificationFileReader
                     for (int i = 0; i < propertyCount; ++i)
                     {
                         JsonElement prop = element[i];
-                        ReadBundleAsset(in prop, i, "BundleAssets", assetType);
+                        ReadBundleAssetFirstPass(in prop, i, "BundleAssets", assetType);
                     }
-
-                    ApplyImports(propertyBuilder);
-
-                    assetType.BundleAssets = propertyBuilder.ToImmutable();
-                    assetType.BundleAssetsBuilder = null;
                 }
             }
         }
-
 
         // Docs
         if (root.TryGetProperty("Docs"u8, out element))
@@ -255,43 +271,51 @@ partial class SpecificationFileReader
         if (root.TryGetProperty("Version"u8, out element) && element.ValueKind != JsonValueKind.Null)
             parsedType.Version = UnturnedVersion.Parse(element.GetString()!);
 
-        // !! needs to be last !!
-        // StringParseableType
-        if (root.TryGetProperty("StringParseableType"u8, out element) && element.ValueKind != JsonValueKind.Null)
-        {
-            QualifiedType type = new QualifiedType(element.GetString()!, true);
-
-            if (parsedType is DatEnumType enumType)
-                enumType.StringParseableType = type;
-            else if (parsedType is DatCustomType customType)
-                customType.StringParseableType = type;
-
-            if (root.TryGetProperty("StringDefaultValue"u8, out element))
-            {
-                throw new JsonException(string.Format(Resources.JsonException_UnexpectedProperty, "StringDefaultValue", "StringParseableType"));
-            }
-        }
-        // StringDefaultValue
-        else if (parsedType is DatCustomType ct && root.TryGetProperty("StringDefaultValue"u8, out element) && element.ValueKind != JsonValueKind.Null)
-        {
-            StringDefaultValueDataRefContext c;
-            c.Target = null;
-            IValue<DatObjectValue>? value = Value.TryReadValueFromJson(in root, ValueReadOptions.AllowConditionals, ct, Database, ct, ref c);
-            if (value == null)
-            {
-                throw new JsonException(
-                    string.Format(
-                        Resources.JsonException_FailedToReadValue,
-                        ct.TypeName.GetFullTypeName(),
-                        $"{file.TypeName.GetFullTypeName()}.{ct.TypeName.GetFullTypeName()}.StringDefaultValue"
-                    )
-                );
-            }
-
-            ct.StringDefaultValue = value;
-        }
-
         return parsedType;
+    }
+
+    private void ReadCustomTypeThirdPass(DatType parsedType)
+    {
+        JsonElement root = parsedType.DataRoot;
+
+        if ((parsedType.SecondPassReadMask & DatTypeSecondPassReadProperty.StringParseableInfo) == 0)
+        {
+            parsedType.SecondPassReadMask |= DatTypeSecondPassReadProperty.StringParseableInfo;
+            // StringParseableType
+            if (root.TryGetProperty("StringParseableType"u8, out JsonElement element) && element.ValueKind != JsonValueKind.Null)
+            {
+                QualifiedType type = new QualifiedType(element.GetString()!, true);
+
+                if (parsedType is DatEnumType enumType)
+                    enumType.StringParseableType = type;
+                else if (parsedType is DatCustomType customType)
+                    customType.StringParseableType = type;
+
+                if (root.TryGetProperty("StringDefaultValue"u8, out element))
+                {
+                    throw new JsonException(string.Format(Resources.JsonException_UnexpectedProperty, "StringDefaultValue", "StringParseableType"));
+                }
+            }
+            // StringDefaultValue
+            else if (parsedType is DatCustomType ct && root.TryGetProperty("StringDefaultValue"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                StringDefaultValueDataRefContext c;
+                c.Target = null;
+                IValue<DatObjectValue>? value = Value.TryReadValueFromJson(in root, ValueReadOptions.AllowConditionals, ct, ParsingServices, ct, ref c);
+                if (value == null)
+                {
+                    throw new JsonException(
+                        string.Format(
+                            Resources.JsonException_FailedToReadValue,
+                            ct.TypeName.GetFullTypeName(),
+                            $"{parsedType.Owner.TypeName.GetFullTypeName()}.{ct.TypeName.GetFullTypeName()}.StringDefaultValue"
+                        )
+                    );
+                }
+
+                ct.StringDefaultValue = value;
+            }
+        }
     }
 
     private static DatEnumValue ReadDatEnumValueFromObject(in JsonElement root, bool isFlags, int i, DatEnumType enumType)

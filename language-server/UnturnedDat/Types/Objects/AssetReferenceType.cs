@@ -1,13 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
@@ -47,9 +44,7 @@ public sealed class AssetReferenceType :
     ITypeFactory,
     IAssetReferenceType,
     IValueMetadataProviderType<Guid>,
-    IAutoCompleteProviderType,
-    IValueAutoCompleteProvider,
-    IDictionaryAutoCompleteProvider
+    IAutoCompleteProviderType
 {
     private static readonly AssetReferenceType?[] DefaultInstances = new AssetReferenceType?[(int)AssetReferenceKind.Object];
 
@@ -182,6 +177,7 @@ public sealed class AssetReferenceType :
                 }
 
                 value = guid;
+                args.Result = TypeParserResult.Successful;
                 return true;
 
             case IDictionarySourceNode d:
@@ -222,6 +218,7 @@ public sealed class AssetReferenceType :
                         }
 
                         value = guid;
+                        args.Result = TypeParserResult.Successful;
                         return true;
                 }
         }
@@ -308,188 +305,9 @@ public sealed class AssetReferenceType :
         return HashCode.Combine(1499429627, Kind, _baseTypes.Value, SupportsThis, PreventSelfReference);
     }
 
-    private struct AutoCompleteState
-    {
-        public List<object> Files;
-        public HashSet<Guid> GUIDs;
-        public IAssetSpecDatabase Database;
-        public AssetReferenceType This;
-    }
-
-    private void GetAutoCompleteCandidates(
-        ref FileEvaluationContext ctx,
-        IList<AutoCompleteResult> results,
-        ReadOnlyMemory<char> alreadyTypedPortion,
-        ISourceNode? valueNode,
-        in AutoCompleteContext keyContext)
-    {
-        List<object> files = new List<object>(256);
-
-        AutoCompleteState state;
-        state.Database = ctx.Services.Database;
-        state.Files = files;
-        state.This = this;
-        state.GUIDs = new HashSet<Guid>(
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_0_OR_GREATER || NET472_OR_GREATER
-            256
-#endif
-        );
-
-        ctx.Services.Workspace.ForEachOpenFile(ref state, static (f, ref state) =>
-        {
-            if (f is not IAssetSourceFile { Guid: { } guid } assetFile || state.GUIDs.Contains(guid))
-                return true;
-
-            QualifiedType fileType = assetFile.ActualType;
-            foreach (QualifiedType type in state.This._baseTypes)
-            {
-                if (!state.Database.Information.IsAssignableFrom(type, fileType))
-                    continue;
-
-                state.Files.Add(f);
-                break;
-            }
-
-            return true;
-        });
-
-        ctx.Services.Installation.ForEachFile(static (f, state) =>
-        {
-            if (state.GUIDs.Contains(f.Guid))
-                return;
-
-            QualifiedType fileType = f.Type;
-            foreach (QualifiedType type in state.This._baseTypes)
-            {
-                if (!state.Database.Information.IsAssignableFrom(type, fileType))
-                    continue;
-
-                state.Files.Add(f);
-                break;
-            }
-        }, state);
-
-        if (results is List<AutoCompleteResult> r && r.Capacity < r.Count + files.Count)
-            r.Capacity = r.Count + files.Count;
-
-        ReadOnlySpan<char> alreadyTypedSpan = alreadyTypedPortion.Span;
-
-        GuidStyle guidStyle = ctx.Services.ProjectFileProvider.GetGuidStyle(ctx.File.WorkspaceFile);
-
-        int order = 0;
-        string fmt = "D" + StringHelper.CountDigits(files.Count);
-        StringBuilder bldr = new StringBuilder(256);
-        foreach (object file in files)
-        {
-            Guid guid;
-            string assetName, path, friendlyName;
-            QualifiedType type;
-
-            switch (file)
-            {
-                // file open in the IDE
-                case IWorkspaceFile { SourceFile: IAssetSourceFile assetFile } wsFile:
-                    guid = assetFile.Guid!.Value;
-                    assetName = assetFile.AssetName;
-                    type = assetFile.ActualType;
-                    path = wsFile.File;
-                    friendlyName = assetFile.GetFriendlyName(ctx.Services);
-                    break;
-
-                // file referenced in i.e. Bundles or a mod
-                case DiscoveredDatFile refFile:
-                    guid = refFile.Guid;
-                    assetName = refFile.Name.ToString();
-                    type = refFile.Type;
-                    path = refFile.FilePath;
-                    friendlyName = refFile.FriendlyName ?? refFile.AssetName;
-                    break;
-
-                default:
-                    continue;
-            }
-
-            string guidStr = ProjectFileType.GuidToString(guid, guidStyle);
-
-            if (!alreadyTypedSpan.IsEmpty)
-            {
-                if (!guidStr.AsSpan().Contains(alreadyTypedSpan, StringComparison.OrdinalIgnoreCase)
-                    && !friendlyName.AsSpan().Contains(alreadyTypedSpan, StringComparison.OrdinalIgnoreCase)
-                    && (ReferenceEquals(assetName, friendlyName) || !assetName.AsSpan().Contains(alreadyTypedSpan, StringComparison.OrdinalIgnoreCase)))
-                {
-                    continue;
-                }
-            }
-
-            bldr.Clear();
-
-            string typeName;
-            if (ctx.Services.Database.TryFindType(type, out DatType? dt))
-            {
-                typeName = dt.DisplayName;
-            }
-            else
-            {
-                typeName = type.GetTypeName();
-            }
-
-            bldr.Append("#### ").AppendLine(friendlyName)
-                .Append('\\').AppendLine().AppendLine(typeName)
-                ;
-
-            
-
-            // todo source
-
-            results.Add(new AutoCompleteResult(guidStr, AutoCompleteResultType.Value, valueNode, in keyContext)
-            {
-                InlineDescription = assetName,
-                Description = bldr.ToString(),
-                DescriptionIsMarkdown = true,
-                SortingKey = order.ToString(fmt),
-                SearchKey = friendlyName,
-                ValueType = this
-            });
-            ++order;
-        }
-    }
-
-    public void GetValueAutoCompleteCandidates(
-        ref FileEvaluationContext ctx,
-        IList<AutoCompleteResult> results,
-        ReadOnlyMemory<char> alreadyTypedPortion,
-        ISourceNode? valueNode,
-        IParentSourceNode parentNode,
-        int insertIndex,
-        in AutoCompleteContext keyContext)
-    {
-        GetAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, valueNode, in keyContext);
-    }
-
-    public void GetDictionaryKeyAutoCompleteCandidates(
-        ref FileEvaluationContext ctx,
-        IList<AutoCompleteResult> results,
-        ReadOnlyMemory<char> alreadyTypedPortion,
-        IDictionarySourceNode dictionaryNode,
-        IPropertySourceNode? existingPropertyNode,
-        int insertIndex,
-        in AutoCompleteContext keyContext)
-    {
-        if (!dictionaryNode.ContainsProperty("GUID"))
-        {
-            results.Add(new AutoCompleteResult("GUID", AutoCompleteResultType.Key, existingPropertyNode, in keyContext));
-        }
-    }
-
-    public void GetDictionaryValueAutoCompleteCandidates(
-        ref FileEvaluationContext ctx,
-        IList<AutoCompleteResult> results,
-        ReadOnlyMemory<char> alreadyTypedPortion,
-        IPropertySourceNode propertyNode,
-        in AutoCompleteContext keyContext)
-    {
-        GetAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, propertyNode.Value as IValueSourceNode, in keyContext);
-    }
-
-    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => this;
+    bool IAssetReferenceType.CanDefineAsObject => Kind == AssetReferenceKind.Object;
+    bool IAssetReferenceType.AcceptsIds => true;
+    bool IAssetReferenceType.AcceptsGuids => true;
+    bool IAssetReferenceType.AcceptsCategoryPrefix => true;
+    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => new AssetReferenceAutoCompleteProvider(this);
 }

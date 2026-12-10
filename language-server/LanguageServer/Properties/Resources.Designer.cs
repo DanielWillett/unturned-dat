@@ -106,7 +106,7 @@ namespace UnturnedDat.LanguageServer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to find regsvr32.exe at &quot;{0}&quot;, which is needed to register file associations. Falling back to regsvr32 in PATH..
+        ///   Looks up a localized string similar to Failed to find regsvr32.exe at &quot;{0}&quot;, which is needed to register file associations. This should exist on all Windows computers..
         /// </summary>
         internal static string Error_RegSvr32NotFound {
             get {
@@ -138,6 +138,15 @@ namespace UnturnedDat.LanguageServer.Properties {
         internal static string Hover_DictionaryTitle {
             get {
                 return ResourceManager.GetString("Hover_DictionaryTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This value wasn&apos;t able to be accurately determined. It&apos;s value likely depends on bundle contents..
+        /// </summary>
+        internal static string Hover_InconclusiveValue {
+            get {
+                return ResourceManager.GetString("Hover_InconclusiveValue", resourceCulture);
             }
         }
         
@@ -187,6 +196,15 @@ namespace UnturnedDat.LanguageServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to There&apos;s an update available for the Unturned Data Files extension: v{0}..
+        /// </summary>
+        internal static string Message_UpdateAvailable {
+            get {
+                return ResourceManager.GetString("Message_UpdateAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clean up cache files used by the Unturned Data File language server. This includes downloaded asset specifications and uncompressed bundles (which can get quite large)..
         /// </summary>
         internal static string WindowsDiskCleanup_Description {
@@ -205,11 +223,20 @@ namespace UnturnedDat.LanguageServer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to To register this extension&apos;s cache folder with the Windows Disk Cleanup utility, it needs to modify the machine&apos;s registry, which requires elevated permissions. The following command will be ran with elevated permissions, after which the extension will continue to run as a normal user: &apos;{0}&apos;. Would you like to proceed or skip this step?.
+        ///   Looks up a localized string similar to To register this extension&apos;s cache folder with the Windows Disk Cleanup utility, it needs to modify the machine&apos;s registry, which requires elevated permissions. The following command will be ran with elevated permissions, after which the extension will continue to run without admin permissions: &apos;{0}&apos;. Would you like to proceed or skip this step?.
         /// </summary>
         internal static string WindowsDiskCleanup_PermissionRequest {
             get {
                 return ResourceManager.GetString("WindowsDiskCleanup_PermissionRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To deregister this extension&apos;s cache folder with the Windows Disk Cleanup utility, it needs to modify the machine&apos;s registry, which requires elevated permissions. The following command will be ran with elevated permissions, after which the extension will continue to run without admin permissions: &apos;{0}&apos;. Would you like to proceed or skip this step?.
+        /// </summary>
+        internal static string WindowsDiskCleanup_PermissionRequest_Dereg {
+            get {
+                return ResourceManager.GetString("WindowsDiskCleanup_PermissionRequest_Dereg", resourceCulture);
             }
         }
     }

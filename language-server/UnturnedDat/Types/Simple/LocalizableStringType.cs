@@ -133,7 +133,6 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
                         args.Type,
                         args.KeyFilter
                     );
-                    Debugger.Launch();
                     DiagnosticSinkExtensions.CheckStringDiagnostics(ref lclArgs, lclValueNode, _minLength, _maxLength, _allowLineBreakTag, _allowRichText, _extraTags, _formattingArgs);
                 }
 
@@ -285,7 +284,7 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
         if (typeDefinition.TryGetProperty("LocalizationKeyOverride", out element)
             && element.ValueKind != JsonValueKind.Null)
         {
-            keyOverride = Value.TryReadValueFromJson(in element, ValueReadOptions.AllowConditionals, LocalizationKeyType.Instance, spec.Database, owner);
+            keyOverride = Value.TryReadValueFromJson(in element, ValueReadOptions.AllowConditionals, LocalizationKeyType.Instance, spec.ParsingServices, owner);
             if (keyOverride == null)
             {
                 throw new JsonException(

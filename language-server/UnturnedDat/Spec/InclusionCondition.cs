@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -211,13 +212,13 @@ public class InclusionCondition : IInclusionCondition
     /// </summary>
     /// <param name="json">A JSON token which should be a string or object.</param>
     /// <param name="owner">The property defining this condition.</param>
-    /// <param name="database">Asset information database.</param>
+    /// <param name="services">Parsing services.</param>
     /// <param name="condition">The parsed condition.</param>
     /// <returns>Whether or not a condition could be parsed.</returns>
     public static bool TryReadFromJson(
         in JsonElement json,
         DatProperty owner,
-        IAssetSpecDatabase database,
+        IParsingServices services,
         [NotNullWhen(true)] out IInclusionCondition? condition
     )
     {
@@ -253,8 +254,8 @@ public class InclusionCondition : IInclusionCondition
             v.Json = json;
             v.PropertyReference = propertyReference;
             v.Owner = owner;
-            v.Database = database;
-            IValue? value = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeValue, ref v, null, database, owner, ref c);
+            v.Services = services;
+            IValue? value = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeValue, ref v, null, services, owner, ref c);
             if (v.Condition == null)
             {
                 if (value is { IsNull: true })
@@ -272,7 +273,7 @@ public class InclusionCondition : IInclusionCondition
         }
         else if (json.TryGetProperty("RequirementCondition"u8, out JsonElement conditionElement))
         {
-            if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, database, owner, out IValue<bool>? requirementCondition, ref c))
+            if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, services, owner, out IValue<bool>? requirementCondition, ref c))
             {
                 return false;
             }
@@ -285,7 +286,7 @@ public class InclusionCondition : IInclusionCondition
                     return false;
                 }
 
-                if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, database, owner, out IValue<bool>? filterCondition, ref c))
+                if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, services, owner, out IValue<bool>? filterCondition, ref c))
                 {
                     return false;
                 }
@@ -309,7 +310,7 @@ public class InclusionCondition : IInclusionCondition
                 behavior = propertyReference.IsReferenceTo(owner) ? ConditionBehavior.Requirement : ConditionBehavior.Filter;
             }
 
-            if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, database, owner, out IValue<bool>? cond, ref c))
+            if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, services, owner, out IValue<bool>? cond, ref c))
             {
                 return false;
             }
@@ -327,7 +328,7 @@ public class InclusionCondition : IInclusionCondition
     private struct ValueVisitor : Value.IReadValueVisitor
     {
         public IInclusionCondition? Condition;
-        public IAssetSpecDatabase Database;
+        public IParsingServices Services;
         public DatProperty Owner;
         public JsonElement Json;
         public PropertyReference PropertyReference;
@@ -342,7 +343,7 @@ public class InclusionCondition : IInclusionCondition
             DataRefs.NilDataRefContext c;
             if (Json.TryGetProperty("RequirementCondition"u8, out JsonElement conditionElement))
             {
-                if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, Database, Owner, out IValue<bool>? requirementCondition, ref c))
+                if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, Services, Owner, out IValue<bool>? requirementCondition, ref c))
                 {
                     return;
                 }
@@ -355,7 +356,7 @@ public class InclusionCondition : IInclusionCondition
                         return;
                     }
 
-                    if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, Database, Owner, out IValue<bool>? filterCondition, ref c))
+                    if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, Services, Owner, out IValue<bool>? filterCondition, ref c))
                     {
                         return;
                     }
@@ -379,7 +380,7 @@ public class InclusionCondition : IInclusionCondition
                     behavior = PropertyReference.IsReferenceTo(Owner) ? ConditionBehavior.Requirement : ConditionBehavior.Filter;
                 }
 
-                if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, Database, Owner, out IValue<bool>? cond, ref c))
+                if (!Conditions.TryReadComplexOrBasicConditionFromJson(in conditionElement, Services, Owner, out IValue<bool>? cond, ref c))
                 {
                     return;
                 }

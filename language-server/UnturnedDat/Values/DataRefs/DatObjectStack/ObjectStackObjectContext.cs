@@ -76,7 +76,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
             return true;
         }
 
-        if (!TryVisitProperty(index, out _, out _))
+        if (!TryVisitProperty(index, out _, out _, out _))
         {
             value = null;
             return false;
@@ -127,8 +127,28 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
                 if (_propertyVisitedMap[i])
                     continue;
 
-                if (!TryVisitProperty(i, out _, out _))
+                if (!TryVisitProperty(i, out _, out _, out _))
                 {
+                    DatProperty property = _propertyMap[i];
+                    IValue? defaultValue = property.DefaultValue;
+                    if (defaultValue == null)
+                    {
+                        IType? type;
+                        if (property.Context == _evalContext.PropertyContext)
+                        {
+                            if (!property.Type.TryEvaluateType(out type, ref _evalContext))
+                                type = StringType.Instance;
+                        }
+                        else
+                        {
+                            if (!property.Type.TryEvaluateType(out type, ref _altEvalContext))
+                                type = StringType.Instance;
+                        }
+
+                        defaultValue = Value.Null(type);
+                    }
+
+                    _values[i] = new DatObjectPropertyValue(defaultValue, property);
                     continue;
                 }
 
@@ -219,12 +239,13 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
         return true;
     }
 
-    private bool TryVisitProperty(int index, out bool isIncluded, out bool hasValue)
+    private bool TryVisitProperty(int index, out bool isIncluded, out bool hasValue, out bool isInconclusive)
     {
         DatProperty property = _propertyMap[index];
 
         isIncluded = false;
         hasValue = false;
+        isInconclusive = false;
 
         // alternate context is used when, for example, an asset file is reading an object that also has a localization property
         // the alt context has a reference to the localization file instead.
@@ -238,6 +259,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
 
             case SpecPropertyContext.BundleAsset:
                 // todo
+                isInconclusive = true;
                 return false;
 
             default:
@@ -367,29 +389,35 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
 
     #region DataRef Properties
 
-    public bool EvaluateIsIncluded(DatProperty? includedProperty, in IncludedProperty property)
+    public bool EvaluateIsIncluded(DatProperty? includedProperty, in IncludedProperty property, out bool isInconclusive)
     {
         if (includedProperty == null)
         {
             if (Context == PropertyResolutionContext.Legacy)
             {
                 // not really supported?
+                isInconclusive = true;
                 return true;
             }
 
             if (_parentNode is IPropertySourceNode propNode)
             {
+                isInconclusive = false;
                 return !property.RequireValue || propNode.HasValue;
             }
 
+            isInconclusive = false;
             return false;
         }
 
         int index = Array.IndexOf(_propertyMap, includedProperty);
         if (index < 0)
+        {
+            isInconclusive = false;
             return false;
+        }
 
-        if (TryVisitProperty(index, out bool isIncluded, out bool hasValue))
+        if (TryVisitProperty(index, out bool isIncluded, out bool hasValue, out isInconclusive))
         {
             return isIncluded && (!property.RequireValue || hasValue);
         }
@@ -397,30 +425,36 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
         return isIncluded && !property.RequireValue;
     }
 
-    public bool EvaluateIsExcluded(DatProperty? includedProperty, in ExcludedProperty property)
+    public bool EvaluateIsExcluded(DatProperty? includedProperty, in ExcludedProperty property, out bool isInconclusive)
     {
         if (includedProperty == null)
         {
             if (Context == PropertyResolutionContext.Legacy)
             {
                 // not really supported?
+                isInconclusive = true;
                 return false;
             }
 
+            isInconclusive = false;
             return _parentNode is not IPropertySourceNode;
         }
 
         int index = Array.IndexOf(_propertyMap, includedProperty);
         if (index < 0)
+        {
+            isInconclusive = false;
             return true;
+        }
 
-        TryVisitProperty(index, out bool isIncluded, out _);
+        TryVisitProperty(index, out bool isIncluded, out _, out isInconclusive);
         return !isIncluded;
     }
 
     [return: NotNullIfNotNull(nameof(includedProperty))]
-    public string? EvaluateKey(DatProperty? includedProperty, in KeyProperty property)
+    public string? EvaluateKey(DatProperty? includedProperty, in KeyProperty property, out bool isInconclusive)
     {
+        isInconclusive = false;
         IPropertySourceNode? propertyNode;
         if (includedProperty == null)
         {
@@ -443,7 +477,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
 
         if (!_propertyVisitedMap[index])
         {
-            if (!TryVisitProperty(index, out _, out _))
+            if (!TryVisitProperty(index, out _, out _, out isInconclusive))
                 return includedProperty.GetFirstKey(Context.ToKeyFilter());
         }
 
@@ -497,7 +531,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
 
         if (!_propertyVisitedMap[index])
         {
-            if (!TryVisitProperty(index, out _, out _))
+            if (!TryVisitProperty(index, out _, out _, out _))
                 return false;
         }
 
@@ -558,7 +592,7 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
             return;
 
         _visitorValue = type.CreateValue(value);
-        _visitorResult = parseArgs.Result;
+        _visitorResult = parseArgs.Result == TypeParserResult.Failed ? TypeParserResult.Successful : TypeParserResult.Failed;
     }
 
     #endregion

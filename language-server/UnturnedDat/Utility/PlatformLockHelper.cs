@@ -19,10 +19,35 @@ internal static class PlatformLockHelper
             hasLock = true;
         }
     }
+    internal static void EnterLockIfNotNull(TfmLock? @lock, ref bool hasLock)
+    {
+        if (@lock == null)
+            return;
+
+        try
+        {
+            @lock.Enter();
+        }
+        catch
+        {
+            hasLock = false;
+            throw;
+        }
+        finally
+        {
+            hasLock = true;
+        }
+    }
 
     internal static void ExitLock(TfmLock @lock)
     {
         @lock.Exit();
+    }
+
+    internal static void ExitLockIfTrue(bool hasLock, TfmLock? @lock)
+    {
+        if (hasLock)
+            @lock!.Exit();
     }
 #else
     internal static void EnterLock(TfmLock @lock, ref bool hasLock)
@@ -30,9 +55,23 @@ internal static class PlatformLockHelper
         System.Threading.Monitor.Enter(@lock, ref hasLock);
     }
 
+    internal static void EnterLockIfNotNull(TfmLock? @lock, ref bool hasLock)
+    {
+        if (@lock != null)
+            return;
+
+        System.Threading.Monitor.Enter(@lock, ref hasLock);
+    }
+
     internal static void ExitLock(TfmLock @lock)
     {
         System.Threading.Monitor.Exit(@lock);
+    }
+
+    internal static void ExitLockIfTrue(bool hasLock, TfmLock? @lock)
+    {
+        if (hasLock)
+            System.Threading.Monitor.Exit(@lock!);
     }
 #endif
 }
