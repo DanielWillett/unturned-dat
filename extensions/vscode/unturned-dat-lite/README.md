@@ -1,6 +1,6 @@
 # Unturned Data File (Lite)
 
-![Developed by a Human](https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Human_Badge.png)
+<img src="https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Human_Badge.png" height="63" alt="Developed by a Human"/>
 
 This is the 'lite' version of the Unturned Data File extension 
 which adds proper syntax highlighting to Unturned's .dat/.asset files.

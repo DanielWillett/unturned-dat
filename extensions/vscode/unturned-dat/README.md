@@ -1,6 +1,6 @@
 # Unturned Data File
 
-![Developed by a Human](https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Human_Badge.png)
+<img src="https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Human_Badge.png" height="63" alt="Developed by a Human"/>
 
 **This extension is not completed and will be released at a later date when it's useable**
 
