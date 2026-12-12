@@ -383,7 +383,7 @@
         },
         "Arena_Loadouts": {
             "$ref": "#/$defs/ArenaLoadoutArray",
-            "description": "List of items to spawn players with when the arena starts. Only applies on 'Arena' maps.",
+            "description": "List of items to spawn players with when the arena starts. Only applies on 'Arena' maps."
         },
         "Spawn_Loadouts": {
             "$ref": "#/$defs/ArenaLoadoutArray",
@@ -439,7 +439,7 @@
                             "enum": [ 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096 ],
                             "description": "The size of the texture to use for level batching.",
                             "default": 128
-                        },
+                        }
                     }
                 },
                 {

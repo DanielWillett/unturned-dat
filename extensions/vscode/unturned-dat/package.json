@@ -282,7 +282,13 @@
                 "editor.suggestSelection": "recentlyUsed",
                 "editor.wordBasedSuggestions": "off"
             }
-        }
+        },
+        "jsonValidation": [
+            {
+                "fileMatch": "*/Maps/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json"
+            }
+        ]
     },
     "scripts": {
         "vscode:prepublish": "npm run package",
