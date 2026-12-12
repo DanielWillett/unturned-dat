@@ -4,7 +4,7 @@
     "description": "Syntax highlighting for Unturned's .dat/.asset file extension, supporting the v1 and v2 formats. The 'lite' version does not include a language server.",
     "author": "DanielWillett",
     "publisher": "DanielWillett",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "icon": "resources/icon.png",
     "pricing": "Free",
     "keywords":
@@ -107,6 +107,10 @@
         "jsonValidation": [
             {
                 "fileMatch": "*Maps*/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json"
+            },
+            {
+                "fileMatch": "*/content/304930/*/*/Config.json",
                 "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json"
             }
         ]

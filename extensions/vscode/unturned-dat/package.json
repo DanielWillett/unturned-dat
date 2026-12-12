@@ -287,6 +287,10 @@
             {
                 "fileMatch": "*Maps*/*/Config.json",
                 "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json"
+            },
+            {
+                "fileMatch": "*/content/304930/*/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json"
             }
         ]
     },

@@ -1,5 +1,7 @@
 # Unturned Data File
 
+![Developed by a Human](https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Human_Badge.png)
+
 **This extension is not completed and will be released at a later date when it's useable**
 
 This is the full version of the Unturned Data File extension 
@@ -8,22 +10,23 @@ It also adds auto-complete, diagnostics, and more features expected in a full ID
 
 If you want a more lightweight editing experience try the [lite version](https://marketplace.visualstudio.com/items?itemName=DanielWillett.unturned-data-file-lite) instead.
 
-See the [GitHub](https://github.com/DanielWillett/unturned-asset-file-vscode) to contribute or report a bug.
+See the [GitHub](https://github.com/DanielWillett/unturned-dat) to contribute or report a bug.
 
-![Syntax Highlighting](https://raw.githubusercontent.com/DanielWillett/unturned-asset-file-vscode/refs/heads/master/Assets/Syntax%20Highlighting.png)
+![Syntax Highlighting](https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Syntax%20Highlighting.png)
 
 ## Feature Comparison
 
-| Feature                   | Lite    | Full    |
-| ------------------------- | ------- | ------- |
-| Syntax Highlighting       | **Yes** | **Yes** |
-| Language Server           | No      | **Yes** |
-| Auto-complete             | No      | **Yes** |
-| Diagnostics               | No      | **Yes** |
-| Type Checking             | No      | **Yes** |
-| Asset Reference Checking  | No      | **Yes** |
-| Automatic Modernization   | No      | **Yes** |
-| Extra Utilities           | No      | **Yes** |
+| Feature                      | Lite    | Full    |
+| ---------------------------- | ------- | ------- |
+| Syntax Highlighting          | **Yes** | **Yes** |
+| JSON file completion         | **Yes** | **Yes** |
+| Language Server              | No      | **Yes** |
+| Auto-complete                | No      | **Yes** |
+| Diagnostics                  | No      | **Yes** |
+| Type Checking                | No      | **Yes** |
+| Asset Reference Checking     | No      | **Yes** |
+| Automatic Modernization      | No      | **Yes** |
+| Extra Utilities              | No      | **Yes** |
 
 
 ## Legal

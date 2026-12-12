@@ -1,13 +1,25 @@
 # Unturned Data File LSP + VSCode Extension
 
-![Developed by a Human](https://raw.githubusercontent.com/DanielWillett/unturned-asset-file-vscode/refs/heads/master/Assets/Human_Badge.svg)
+![Developed by a Human](https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Human_Badge.svg)
 
 This repository contains a work-in-progress Language Server for [Unturned Data Files](https://docs.smartlydressedgames.com/en/stable/assets/data-file-format.html).
 
 When finished, it will support syntax highlighting, auto-complete, diagnostics, code actions, and more.
 
 In the mean-time, a 'lite' version of the extension is available for download which only contains syntax highlighting from the [VSCode Marketplace](https://marketplace.visualstudio.com/items?itemName=DanielWillett.unturned-data-file-lite).
-![Syntax Highlighting](https://raw.githubusercontent.com/DanielWillett/unturned-asset-file-vscode/refs/heads/master/Assets/Syntax%20Highlighting.png)
+![Syntax Highlighting](https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/Assets/Syntax%20Highlighting.png)
+
+| Feature                      | Lite    | Full    |
+| ---------------------------- | ------- | ------- |
+| Syntax Highlighting          | **Yes** | **Yes** |
+| JSON file completion         | **Yes** | **Yes** |
+| Language Server              | No      | **Yes** |
+| Auto-complete                | No      | **Yes** |
+| Diagnostics                  | No      | **Yes** |
+| Type Checking                | No      | **Yes** |
+| Asset Reference Checking     | No      | **Yes** |
+| Automatic Modernization      | No      | **Yes** |
+| Extra Utilities              | No      | **Yes** |
 
 ## Technology
 * C#/.NET

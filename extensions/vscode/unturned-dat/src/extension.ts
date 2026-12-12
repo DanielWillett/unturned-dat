@@ -94,7 +94,7 @@ export async function activate(context: ExtensionContext): Promise<void>
     registrations.push(output);
 
     output.info("Unturned Data File (Full) by DanielWillett loading...");
-    output.info("Repository: https://github.com/DanielWillett/unturned-asset-file-vscode");
+    output.info("Repository: https://github.com/DanielWillett/unturned-dat");
     output.info("Licensed under the GPL-3.0-or-later.");
 
     const isWindows = process.platform === "win32";
