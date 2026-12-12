@@ -8,11 +8,13 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    defaults:
+      run:
+        working-directory: ./extensions/vscode/unturned-dat-lite
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: cd extensions/vscode/unturned-dat-lite
       - run: npm ci
       - run: npx @vscode/vsce publish --oidc
