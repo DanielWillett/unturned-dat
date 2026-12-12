@@ -1,6 +1,15 @@
 name: Publish VS Code Lite
 on:
-  workflow_dispatch: { }
+  workflow_dispatch:
+    inputs:
+      updated_package_json:
+        description: 'Checklist: Updated package.json version?'
+        required: true
+        type: boolean
+      updated_changelog_md:
+        description: 'Checklist: Updated CHANGELOG.md and date?'
+        required: true
+        type: boolean
 
 jobs:
   publish:

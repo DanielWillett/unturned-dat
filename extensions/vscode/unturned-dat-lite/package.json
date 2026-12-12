@@ -4,7 +4,7 @@
     "description": "Syntax highlighting for Unturned's .dat/.asset file extension, supporting the v1 and v2 formats. The 'lite' version does not include a language server.",
     "author": "DanielWillett",
     "publisher": "DanielWillett",
-    "version": "1.1.0",
+    "version": "1.0.1",
     "icon": "resources/icon.png",
     "pricing": "Free",
     "keywords":

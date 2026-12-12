@@ -3,7 +3,7 @@
 All notable changes to the **Unturned Dat (Lite)** extension will be documented in this file.
 
 
-## [1.1.0] - 2026-12-12
+## [1.0.1] - 2026-12-12
 
 ### Added
 
