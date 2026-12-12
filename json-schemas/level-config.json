@@ -18,7 +18,8 @@
             "default": {
                 "GUID": "00000000-0000-0000-0000-000000000000"
             },
-            "required": [ "GUID" ]
+            "required": [ "GUID" ],
+            "additionalProperties": false
         },
         "ArenaLoadoutArray": {
             "type": "array",
@@ -40,12 +41,27 @@
                         "default": 0
                     }
                 },
-                "default": { "Table_ID": 0, "Amount": 0 }
+                "required": [ "Table_ID", "Amount" ],
+                "default": { "Table_ID": 0, "Amount": 0 },
+                "additionalProperties": false
             },
             "default": [ ]
         }
     },
     "properties": {
+        "$schema": {
+            "anyOf": [
+                {
+                    "const": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json",
+                    "title": "Level Configuration"
+                },
+                {
+                    "type": "string",
+                    "format": "uri"
+                }
+            ],
+            "description": "JSON schema to use for this document."
+        },
         "Creators": {
             "type": "array",
             "items": {
@@ -102,7 +118,8 @@
         },
         "Feedback": {
             "type": "string",
-            "pattern": "uri",
+            "format": "uri",
+            "pattern": "^https://",
             "description": "Link to a forum for discussion and bug reports ",
             "default": "https://steamcommunity.com/sharedfiles/filedetails/discussions/[mod_id]"
         },
@@ -191,6 +208,7 @@
             "default": true
         },
         "Use_Legacy_Water": {
+            "type": "boolean",
             "description": "Whether or not to use the legacy water system which creates a water plane at the set water height. New maps should use water volumes instead.",
             "default": true
         },
@@ -242,6 +260,10 @@
         },
         "Weather_Override": {
             "anyOf": [
+                {
+                    "const": "None",
+                    "title": "Default behavior."
+                },
                 {
                     "const": "Rain",
                     "title": "Locks the weather type to always raining."
@@ -400,7 +422,7 @@
             "default": [ ]
         }
     },
-    "additionalProperties": false,
+    "unevaluatedProperties": false,
     "allOf": [
         {
             "anyOf": [
@@ -417,9 +439,7 @@
                 },
                 {
                     "properties": {
-                        "Use_Legacy_Water": {
-                            "const": false
-                        }
+                        "Use_Legacy_Water": { }
                     }
                 }
             ]
@@ -440,19 +460,23 @@
                             "description": "The size of the texture to use for level batching.",
                             "default": 128
                         }
-                    }
+                    },
+                    "required": [ "Batching_Version" ]
                 },
                 {
                     "properties": {
                         "Batching_Version": {
-                            "const": 1,
-                            "title": "Disable Level Batching"
+                            "anyOf": [
+                                {
+                                    "const": 1,
+                                    "title": "Disable Level Batching"
+                                },
+                                {
+                                    "const": 2,
+                                    "title": "Enable Level Batching (v2)"
+                                }
+                            ]
                         }
-                    }
-                },
-                {
-                    "properties": {
-                        "Batching_Version": { }
                     }
                 }
             ]
