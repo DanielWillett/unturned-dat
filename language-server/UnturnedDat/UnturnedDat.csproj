@@ -1,10 +1,23 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <UsingTask AssemblyFile="../MSBuildTasks/bin/DanielWillett.UnturnedDat.MSBuildTasks.dll" TaskName="UnturnedDat.MSBuildTasks.MergeAssetSpecTask" />
+  <UsingTask AssemblyFile="../MSBuildTasks/bin/DanielWillett.UnturnedDat.MSBuildTasks.dll" TaskName="UnturnedDat.MSBuildTasks.WriteModeConfigSchema" />
 
   <Target Name="MergeAssetSpecFiles" BeforeTargets="BeforeBuild;DispatchToInnerBuilds" Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''" Inputs="../../live-schemas/**" Outputs="../../live-schemas/asset-spec.g.bin">
 
     <MergeAssetSpecTask Folder="../../live-schemas" OutputFile="../../live-schemas/asset-spec.g.bin" Blacklist="Asset Spec Schema.json" />
+
+  </Target>
+
+  <Target Name="BuildJsonSchemas" BeforeTargets="BeforeBuild;DispatchToInnerBuilds" Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''" Inputs="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json" Outputs="../../json-schemas/mode-config-override.json">
+
+    <WriteModeConfigSchema
+      InputFile="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json"
+      OutputFile="../../json-schemas/mode-config-override.json"
+      Name="Mode Config Override"
+      Description="Includes all keys for mode override config."
+      Id="https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/mode-config-override.json"
+      />
 
   </Target>
 

@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft-07/schema",
-    "$id": "https://github.com/DanielWillett/unturned-asset-file-vscode/tree/master/Asset%20Spec/Asset%20Spec%20Schema.json",
+    "$id": "https://github.com/DanielWillett/unturned-dat/tree/master/live-schemas/Asset%20Spec%20Schema.json",
     "title": "Asset Property Specification",
     "description": "Defines what properties are available in asset files.",
     "type": "object",

@@ -1,0 +1,461 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/level-config.json",
+    "title": "Level Configuration",
+    "description": "Describes the Unturned Level config file.",
+    "type": "object",
+    "$defs": {
+        "AssetReference": {
+            "type": "object",
+            "properties": { 
+                "GUID": {
+                    "type": "string",
+                    "pattern": "[0-9a-fA-F]{8}(?:-{0,1}[0-9a-fA-F]{4}){3}-{0,1}[0-9a-fA-F]{12}",
+                    "description": "The GUID of this asset.",
+                    "default": "00000000-0000-0000-0000-000000000000"
+                }
+            },
+            "default": {
+                "GUID": "00000000-0000-0000-0000-000000000000"
+            },
+            "required": [ "GUID" ]
+        },
+        "ArenaLoadoutArray": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "Table_ID": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 65535,
+                        "description": "ID of a spawn table to resolve items from.",
+                        "default": 0
+                    },
+                    "Amount": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 255,
+                        "description": "Number of items to spawn.",
+                        "default": 0
+                    }
+                },
+                "default": { "Table_ID": 0, "Amount": 0 }
+            },
+            "default": [ ]
+        }
+    },
+    "properties": {
+        "Creators": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "minLength": 1
+            },
+            "description": "List of names to show in the 'Creators' section of the credits.",
+            "default": [ ]
+        },
+        "Collaborators": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "minLength": 1
+            },
+            "description": "List of names to show in the 'Collaborators' section of the credits.",
+            "default": [ ]
+        },
+        "Thanks": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "minLength": 1
+            },
+            "description": "List of names to show in the 'Thanks' section of the credits.",
+            "default": [ ]
+        },
+        "CustomCredits": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+            },
+            "description": "Custom set of sections to show in the credits. Section headers can be read from localization.",
+            "default": { }
+        },
+        "Item": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999,
+            "description": "Economy itemdefid to feature on map screens. Use \"Associated_Stockpile_Items\" instead.",
+            "default": 0,
+            "deprecated": true
+        },
+        "Associated_Stockpile_Items": {
+            "type": "array",
+            "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999999
+            },
+            "description": "Economy itemdefids to feature on map screens. One is chosen at random each time the map is shown. Used by curated maps to link their items which have payment splits.",
+            "default": [ ]
+        },
+        "Feedback": {
+            "type": "string",
+            "pattern": "uri",
+            "description": "Link to a forum for discussion and bug reports ",
+            "default": "https://steamcommunity.com/sharedfiles/filedetails/discussions/[mod_id]"
+        },
+        "Asset": {
+            "$ref": "#/$defs/AssetReference",
+            "description": "A reference to the LevelAsset containing more gameplay options for this map."
+        },
+        "Trains": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "VehicleID": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535,
+                        "description": "The legacy ID of the train vehicle.",
+                        "default": 0
+                    },
+                    "RoadIndex": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 65535,
+                        "description": "The index of the road this train will drive on.",
+                        "default": 0
+                    },
+                    "Min_Spawn_Placement": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "The minimum percentage [0-1] of the way along the road where the vehicle can spawn.",
+                        "default": 0.1
+                    },
+                    "Max_Spawn_Placement": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1,
+                        "description": "The maximum percentage [0-1] of the way along the road where the vehicle can spawn.",
+                        "default": 0.9
+                    }
+                },
+                "default": {
+                    "VehicleID": 0,
+                    "RoadIndex": 0,
+                    "Min_Spawn_Placement": 0.1,
+                    "Max_Spawn_Placement": 0.9
+                },
+                "required": [ "VehicleID", "RoadIndex" ]
+            },
+            "description": "List of trains that spawn on this map.",
+            "default": [ ]
+        },
+        "Mode_Config_Overrides": {
+            "$ref": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/mode-config-override.json",
+            "description": "Overrides for server config values for all difficulties.",
+            "default": { }
+        },
+        "EasyDifficulty_Config_Overrides": {
+            "$ref": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/mode-config-override.json",
+            "description": "Overrides for server config values used during easy difficulty.",
+            "default": { }
+        },
+        "NormalDifficulty_Config_Overrides": {
+            "$ref": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/mode-config-override.json",
+            "description": "Overrides for server config values used during normal difficulty.",
+            "default": { }
+        },
+        "HardDifficulty_Config_Overrides": {
+            "$ref": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/mode-config-override.json",
+            "description": "Overrides for server config values used during hard difficulty.",
+            "default": { }
+        },
+        "Terrain_Snow_Sparkle": {
+            "type": "boolean",
+            "description": "Whether or not to show a sparkle effect on snowy terrain when it's snowing.",
+            "default": false
+        },
+        "Use_Legacy_Clip_Borders": {
+            "type": "boolean",
+            "description": "Whether or not to create the legacy collider boxes at the world borders. Also prevents building outside the world borders. New maps should use player clip volumes instead.",
+            "default": true
+        },
+        "Use_Legacy_Ground": {
+            "type": "boolean",
+            "description": "Whether or not to read terrain from the legacy format and create terrain based on the map size. New maps should use landscape tiles instead.",
+            "default": true
+        },
+        "Use_Legacy_Water": {
+            "description": "Whether or not to use the legacy water system which creates a water plane at the set water height. New maps should use water volumes instead.",
+            "default": true
+        },
+        "Use_Vanilla_Bubbles": {
+            "type": "boolean",
+            "description": "Whether or not to spawn bubbles around the player while swimming underwater.",
+            "default": true
+        },
+        "Use_Underground_Whitelist": {
+            "type": "boolean",
+            "description": "Whether or not to teleport players to the surface when they clip underground. Use underground whitelist volumes to allow players to be underground in a specific area.",
+            "default": false
+        },
+        "Use_Legacy_Snow_Height": {
+            "type": "boolean",
+            "description": "Whether or not to show snowy weather once the player passes a certain height.",
+            "default": true
+        },
+        "Use_Legacy_Fog_Height": {
+            "type": "boolean",
+            "description": "Should default terrain height be used for fog falloff? If false, devkit landscape tile limits are used instead. No longer used.",
+            "default": false,
+            "deprecated": true
+        },
+        "Use_Legacy_Oxygen_Height": {
+            "type": "boolean",
+            "description": "Enables the default vanilla oxygen falloff above a certain height. The alternative is to use oxygen volumes.",
+            "default": true
+        },
+        "Use_Rain_Volumes": {
+            "type": "boolean",
+            "description": "Whether or not the rain flag in ambiance volume be used.",
+            "default": false
+        },
+        "Use_Snow_Volumes": {
+            "type": "boolean",
+            "description": "Whether or not the snow flag in ambiance volume be used.",
+            "default": false
+        },
+        "Is_Aurora_Borealis_Visible": {
+            "type": "boolean",
+            "description": "Whether or not the Aurora Borealis ('northern lights') are enabled.",
+            "default": false
+        },
+        "Snow_Affects_Temperature": {
+            "type": "boolean",
+            "description": "Whether or not snowy weather inflicts cold damage.",
+            "default": true
+        },
+        "Weather_Override": {
+            "anyOf": [
+                {
+                    "const": "Rain",
+                    "title": "Locks the weather type to always raining."
+                },
+                {
+                    "const": "Snow",
+                    "title": "Locks the weather type to always snowing."
+                }
+            ],
+            "description": "Locks the weather type to a constant rain or snow.",
+            "default": "None"
+        },
+        "Has_Atmosphere": {
+            "type": "boolean",
+            "description": "Whether or not stars are visible. No longer used.",
+            "default": true,
+            "deprecated": true
+        },
+        "Allow_Crafting": {
+            "type": "boolean",
+            "description": "Whether or not the crafting tab can be accessed.",
+            "default": true
+        },
+        "Allow_Skills": {
+            "type": "boolean",
+            "description": "Whether or not the skills tab can be accessed.",
+            "default": true
+        },
+        "Allow_Information": {
+            "type": "boolean",
+            "description": "Whether or not the information tab can be accessed.",
+            "default": true
+        },
+        "Allow_Holiday_Redirects": {
+            "type": "boolean",
+            "description": "Whether certain assets like objects, trees and landscapes should load alternative versions during holiday events.",
+            "default": false
+        },
+        "Has_Global_Electricity": {
+            "type": "boolean",
+            "description": "When true, electrical barricades and objects don't need to be powered. All barricades and objects will have power by default.",
+            "default": false
+        },
+        "Gravity": {
+            "type": "number",
+            "description": "Global acceleration of gravity.",
+            "default": -9.81
+        },
+        "Blimp_Altitude": {
+            "type": "number",
+            "description": "Ideal hover height for blimps.",
+            "default": 150
+        },
+        "Max_Walkable_Slope": {
+            "type": "number",
+            "description": "The steepest possible angle players can walk up in degrees.",
+            "default": 59,
+            "exclusiveMinimum": 0,
+            "maximum": 90
+        },
+        "Prevent_Building_Near_Spawnpoint_Radius": {
+            "type": "number",
+            "description": "The closest distance players can build to spawn points in meters.",
+            "default": 16,
+            "minimum": 0
+        },
+        "Category": {
+            "type": "string",
+            "enum": [ "Official", "Curated", "Workshop", "Misc", "All", "Editable" ],
+            "description": "Which category this map is displayed in within the singleplayer menu. No longer used.",
+            "default": "Misc",
+            "deprecated": true
+        },
+        "PlayerUI_HealthVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's health is visible on their HUD.",
+            "default": true
+        },
+        "PlayerUI_FoodVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's food is visible on their HUD.",
+            "default": true
+        },
+        "PlayerUI_WaterVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's water is visible on their HUD.",
+            "default": true
+        },
+        "PlayerUI_VirusVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's infection level is visible on their HUD.",
+            "default": true
+        },
+        "PlayerUI_StaminaVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's stamina is visible on their HUD.",
+            "default": true
+        },
+        "PlayerUI_OxygenVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's oxygen is visible on their HUD.",
+            "default": true
+        },
+        "PlayerUI_GunVisible": {
+            "type": "boolean",
+            "description": "Whether or not the player's gun status (ammo, firemode, etc.) is visible on their HUD.",
+            "default": true
+        },
+        "Version": {
+            "type": "string",
+            "pattern": "^(?:(?:2[0-5][0-5])|(?:[0-1]{0,1}[0-9]{1,2}))\\.(?:(?:2[0-5][0-5])|(?:[0-1]{0,1}[0-9]{1,2}))\\.(?:(?:2[0-5][0-5])|(?:[0-1]{0,1}[0-9]{1,2}))\\.(?:(?:2[0-5][0-5])|(?:[0-1]{0,1}[0-9]{1,2}))$",
+            "description": "The current version number of the map. Should be in the format: \"###.###.###.###\" with no individual number exceeding 255. Map version numbers should begin with 3, since the map is made for Unturned 3.",
+            "default": "3.0.0.0"
+        },
+        "Tips": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The number of tips defined in the localization file.",
+            "default": 0
+        },
+        "Batching_Version": {
+            "description": "The version of level batching to use.",
+            "default": 0
+        },
+        "Enable_Clutter_Option": {
+            "type": "boolean",
+            "description": "Whether or not the 'Load Clutter' option takes effect on this map.",
+            "default": false
+        },
+        "Enable_Static_Volumes": {
+            "type": "boolean",
+            "description": "Enables performance optimizations for volume overlap checks with players, which can cause issues with volumes spawned using unity components.",
+            "default": false
+        },
+        "Use_Arena_Compactor": {
+            "type": "boolean",
+            "description": "Whether or not to use an arena circle to move players to the center of the map. Only applies on 'Arena' maps.",
+            "default": true
+        },
+        "Arena_Loadouts": {
+            "$ref": "#/$defs/ArenaLoadoutArray",
+            "description": "List of items to spawn players with when the arena starts. Only applies on 'Arena' maps.",
+        },
+        "Spawn_Loadouts": {
+            "$ref": "#/$defs/ArenaLoadoutArray",
+            "description": "List of items to spawn players with in any mode."
+        },
+        "RequiredWorkshopFileIds": {
+            "type": [ "array", "null" ],
+            "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 18446744073709551615
+            },
+            "description": "List of mod IDs that are required to open this map. Prevents players from playing or editing the map when the mods aren't installed or are disabled.",
+            "default": [ ]
+        }
+    },
+    "additionalProperties": false,
+    "allOf": [
+        {
+            "anyOf": [
+                {
+                    "properties": {
+                        "Use_Legacy_Water": {
+                            "const": true
+                        },
+                        "Allow_Underwater_Features": {
+                            "type": "boolean",
+                            "description": "Whether or not to bake navigation underwater. Only applies to the legacy water."
+                        }
+                    }
+                },
+                {
+                    "properties": {
+                        "Use_Legacy_Water": {
+                            "const": false
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "anyOf": [
+                {
+                    "properties": {
+                        "Batching_Version": {
+                            "const": 2,
+                            "title": "Enable Level Batching (v2)"
+                        },
+                        "Batching_Max_Texture_Size": {
+                            "type": "integer",
+                            "minimum": 4,
+                            "maximum": 4096,
+                            "enum": [ 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096 ],
+                            "description": "The size of the texture to use for level batching.",
+                            "default": 128
+                        },
+                    }
+                },
+                {
+                    "properties": {
+                        "Batching_Version": {
+                            "const": 1,
+                            "title": "Disable Level Batching"
+                        }
+                    }
+                },
+                {
+                    "properties": {
+                        "Batching_Version": { }
+                    }
+                }
+            ]
+        }
+    ]
+}

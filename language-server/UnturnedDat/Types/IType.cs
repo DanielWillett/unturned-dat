@@ -152,6 +152,21 @@ public interface IAutoCompleteProviderType : IType
     IAutoCompleteProvider? AutoCompleteProvider { get; }
 }
 
+/// <summary>
+/// A type that contains functionality to create source nodes out of a value.
+/// </summary>
+public interface ISourceWritableType<T> : IType<T>
+    where T : IEquatable<T>
+{
+    /// <summary>
+    /// Creates a value node for this type.
+    /// </summary>
+    /// <param name="value">The value to create a node for.</param>
+    /// <param name="defaultNodeProperties">Placeholder value for the node properties passed into nodes.</param>
+    /// <param name="format">Specifies how the returned node should be used.</param>
+    IAnyValueSourceNode? CreateValueNode(T value, in AnySourceNodeProperties defaultNodeProperties, out SourceNodeWritableFormat format);
+}
+
 public interface ITypeVisitor
 {
     /// <typeparam name="TValue">The types of values that are parsed from this type.</typeparam>
