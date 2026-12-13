@@ -23797,7 +23797,7 @@ async function activate(context) {
   output = import_vscode5.window.createOutputChannel("unturned-dat", { log: true });
   registrations.push(output);
   output.info("Unturned Data File (Full) by DanielWillett loading...");
-  output.info("Repository: https://github.com/DanielWillett/unturned-asset-file-vscode");
+  output.info("Repository: https://github.com/DanielWillett/unturned-dat");
   output.info("Licensed under the GPL-3.0-or-later.");
   const isWindows = process.platform === "win32";
   let dotnetLoc = import_vscode5.workspace.getConfiguration(configSection).get("dotnetLocation");
