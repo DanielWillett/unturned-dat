@@ -375,7 +375,19 @@ public class ListType<TCountType, TElementType>
     {
         get
         {
-            PropertySearchTrimmingBehavior behavior = (_args.Mode & ListMode.Legacy) != 0 ? PropertySearchTrimmingBehavior.CreatesOtherPropertiesInSameFileAtSameLevel : PropertySearchTrimmingBehavior.ExactPropertyOnly;
+            PropertySearchTrimmingBehavior behavior;
+            if ((_args.Mode & ListMode.Legacy) != 0)
+            {
+                if (_args.ElementContext != SpecPropertyContext.Unspecified)
+                    return PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles;
+
+                behavior = PropertySearchTrimmingBehavior.CreatesOtherPropertiesInSameFileAtSameLevel;
+            }
+            else
+            {
+                behavior = PropertySearchTrimmingBehavior.ExactPropertyOnly;
+            }
+
             return (PropertySearchTrimmingBehavior)Math.Max((int)behavior, (int)_subType.TrimmingBehavior);
         }
     }

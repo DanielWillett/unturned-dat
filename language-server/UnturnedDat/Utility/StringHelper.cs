@@ -1,14 +1,13 @@
 ﻿using System;
-using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Text;
-using UnturnedDat.Data.Project;
 
 namespace UnturnedDat.Data.Utility;
 
-internal static class StringHelper
+public static class StringHelper
 {
 #if !NET7_0_OR_GREATER
     private static readonly char[] Digits = [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ];
@@ -134,6 +133,60 @@ internal static class StringHelper
             _ => 0
         };
     }
+
+    /// <summary>
+    /// Appends a <paramref name="character"/> to the front and end of some <paramref name="text"/>.
+    /// </summary>
+    public static string Wrap(ReadOnlySpan<char> text, char character) => Wrap(text, character, character);
+
+
+#pragma warning disable CS8500 // This takes the address of, gets the size of, or declares a pointer to a managed type
+
+    /// <summary>
+    /// Appends characters to the <paramref name="front"/> and <paramref name="back"/> of some <paramref name="text"/>.
+    /// </summary>
+    public static unsafe string Wrap(ReadOnlySpan<char> text, char front, char back)
+    {
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
+        WrapState state;
+        state.Text = &text;
+        state.Front = front;
+        state.Back = back;
+        return string.Create(text.Length + 2, state, static (span, state) =>
+        {
+            span[0] = state.Front;
+            state.Text->CopyTo(span[1..]);
+            span[^1] = state.Back;
+        });
+#else
+        if (text.Length <= 512)
+        {
+            Span<char> buffer = stackalloc char[text.Length + 2];
+            buffer[0] = front;
+            text.CopyTo(buffer[1..]);
+            buffer[^1] = back;
+            return buffer.ToString();
+        }
+        else
+        {
+            char[] buffer = new char[text.Length + 2];
+            buffer[0] = front;
+            text.CopyTo(buffer.AsSpan(1));
+            buffer[^1] = back;
+            return new string(buffer, 0, buffer.Length);
+        }
+#endif
+    }
+
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
+    public unsafe struct WrapState
+    {
+        public ReadOnlySpan<char>* Text;
+        public char Front, Back;
+    }
+#endif
+
+#pragma warning restore CS8500
 
     /// <summary>
     /// Unescape text. Any forward slash will evaluate to the following character.
@@ -372,6 +425,11 @@ internal static class StringHelper
         return true;
     }
 
+    public static bool ContainsWhitespaceOrEmpty(string str)
+    {
+        return str.Length == 0 || ContainsWhitespace(str);
+    }
+
     public static bool ContainsWhitespace(string str)
     {
         for (int i = 0; i < str.Length; ++i)
@@ -381,6 +439,11 @@ internal static class StringHelper
         }
 
         return false;
+    }
+
+    public static bool ContainsWhitespaceOrEmpty(ReadOnlySpan<char> str)
+    {
+        return str.IsEmpty || ContainsWhitespace(str);
     }
 
     public static bool ContainsWhitespace(ReadOnlySpan<char> str)
@@ -394,6 +457,11 @@ internal static class StringHelper
         return false;
     }
 
+    public static bool ContainsWhitespaceOrEmpty(StringBuilder sb)
+    {
+        return sb.Length == 0 || ContainsWhitespace(sb);
+    }
+
     public static bool ContainsWhitespace(StringBuilder sb)
     {
         for (int i = 0; i < sb.Length; ++i)
@@ -404,6 +472,167 @@ internal static class StringHelper
 
         return false;
     }
+
+#pragma warning disable CS8500
+
+#if !NET7_0_OR_GREATER
+    // also update below
+    private static readonly char[] DatEscapables = [ '\n', '\t', '\r', '\\', '\"' ];
+    private static readonly char[] DatInvalidCharsInUnescapedString = [ '\n', '\r', '\t' ];
+#endif
+
+    /// <summary>
+    /// Determines whether or not a <paramref name="value"/> needs to be written using quotes in a dat file.
+    /// </summary>
+    /// <param name="value">The string to quote and escape.</param>
+    /// <param name="isKey">Whether or not this value is going to be a key, which have different behavior than values.</param>
+    /// <returns></returns>
+    public static bool DoesDatValueNeedQuotes(ReadOnlySpan<char> value, bool isKey)
+    {
+        // starts with space or quotes
+        if (value.IsEmpty || value[0] == '"' || value.TrimStart().Length != value.Length)
+            return true;
+
+        // needs a character to be escaped or removed (\r)
+#if NET7_0_OR_GREATER
+        ReadOnlySpan<char> invalidChars = ['\n', '\r', '\t'];
+        int invalidCharIndex = value.IndexOfAny(invalidChars);
+#else
+        int invalidCharIndex = value.IndexOfAny(DatInvalidCharsInUnescapedString);
+#endif
+        if (invalidCharIndex >= 0)
+            return true;
+
+        return isKey && ContainsWhitespaceOrEmpty(value);
+    }
+
+    /// <summary>
+    /// If an input Creates a quoted string from a raw value, performing any necessary escaping.
+    /// </summary>
+    /// <param name="input">The string to quote and escape.</param>
+    /// <param name="isKey">Whether or not this value is going to be a key, which have different behavior than values.</param>
+    /// <returns>The quoted and escaped string, if needed, otherwise a reference to the original <paramref name="input"/> string.</returns>
+    public static string CreateQuotedDatValueIfNeeded(string input, bool isKey)
+    {
+        return DoesDatValueNeedQuotes(input, isKey) ? CreateQuotedDatValue(input) : input;
+    }
+
+    /// <summary>
+    /// Creates a quoted string from a raw value, performing any necessary escaping.
+    /// </summary>
+    /// <param name="input">The string to quote and escape.</param>
+    /// <returns>The quoted and escaped string.</returns>
+    public static unsafe string CreateQuotedDatValue(ReadOnlySpan<char> input)
+    {
+#if NET7_0_OR_GREATER
+        ReadOnlySpan<char> escapables = [ '\n', '\t', '\r', '\\', '\"' ];
+#else
+        ReadOnlySpan<char> escapables = DatEscapables.AsSpan();
+#endif
+
+        int escapableIndex = input.IndexOfAny(escapables);
+        if (escapableIndex == -1)
+        {
+            return Wrap(input, '"');
+        }
+
+        int escapeSequenceCount = 1;
+        int resets = 0;
+        if (input[escapableIndex] == '\r')
+        {
+            escapeSequenceCount = 0;
+            resets = 1;
+        }
+        while (true)
+        {
+            int nextIndex = input.Slice(escapableIndex + 1).IndexOfAny(escapables);
+            if (nextIndex < 0)
+                break;
+
+            nextIndex += escapableIndex + 1;
+            if (input[nextIndex] == '\r')
+                ++resets;
+            else
+                ++escapeSequenceCount;
+            escapableIndex = nextIndex;
+        }
+
+        int length = escapeSequenceCount + input.Length + 2 - resets;
+
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
+        CreateQuotedDatValueState state;
+        state.Text = &input;
+        state.Escapables = &escapables;
+
+        return string.Create(length, state, static (span, state) =>
+        {
+            CoreEscape(span, *state.Text, *state.Escapables);
+        });
+#else
+        if (length <= 512)
+        {
+            Span<char> buffer = stackalloc char[length];
+            CoreEscape(buffer, input, escapables);
+            return buffer.ToString();
+        }
+        else
+        {
+            char[] buffer = new char[length];
+            CoreEscape(buffer.AsSpan(), input, escapables);
+            return new string(buffer, 0, length);
+        }
+#endif
+
+        static void CoreEscape(Span<char> output, ReadOnlySpan<char> input, ReadOnlySpan<char> escapables)
+        {
+            output[0] = '"';
+
+            int outIndex = 1;
+
+            ReadOnlySpan<char> textLeft = input;
+
+            while (true)
+            {
+                int escapableIndex = textLeft.IndexOfAny(escapables);
+                if (escapableIndex < 0)
+                    break;
+
+                ReadOnlySpan<char> segment = textLeft[..escapableIndex];
+                segment.CopyTo(output[outIndex..]);
+                outIndex += escapableIndex;
+                char escaped = textLeft[escapableIndex];
+                if (escaped != '\r')
+                {
+                    output[outIndex] = '\\';
+                    ++outIndex;
+                    output[outIndex] = escaped switch
+                    {
+                        '\n' => 'n',
+                        '\t' => 't',
+                        _ => escaped
+                    };
+                    ++outIndex;
+                }
+
+                textLeft = textLeft.Slice(escapableIndex + 1);
+            }
+
+            textLeft.CopyTo(output[outIndex..]);
+            Debug.Assert(outIndex + textLeft.Length == output.Length - 1);
+
+            output[^1] = '"';
+        }
+    }
+
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
+    private unsafe struct CreateQuotedDatValueState
+    {
+        public ReadOnlySpan<char>* Text;
+        public ReadOnlySpan<char>* Escapables;
+    }
+#endif
+
+#pragma warning restore CS8500
 
     /// <summary>
     /// Counts the digits in a <see cref="sbyte"/>.

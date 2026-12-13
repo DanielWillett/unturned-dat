@@ -21,7 +21,7 @@ partial class SpecificationFileReader
 
     public IType? GetOrReadType(IDatSpecificationObject owner, QualifiedType typeName, bool needsSecondPass)
     {
-        if (owner.Owner.TryGetType(typeName, out DatType? type) || _allTypeBuilder.TryGetValue(typeName, out type))
+        if (owner.Owner.TryGetType(typeName, out DatType? type) || (_allTypeBuilder != null && _allTypeBuilder.TryGetValue(typeName, out type)))
         {
             if (!_isFullyRead && needsSecondPass)
             {

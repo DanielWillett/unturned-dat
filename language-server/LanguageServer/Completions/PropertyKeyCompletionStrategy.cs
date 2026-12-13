@@ -218,7 +218,7 @@ internal sealed class PropertyKeyCompletionStrategy(
             }
             else
             {
-                text = s.Key.Any(char.IsWhiteSpace) ? $"\"{s.Key}\"" : s.Key;
+                text = StringHelper.CreateQuotedDatValueIfNeeded(s.Key, isKey: true);
                 replaceRange = s.PropertyRange.ToRange();
 
                 if (SupportsInsertReplace)
@@ -239,7 +239,7 @@ internal sealed class PropertyKeyCompletionStrategy(
         else
         {
             replaceRange = new Range(s.Context.Position.Line - 1, s.Context.Position.Character - 1, s.Context.Position.Line - 1, s.Context.Position.Character - 1);
-            text = s.Key.Any(char.IsWhiteSpace) ? $"\"{s.Key}\"" : s.Key;
+            text = StringHelper.CreateQuotedDatValueIfNeeded(s.Key, isKey: true);
             edit = new TextEdit { NewText = text, Range = replaceRange };
         }
 

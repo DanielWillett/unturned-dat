@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -74,6 +76,11 @@ public sealed class Orderfile : DatFileType
         HashSet<QualifiedType> processed = [ TypeName ];
 
         foreach (DatFileType type in database.FileTypes.Values.OrderByDescending(x => x is not DatAssetFileType))
+        {
+            AddDatFileType(database, type, properties, processed, ref firstCustomTypeIndex);
+        }
+
+        foreach (DatType type in database.AllTypes.Values)
         {
             AddDatFileType(database, type, properties, processed, ref firstCustomTypeIndex);
         }
@@ -173,6 +180,11 @@ public sealed class Orderfile : DatFileType
                 return true;
             }
 
+            if (property.Type.TrimmingBehavior >= PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+            {
+                return true;
+            }
+
             if (property.Type is IReferencingType refType && refType.ReferencedTypes.Any(x => x is DatType dt && TypeHasLocalizationProperties(dt)))
             {
                 return true;
@@ -183,19 +195,15 @@ public sealed class Orderfile : DatFileType
     }
 }
 
-internal sealed class OrderfileListElementType : BaseType<string, OrderfileListElementType>, ITypeParser<string>
+internal sealed class OrderfileListElementType :
+    BaseType<string, OrderfileListElementType>,
+    ITypeParser<string>,
+    IAutoCompleteProviderType,
+    IValueAutoCompleteProvider
 {
     private readonly IAssetSpecDatabase _database;
     private readonly DatType _type;
     private readonly bool _isLocalization;
-
-    private ImmutableArray<DatProperty> RelevantProperties => _isLocalization
-        ? _type is IDatTypeWithLocalizationProperties lcl ? lcl.LocalizationProperties : ImmutableArray<DatProperty>.Empty
-        : _type is DatTypeWithProperties props ? props.Properties : ImmutableArray<DatProperty>.Empty;
-
-    private ImmutableArray<DatProperty>.Builder? RelevantPropertiesFallback => _isLocalization
-        ? _type is IDatTypeWithLocalizationProperties lcl ? lcl.LocalizationPropertiesBuilder : null
-        : _type is DatTypeWithProperties props ? props.PropertiesBuilder : null;
 
     /// <inheritdoc />
     public override string Id => "UnturnedDat.Data.Types.OrderfileListElementType, DanielWillett.UnturnedDat";
@@ -268,12 +276,6 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
             {
                 property = FindProperty(
                     baseType,
-                    _isLocalization
-                        ? baseType is IDatTypeWithLocalizationProperties lcl ? lcl.LocalizationProperties : ImmutableArray<DatProperty>.Empty
-                        : baseType.Properties,
-                    _isLocalization
-                        ? baseType is IDatTypeWithLocalizationProperties lcl2 ? lcl2.LocalizationPropertiesBuilder : null
-                        : baseType.PropertiesBuilder,
                     in pRef
                 );
             }
@@ -303,7 +305,7 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
         {
             strValue = StringHelper.Unescape(strValue);
             PropertyReference propRef = new PropertyReference(SpecPropertyContext.Unspecified, null, strValue);
-            property = FindProperty(_type, RelevantProperties, RelevantPropertiesFallback, in propRef);
+            property = FindProperty(_type, in propRef);
         }
 
         if (property == null)
@@ -318,7 +320,74 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
         return true;
     }
 
-    private static DatProperty? FindProperty(DatType type, ImmutableArray<DatProperty> properties, ImmutableArray<DatProperty>.Builder? fallbackProperties, in PropertyReference propertyReference)
+    private DatProperty? FindProperty(DatType type, in PropertyReference propRef)
+    {
+        ImmutableArray<DatProperty> properties;
+        ImmutableArray<DatProperty>.Builder? fallback;
+        if (_isLocalization)
+        {
+            if (type is IDatTypeWithLocalizationProperties lcl)
+            {
+                properties = lcl.LocalizationProperties;
+                fallback = lcl.LocalizationPropertiesBuilder;
+            }
+            else
+            {
+                properties = ImmutableArray<DatProperty>.Empty;
+                fallback = null;
+            }
+        }
+        else
+        {
+            if (type is DatTypeWithProperties props)
+            {
+                properties = props.Properties;
+                fallback = props.PropertiesBuilder;
+            }
+            else
+            {
+                properties = ImmutableArray<DatProperty>.Empty;
+                fallback = null;
+            }
+        }
+        
+        DatProperty? p = FindProperty(type, properties, fallback, in propRef, isAlt: false);
+        if (p != null)
+            return p;
+
+        if (_isLocalization)
+        {
+            if (type is DatTypeWithProperties props)
+            {
+                properties = props.Properties;
+                fallback = props.PropertiesBuilder;
+            }
+            else
+            {
+                properties = ImmutableArray<DatProperty>.Empty;
+                fallback = null;
+            }
+        }
+        else
+        {
+            if (type is IDatTypeWithLocalizationProperties lcl)
+            {
+                properties = lcl.LocalizationProperties;
+                fallback = lcl.LocalizationPropertiesBuilder;
+            }
+            else
+            {
+                properties = ImmutableArray<DatProperty>.Empty;
+                fallback = null;
+            }
+        }
+
+        return FindProperty(type, properties, fallback, in propRef, isAlt: true);
+    }
+
+    private static DatProperty? FindProperty(
+        DatType type, ImmutableArray<DatProperty> properties, ImmutableArray<DatProperty>.Builder? fallbackProperties, in PropertyReference propertyReference, bool isAlt
+    )
     {
         if (propertyReference.TypeName != null && !type.TypeName.Equals(propertyReference.TypeName))
         {
@@ -328,6 +397,9 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
         string propName = propertyReference.PropertyName;
         foreach (DatProperty property in properties)
         {
+            if (isAlt && property.Type.TrimmingBehavior < PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+                continue;
+
             if (property.Key.Equals(propName, StringComparison.OrdinalIgnoreCase))
                 return property;
         }
@@ -336,6 +408,9 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
         {
             foreach (DatProperty property in fallbackProperties)
             {
+                if (isAlt && property.Type.TrimmingBehavior < PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+                    continue;
+
                 if (property.Key.Equals(propName, StringComparison.OrdinalIgnoreCase))
                     return property;
             }
@@ -359,5 +434,210 @@ internal sealed class OrderfileListElementType : BaseType<string, OrderfileListE
     public void WriteValueToJson(Utf8JsonWriter writer, string value, IType<string> valueType, JsonSerializerOptions options)
     {
         TypeParsers.String.WriteValueToJson(writer, value, valueType, options);
+    }
+
+    IAutoCompleteProvider IAutoCompleteProviderType.AutoCompleteProvider => this;
+
+    void IValueAutoCompleteProvider.GetValueAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        ISourceNode? valueNode,
+        IParentSourceNode parentNode,
+        int insertIndex,
+        in AutoCompleteContext keyContext)
+    {
+        if (parentNode is not IListSourceNode listNode)
+            return;
+
+        if (parentNode.Parent is not IPropertySourceNode { Key: { Length: > 0 } key } propNode || propNode.Parent != propNode.File)
+            return;
+
+        ReadOnlySpan<char> propName = PropertyReference.TryRemoveContext(key, out SpecPropertyContext propContext);
+        if (propContext is not SpecPropertyContext.Unspecified and not SpecPropertyContext.Property and not SpecPropertyContext.Localization)
+        {
+            return;
+        }
+
+        if (propContext == SpecPropertyContext.Unspecified)
+            propContext = SpecPropertyContext.Property;
+
+        if (!ctx.Services.Database.TryFindType(new QualifiedType(propName, true), out DatType? type))
+        {
+            return;
+        }
+
+        ImmutableArray<ISourceNode> children = listNode.Children;
+
+        ISourceNode? nextNode = insertIndex >= children.Length ? null : children[insertIndex];
+        ISourceNode? prevNode;
+        if (children.IsEmpty)
+            prevNode = null;
+        else if (nextNode == null)
+            prevNode = children[^1];
+        else if (nextNode.ChildIndex > 0)
+            prevNode = children[nextNode.ChildIndex - 1];
+        else
+            prevNode = null;
+
+        if (prevNode is not IValueSourceNode { Value: "_" } && nextNode is not IValueSourceNode { Value: "_" })
+        {
+            results.Add(new AutoCompleteResult("_", AutoCompleteResultType.Value, valueNode, in keyContext)
+            {
+                Flags = AutoCompleteFlags.Keyword,
+                InlineDescription = Resources.AutoComplete_Desc_Orderfile_Underscore_Inline,
+                Description = Resources.AutoComplete_Desc_Orderfile_Underscore,
+                ValueType = this,
+                SortingKey = "00000"
+            });
+        }
+
+        bool sectionHasAnchor = false;
+
+        int prevNodeMetaIndex = prevNode?.ChildIndex ?? -1;
+        int nextNodeMetaIndex = nextNode?.ChildIndex ?? -1;
+
+        if (prevNodeMetaIndex != -1 && prevNodeMetaIndex < children.Length)
+        {
+            loop: for (int i = prevNodeMetaIndex; i >= 0; --i)
+            {
+                switch (children[i])
+                {
+                    case IWhiteSpaceSourceNode:
+                        break loop;
+
+                    case IValueSourceNode { Value: ['@', ..] }:
+                        sectionHasAnchor = true;
+                        break loop;
+                }
+            }
+        }
+        if (!sectionHasAnchor && nextNodeMetaIndex != -1)
+        {
+            loop: for (int i = nextNodeMetaIndex; i < children.Length; ++i)
+            {
+                switch (children[i])
+                {
+                    case IWhiteSpaceSourceNode:
+                        break loop;
+
+                    case IValueSourceNode { Value: ['@', ..] } v:
+                        if (v == valueNode)
+                            continue;
+                        sectionHasAnchor = true;
+                        break loop;
+                }
+            }
+        }
+
+        int maxRarity = 0;
+
+        ReadOnlySpan<char> alreadyTyped = alreadyTypedPortion.Span;
+        if (!sectionHasAnchor)
+        {
+            ReadOnlySpan<char> search = alreadyTyped.IsEmpty || alreadyTyped[0] != '@' ? alreadyTyped : alreadyTyped[1..];
+            for (DatType? t = type.BaseType; t != null; t = t.BaseType)
+            {
+                ImmutableArray<DatProperty> properties = t.GetPropertyArray(propContext);
+                foreach (DatProperty property in properties)
+                {
+                    if (!search.IsEmpty && !property.Key.Contains(search, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+
+                    AutoCompleteResult result;
+                    if (property.Key.Length == 0)
+                    {
+                        result = new AutoCompleteResult("@", AutoCompleteResultType.Value, valueNode, in keyContext)
+                        {
+                            InlineDescription = property.Owner.TypeName.GetTypeName() + " (root)",
+                            Description = string.Format(Resources.AutoComplete_Desc_Orderfile_Anchor, property.Owner.TypeName.GetTypeName(), "[root]")
+                        };
+                    }
+                    else
+                    {
+                        result = new AutoCompleteResult("@" + property.Key, AutoCompleteResultType.Value, valueNode, in keyContext)
+                        {
+                            InlineDescription = property.Owner.TypeName.GetTypeName() + "." + property.Key,
+                            Description = string.Format(Resources.AutoComplete_Desc_Orderfile_Anchor, property.Owner.TypeName.GetTypeName(), property.Key)
+                        };
+                    }
+
+                    result.SortingKey = (property.Rarity + 1).ToString("D5", CultureInfo.InvariantCulture);
+                    maxRarity = Math.Max(maxRarity, property.Rarity + 2);
+                    result.ValueType = this;
+                    result.SearchKey = !alreadyTyped.IsEmpty && alreadyTyped[0] != '@' ? property.Key : null;
+
+                    results.Add(result);
+                }
+            }
+        }
+
+        HashSet<string> containedKeys = new HashSet<string>(
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_0_OR_GREATER || NET472_OR_GREATER
+            listNode.Count
+#endif
+        );
+
+        foreach (ISourceNode child in listNode.Children)
+        {
+            if (child != valueNode && child is IValueSourceNode v && v.Value != "_" && !v.Value.StartsWith('@'))
+            {
+                containedKeys.Add(v.Value);
+            }
+        }
+
+        int maxRarity2 = maxRarity;
+        foreach (DatProperty property in type.GetPropertyArray(propContext))
+        {
+            AddProperty(property, results, alreadyTyped, containedKeys, maxRarity, valueNode, in keyContext);
+            maxRarity2 = Math.Max(maxRarity2, property.Rarity + 1);
+        }
+
+        foreach (DatProperty property in type.GetPropertyArray(
+                     propContext == SpecPropertyContext.Property ? SpecPropertyContext.Localization : SpecPropertyContext.Property
+                ))
+        {
+            if (property.Type.TrimmingBehavior >= PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+            {
+                AddProperty(property, results, alreadyTyped, containedKeys, maxRarity2, valueNode, in keyContext);
+            }
+        }
+    }
+
+    private void AddProperty(
+        DatProperty property,
+        IList<AutoCompleteResult> results,
+        ReadOnlySpan<char> alreadyTyped,
+        HashSet<string> containedKeys,
+        int maxRarity,
+        ISourceNode? valueNode,
+        in AutoCompleteContext keyContext)
+    {
+        if (!alreadyTyped.IsEmpty && !property.Key.Contains(alreadyTyped, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (containedKeys.Contains(property.Key))
+            return;
+
+        string sortingKey = (maxRarity + property.Rarity).ToString("D5", CultureInfo.InvariantCulture);
+
+        AutoCompleteResult result = new AutoCompleteResult(property.Key, AutoCompleteResultType.Value, valueNode, in keyContext)
+        {
+            InlineDescription = property.Type.TryGetConcreteType(out IType? t) ? t.DisplayName : null,
+            Description = (property.MarkdownDescription ?? property.Description)
+                .GetConcreteValueOrDefault(Optional<string>.Null).Value,
+            DescriptionIsMarkdown = property.MarkdownDescription != null,
+            ValueType = this,
+            SortingKey = sortingKey
+        };
+
+        if (property.Key.Length == 0)
+        {
+            result.UnformattedLabel = "[root]";
+            result.SearchKey = "\"\"";
+        }
+
+        results.Add(result);
     }
 }

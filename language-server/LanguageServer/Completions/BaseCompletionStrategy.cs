@@ -57,10 +57,18 @@ internal abstract class BaseCompletionStrategy
             _ => CompletionItemKind.Constant
         };
 
+        AutoCompleteFlags flags = result.Flags;
+
         if (result.ValueType != null)
         {
-            SymbolKind symbolKind = (result.Flags & AutoCompleteFlags.Keyword) != 0 ? SymbolKind.Key : result.ValueType.GetSymbolKind();
+            SymbolKind symbolKind = (flags & AutoCompleteFlags.Keyword) != 0 ? SymbolKind.Key : result.ValueType.GetSymbolKind();
             itemKind = symbolKind.ToCompletionItemKind();
+        }
+
+        string? searchString = result.SearchKey;
+        if ((flags & AutoCompleteFlags.AppendQuoteToSearchString) != 0)
+        {
+            searchString = searchString == null ? $"{result.Text}\"" : $"{searchString}\"";
         }
 
         return new CompletionItem
@@ -87,19 +95,19 @@ internal abstract class BaseCompletionStrategy
                         NewText = result.Text
                     },
             Kind = itemKind,
-            Deprecated = (result.Flags & AutoCompleteFlags.Deprecated) != 0,
-            Tags = (result.Flags & AutoCompleteFlags.Deprecated) != 0 ? Container.From(CompletionItemTag.Deprecated) : null,
+            Deprecated = (flags & AutoCompleteFlags.Deprecated) != 0,
+            Tags = (flags & AutoCompleteFlags.Deprecated) != 0 ? Container.From(CompletionItemTag.Deprecated) : null,
             Documentation = string.IsNullOrEmpty(result.Description) ? null : result.DescriptionIsMarkdown
                                 ? new MarkupContent { Value = result.Description, Kind = MarkupKind.Markdown }
                                 : result.Description,
             SortText = result.SortingKey ?? result.UnformattedLabel,
-            FilterText = result.SearchKey,
+            FilterText = searchString,
             Detail = result.ValueType?.DisplayName,
             LabelDetails = string.IsNullOrEmpty(result.InlineDescription) ? null : new CompletionItemLabelDetails
             {
                 Description = result.InlineDescription
             },
-            Preselect = (result.Flags & AutoCompleteFlags.Preselected) != 0
+            Preselect = (flags & AutoCompleteFlags.Preselected) != 0
         };
     }
 }

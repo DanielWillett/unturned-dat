@@ -7,6 +7,7 @@ using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
+using UnturnedDat.Tests.Assets;
 
 namespace UnturnedDat.Tests;
 
@@ -15,8 +16,41 @@ public class MatchingSwitches
     [Test]
     public void BasicSwitch()
     {
-        PropertyReference pref = PropertyReference.Parse("Uniform_Scale");
-        AssetSpecDatabase offline = AssetSpecDatabase.FromOnline();
+        AssetSpecDatabase db = AssetSpecDatabase.FromOffline();
+
+        DatFileType fileType = DatFileType.CreateFileType(
+            new QualifiedType("SDG.Framework.Foliage.FoliageInfoAsset, Assembly-CSharp", true),
+            true,
+            default,
+            null,
+            null!
+        );
+
+        DatProperty uniformScaleProp = DatProperty.Create(
+            "Uniform_Scale",
+            BooleanType.Instance,
+            fileType,
+            default,
+            SpecPropertyContext.Property
+        );
+        
+
+        DatProperty somethingElseProp = DatProperty.Create(
+            "Something_Else",
+            FlagType.Instance,
+            fileType,
+            default,
+            SpecPropertyContext.Property
+        );
+        
+        DatProperty minScaleProp = DatProperty.Create(
+            "Min_Scale",
+            InconclusiveType<float>.Instance,
+            fileType,
+            default,
+            SpecPropertyContext.Property
+        );
+
         TypeSwitch typeSwitch = new TypeSwitch(
             TypeOfType.Factory,
             ImmutableArray.Create<ISwitchCase<IType>>
@@ -24,7 +58,7 @@ public class MatchingSwitches
                 new ComplexConditionalSwitchCase<IType>(
                     ImmutableArray.Create<IValue<bool>>
                     (
-                        new Condition<bool>(new LocalPropertyReferenceValue(in pref, null!, offline),
+                        new Condition<bool>(new LocalPropertyReferenceValue(PropertyReference.Parse(uniformScaleProp.Key), minScaleProp, uniformScaleProp),
                             Data.Values.Operations.Equal.Instance, true, false)
                     ),
                     JointConditionOperation.Or,
@@ -37,19 +71,13 @@ public class MatchingSwitches
             PropertySearchTrimmingBehavior.ExactPropertyOnly
         );
 
-        DatProperty owner = DatProperty.Create(
-            "Min_Scale",
-            typeSwitch,
-            DatFileType.CreateFileType(
-                new QualifiedType("SDG.Framework.Foliage.FoliageInfoAsset, Assembly-CSharp", true),
-                true,
-                default,
-                null,
-                null!
-            ),
-            default,
-            SpecPropertyContext.Property
-        );
+        minScaleProp.Type = typeSwitch;
+
+        TestHelpers.AddRootPropertyForTest(fileType, SpecPropertyContext.Property, uniformScaleProp);
+        TestHelpers.AddRootPropertyForTest(fileType, SpecPropertyContext.Property, minScaleProp);
+        TestHelpers.AddRootPropertyForTest(fileType, SpecPropertyContext.Property, somethingElseProp);
+
+        db.AddTypeForTest(fileType);
 
         const string json = """
                             [
@@ -89,7 +117,7 @@ public class MatchingSwitches
         using JsonDocument doc = JsonDocument.Parse(json);
 
         JsonElement rootElement = doc.RootElement;
-        Assert.That(SwitchValue.TryRead(in rootElement, typeSwitch, null!, owner, out SwitchValue? valueSwitch), Is.True);
+        Assert.That(SwitchValue.TryRead(in rootElement, typeSwitch, db.ReadContext.ParsingServices, minScaleProp, out SwitchValue? valueSwitch), Is.True);
 
         Assert.That(valueSwitch, Is.Not.Null);
         Assert.That(valueSwitch.Cases, Has.Length.EqualTo(3));

@@ -101,6 +101,15 @@ public readonly struct QualifiedType : IEquatable<QualifiedType>, IEquatable<str
         }
     }
 
+    [DebuggerStepThrough]
+    public QualifiedType(ReadOnlySpan<char> type, bool isCaseInsensitive)
+    {
+        if (!type.IsEmpty)
+            Type = type.ToString();
+        _isCaseInsensitive = isCaseInsensitive;
+    }
+
+    [DebuggerStepThrough]
     public QualifiedType(string type, bool isCaseInsensitive)
     {
         if (!string.IsNullOrEmpty(type))
@@ -108,6 +117,7 @@ public readonly struct QualifiedType : IEquatable<QualifiedType>, IEquatable<str
         _isCaseInsensitive = isCaseInsensitive;
     }
 
+    [DebuggerStepThrough]
     public QualifiedType(string? type)
     {
         if (!string.IsNullOrEmpty(type))

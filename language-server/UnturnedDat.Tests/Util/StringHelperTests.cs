@@ -33,4 +33,116 @@ public class StringHelperTests
 
         Assert.That(max, Is.EqualTo(expected));
     }
+
+    [Test]
+    public void CreateQuotedDatValue_EmptyString()
+    {
+        string result = StringHelper.CreateQuotedDatValue(ReadOnlySpan<char>.Empty);
+
+        Assert.That(result, Is.EqualTo("\"\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_OneLetterString()
+    {
+        string result = StringHelper.CreateQuotedDatValue("A");
+
+        Assert.That(result, Is.EqualTo("\"A\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_NormalString()
+    {
+        string result = StringHelper.CreateQuotedDatValue("Value");
+
+        Assert.That(result, Is.EqualTo("\"Value\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_Newline()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\n");
+
+        Assert.That(result, Is.EqualTo("\"\\n\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_Tab()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\t");
+
+        Assert.That(result, Is.EqualTo("\"\\t\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_ForwardSlash()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\\");
+
+        Assert.That(result, Is.EqualTo("\"\\\\\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_Quote()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\"");
+
+        Assert.That(result, Is.EqualTo("\"\\\"\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_Reset()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\r");
+
+        Assert.That(result, Is.EqualTo("\"\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_EscapeAtEnd()
+    {
+        string result = StringHelper.CreateQuotedDatValue("Value\n");
+
+        Assert.That(result, Is.EqualTo("\"Value\\n\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_EscapeAtStart()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\nValue");
+
+        Assert.That(result, Is.EqualTo("\"\\nValue\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_EscapeAtStartAndEnd()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\nValue\n");
+
+        Assert.That(result, Is.EqualTo("\"\\nValue\\n\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_EscapeSideBySide()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\n\n");
+
+        Assert.That(result, Is.EqualTo("\"\\n\\n\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_MultipleEscapes()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\nHello\tWorld\"!\\\\\\\\");
+
+        Assert.That(result, Is.EqualTo("\"\\nHello\\tWorld\\\"!\\\\\\\\\\\\\\\\\""));
+    }
+
+    [Test]
+    public void CreateQuotedDatValue_RemovesReset()
+    {
+        string result = StringHelper.CreateQuotedDatValue("\nHello\rWorld\"!");
+
+        Assert.That(result, Is.EqualTo("\"\\nHelloWorld\\\"!\""));
+    }
 }

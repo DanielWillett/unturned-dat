@@ -8,6 +8,7 @@ using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Values;
+using UnturnedDat.Tests.Assets;
 
 namespace UnturnedDat.Tests.Nodes;
 
@@ -65,7 +66,7 @@ public class PropertyBreadcrumbsTests
         DatFileType? assetType = AssetFileType.AssetBaseType(_parsingServices.Database).Information;
         Assert.That(assetType, Is.Not.Null);
 
-        Assert.That(assetType.TryFindProperty("ID", SpecPropertyContext.Property, out DatProperty? testProperty));
+        Assert.That(assetType.TryFindProperty("ID", ctx.Services.Database, SpecPropertyContext.Property, out DatProperty? testProperty));
         Assert.That(testProperty, Is.Not.Null);
 
         ctx.RootBreadcrumbs = breadcrumbs;
@@ -119,7 +120,7 @@ public class PropertyBreadcrumbsTests
         DatFileType? assetType = AssetFileType.AssetBaseType(_parsingServices.Database).Information;
         Assert.That(assetType, Is.Not.Null);
 
-        Assert.That(assetType.TryFindProperty("ID", SpecPropertyContext.Property, out DatProperty? testProperty));
+        Assert.That(assetType.TryFindProperty("ID", ctx.Services.Database, SpecPropertyContext.Property, out DatProperty? testProperty));
         Assert.That(testProperty, Is.Not.Null);
 
         ctx.RootBreadcrumbs = breadcrumbs;
@@ -173,7 +174,7 @@ public class PropertyBreadcrumbsTests
         DatFileType? assetType = AssetFileType.AssetBaseType(_parsingServices.Database).Information;
         Assert.That(assetType, Is.Not.Null);
 
-        Assert.That(assetType.TryFindProperty("GUID", SpecPropertyContext.Property, out DatProperty? testProperty));
+        Assert.That(assetType.TryFindProperty("GUID", ctx.Services.Database, SpecPropertyContext.Property, out DatProperty? testProperty));
         Assert.That(testProperty, Is.Not.Null);
 
         ctx.RootBreadcrumbs = breadcrumbs;
@@ -253,7 +254,7 @@ public class PropertyBreadcrumbsTests
 
         Assert.That(nestedProperty, Is.Not.Null);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -348,7 +349,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(nestedProperty1, Is.Not.Null);
         Assert.That(nestedProperty2, Is.Not.Null);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config/NestedConfig/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -472,7 +473,7 @@ public class PropertyBreadcrumbsTests
         Assert.That(nestedProperty2, Is.Not.Null);
         Assert.That(nestedProperty3, Is.Not.Null);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config/NestedConfig/List[1]/Entry2/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -579,7 +580,7 @@ public class PropertyBreadcrumbsTests
 
         Assert.That(nestedProperty, Is.Not.Null);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config[1]/[1]/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -683,7 +684,7 @@ public class PropertyBreadcrumbsTests
 
         Assert.That(nestedProperty, Is.Not.Null);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config[1]/[0]/[0]/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -767,7 +768,7 @@ public class PropertyBreadcrumbsTests
         DatProperty testProperty = DatProperty.Create("Config", supplyType, default, SpecPropertyContext.Property);
         testProperty.Type = DictionaryType.Create(new DictionaryTypeArgs<string>(), StringType.Instance);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -844,7 +845,7 @@ public class PropertyBreadcrumbsTests
         DictionaryType<string, string> dictType = DictionaryType.Create(new DictionaryTypeArgs<string>(), StringType.Instance);
         testProperty.Type = ListType.Create(dictType);
 
-        using IDisposable addProp = AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
+        using IDisposable addProp = TestHelpers.AddRootPropertyForTest(supplyType, SpecPropertyContext.Property, testProperty);
 
         // "/Config[1]/"
         Assert.That(sourceFile.TryGetProperty(testProperty, ref ctx, out IPropertySourceNode? sn1));
@@ -900,72 +901,5 @@ public class PropertyBreadcrumbsTests
         
         Assert.That(crumbs.ToString(rootSlash: false), Is.EqualTo(expectedBreadcrumbs));
         Assert.That(propertyName, Is.EqualTo(expectedProperty));
-    }
-
-    private static IDisposable AddRootPropertyForTest(DatTypeWithProperties type, SpecPropertyContext context, DatProperty testProperty)
-    {
-        ImmutableArray<DatProperty> oldArray = type.GetPropertyArray(context);
-        ImmutableArray<DatProperty>.Builder bldr = ImmutableArray.CreateBuilder<DatProperty>(oldArray.Length + 1);
-        bldr.AddRange(oldArray);
-        bldr.Add(testProperty);
-        switch (context)
-        {
-            case SpecPropertyContext.Property:
-            case SpecPropertyContext.CrossReferenceProperty:
-                type.Properties = bldr.ToImmutable();
-                break;
-            case SpecPropertyContext.Localization:
-            case SpecPropertyContext.CrossReferenceLocalization:
-                switch (type)
-                {
-                    case DatAssetFileType af:
-                        af.LocalizationProperties = bldr.ToImmutable();
-                        break;
-                    case DatCustomAssetType at:
-                        at.LocalizationProperties = bldr.ToImmutable();
-                        break;
-                }
-                break;
-        }
-
-        return new UndoAddProperty(oldArray, type, context);
-    }
-
-
-    private class UndoAddProperty : IDisposable
-    {
-        private readonly ImmutableArray<DatProperty> _oldArray;
-        private readonly DatTypeWithProperties _type;
-        private readonly SpecPropertyContext _context;
-
-        public UndoAddProperty(ImmutableArray<DatProperty> oldArray, DatTypeWithProperties type, SpecPropertyContext context)
-        {
-            _oldArray = oldArray;
-            _type = type;
-            _context = context;
-        }
-
-        public void Dispose()
-        {
-            switch (_context)
-            {
-                case SpecPropertyContext.Property:
-                case SpecPropertyContext.CrossReferenceProperty:
-                    _type.Properties = _oldArray;
-                    break;
-                case SpecPropertyContext.Localization:
-                case SpecPropertyContext.CrossReferenceLocalization:
-                    switch (_type)
-                    {
-                        case DatAssetFileType af:
-                            af.LocalizationProperties = _oldArray;
-                            break;
-                        case DatCustomAssetType at:
-                            at.LocalizationProperties = _oldArray;
-                            break;
-                    }
-                    break;
-            }
-        }
     }
 }

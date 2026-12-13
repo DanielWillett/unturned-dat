@@ -20,7 +20,27 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
         throw new BreakException();
     }
 
-    protected override void AcceptWhiteSpace(IWhiteSpaceSourceNode node) { }
+    protected override void AcceptWhiteSpace(IWhiteSpaceSourceNode node)
+    {
+        if (_lastContainer == null)
+            return;
+
+        FileRange range = node.Range;
+        range = new FileRange(range.Start.Line, range.Start.Character, range.End.Line, range.End.Character + 1);
+        if (range.Start > position || range.End < position)
+            return;
+
+        switch (_lastContainer)
+        {
+            case IDictionarySourceNode dict:
+                Strategy = new PropertyKeyCompletionStrategy(dict, null, node.ChildIndex);
+                throw new BreakException();
+
+            case IListSourceNode list:
+                Strategy = new ListValueCompletionStrategy(list, null, node.ChildIndex);
+                throw new BreakException();
+        }
+    }
 
     protected override void AcceptNode(ISourceNode node)
     {
@@ -56,7 +76,7 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
                     Strategy = _lastContainer switch
                     {
                         IDictionarySourceNode => new PropertyValueCompletionStrategy((IPropertySourceNode)value.Parent),
-                        IListSourceNode l => new ListValueCompletionStrategy(l, value, value.Index),
+                        IListSourceNode l => new ListValueCompletionStrategy(l, value, value.ChildIndex),
                         _ => null // shouldn't really happen
                     };
                     break;
@@ -64,7 +84,7 @@ internal sealed class DecideKeyCompletionStrategyVisitor(FilePosition position) 
         }
         else
         {
-            int index = node.Index + 1;
+            int index = node.ChildIndex;
             switch (_lastContainer)
             {
                 case IDictionarySourceNode dict:

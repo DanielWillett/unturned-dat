@@ -212,7 +212,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
             contextSpecifier = contextSpecifier.Slice(0, contextSpecifier.Length - 2);
         }
 
-        if (contextSpecifier.Length >= 2 && contextSpecifier[0] == '$' || contextSpecifier[^1] == '$')
+        if (contextSpecifier.Length >= 2 && contextSpecifier[0] == '$' && contextSpecifier[^1] == '$')
         {
             contextSpecifier = contextSpecifier.Slice(1, contextSpecifier.Length - 2);
         }
@@ -360,7 +360,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
     /// <inheritdoc />
     public readonly override string ToString()
     {
-        string specifier = CreateContextSpecifier(Context);
+        string specifier = CreateContextSpecifier(Context, !string.IsNullOrEmpty(TypeName));
         string propertyName = !Breadcrumbs.IsRoot ? Breadcrumbs.ToString(false, PropertyName) : PropertyName;
 
         if (TypeName == null && specifier.Length == 0)

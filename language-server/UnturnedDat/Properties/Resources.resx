@@ -585,4 +585,13 @@
   <data name="Type_Name_Inconclusive" xml:space="preserve">
     <value>Inconclusive</value>
   </data>
+  <data name="AutoComplete_Desc_Orderfile_Underscore" xml:space="preserve">
+    <value>An underscore represents a blank line.</value>
+  </data>
+  <data name="AutoComplete_Desc_Orderfile_Underscore_Inline" xml:space="preserve">
+    <value>Blank line</value>
+  </data>
+  <data name="AutoComplete_Desc_Orderfile_Anchor" xml:space="preserve">
+    <value>Creates an anchor to {0}.{1}, which allows you to order properties relative to properties in parent types.</value>
+  </data>
 </root>

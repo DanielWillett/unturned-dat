@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -26,14 +27,18 @@ internal class BlueprintItemTypeConverter : ITypeConverter<DatObjectValue>
     {
         _type = type;
 
-        _idProperty = type.Properties.First(
-            x => x.Variable.TryGetConcreteValueAs(out Optional<string> var) && string.Equals(var.Value, "ItemRef", StringComparison.OrdinalIgnoreCase)
-        );
+        if (!type.TryFindProperty("ID", type.Services.Database, SpecPropertyContext.Property, out DatProperty? idProperty))
+            idProperty = null;
 
-        _amtProperty = type.Properties.First(
-            x => x.Variable.TryGetConcreteValueAs(out Optional<string> var) && string.Equals(var.Value, "amount", StringComparison.OrdinalIgnoreCase)
-        );
+        if (!type.TryFindProperty("Amount", type.Services.Database, SpecPropertyContext.Property, out DatProperty? amtProperty))
+            amtProperty = null;
 
+        if (idProperty == null && amtProperty == null)
+            throw new InvalidOperationException($"Failed to find ID and Amount properties for {type.TypeName.Type}.");
+
+        _idProperty = idProperty ?? throw new InvalidOperationException($"Failed to find ID property for {type.TypeName.Type}.");
+        _amtProperty = amtProperty ?? throw new InvalidOperationException($"Failed to find Amount property for {type.TypeName.Type}.");
+        
         _idType = new BackwardsCompatibleAssetReferenceType(
             BackwardsCompatibleAssetReferenceKind.BcAssetReference,
             baseTypes: [ QualifiedType.ItemAssetType ],

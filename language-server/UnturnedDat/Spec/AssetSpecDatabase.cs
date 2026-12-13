@@ -195,6 +195,26 @@ public class AssetSpecDatabase : IDisposable, IAssetSpecDatabase
         remove => _fileReader.OnFinalizingTypes -= value;
     }
 
+    private bool _hasAddedTypeForTest;
+
+    internal void AddTypeForTest(DatType type)
+    {
+        if (!_hasAddedTypeForTest)
+        {
+            AllTypes = new Dictionary<QualifiedType, DatType>();
+            FileTypes = new Dictionary<QualifiedType, DatFileType>();
+            _hasAddedTypeForTest = true;
+            IsInitialized = true;
+        }
+
+        if (type is DatFileType ft)
+        {
+            FileTypes.Add(ft.TypeName.CaseInsensitive, ft);
+        }
+
+        AllTypes.Add(type.TypeName.CaseInsensitive, type);
+    }
+
     private static JsonSerializerOptions GetJsonOptions(JsonSerializerOptions? defaultOptions = null)
     {
         bool skipCheck = defaultOptions == null;

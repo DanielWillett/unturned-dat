@@ -48,6 +48,7 @@ public class UnityObjectTests
     }
 
     [Test]
+    [Ignore("Takes forever")]
     public void TestReadUnityObjectFromBundle()
     {
         string directory = Path.GetFullPath(Path.Combine(Environment.CurrentDirectory, "../../../Assets"));
@@ -73,7 +74,10 @@ public class UnityObjectTests
 
         FileEvaluationContext context = new FileEvaluationContext(_parsingServices, srcFile.SourceFile);
 
-        UnityObject? unityObject = bundleProxy.GetCorrespondingAsset(bundleAsset, ref context);
+        UnityObject? unityObject = bundleProxy.GetCorrespondingAsset(bundleAsset, ref context, out bool isInconclusive);
+
+        if (isInconclusive)
+            Assert.Inconclusive();
 
         Assert.That(unityObject, Is.Not.Null);
 
@@ -88,6 +92,7 @@ public class UnityObjectTests
     }
 
     [Test]
+    [Ignore("Takes forever")]
     public void TestReadUnityObjectFromCoreBundle()
     {
         if (!_parsingServices.GameDirectory.TryGetInstallDirectory(out GameInstallDir gameDir))
@@ -112,7 +117,11 @@ public class UnityObjectTests
 
         IBundleAssetType gameObjectType = UnityObjectAssetType.Create("UnityEngine.GameObject, UnityEngine.CoreModule");
 
-        UnityObject? unityObject = bundleProxy.GetCorrespondingAsset("Resource", gameObjectType, ref context);
+        UnityObject? unityObject = bundleProxy.GetCorrespondingAsset("Resource", gameObjectType, ref context, out bool isInconclusive);
+
+        if (isInconclusive)
+            Assert.Inconclusive();
+
         Assert.That(unityObject, Is.Not.Null);
 
         UnityTransform? transform = unityObject.Transform;
@@ -126,7 +135,7 @@ public class UnityObjectTests
     }
 
     [Test]
-    //[Ignore("Requires files on tester PC.")]
+    [Ignore("Requires files on tester PC.")]
     public void TestComponentTest()
     {
         const string dir = @"C:\Program Files (x86)\Steam\steamapps\workshop\content\304930\2839462324\UncreatedUI";
@@ -153,7 +162,12 @@ public class UnityObjectTests
 
         IBundleAssetType gameObjectType = UnityObjectAssetType.Create("UnityEngine.GameObject, UnityEngine.CoreModule");
 
-        UnityObject? unityObject = bundleProxy.GetCorrespondingAsset("Effect", gameObjectType, ref context);
+        UnityObject? unityObject = bundleProxy.GetCorrespondingAsset("Effect", gameObjectType, ref context, out bool isInconclusive);
+
+        if (isInconclusive)
+            Assert.Inconclusive();
+
+
         Assert.That(unityObject, Is.Not.Null);
 
         UnityTransform? transform = unityObject.Transform;

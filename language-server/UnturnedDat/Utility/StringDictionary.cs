@@ -526,7 +526,7 @@ public class StringDictionary<T> : IDictionary<string, T>, IReadOnlyDictionary<s
             }
             _entries = newArr;
         }
-        else if (amtIncludingCurrentBucket < _entries.Length)
+        else if (amtIncludingCurrentBucket < Count)
         {
             Array.Copy(_entries, amtIncludingCurrentBucket, _entries, amtIncludingCurrentBucket + 1, Count - amtIncludingCurrentBucket);
         }

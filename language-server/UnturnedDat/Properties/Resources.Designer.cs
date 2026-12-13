@@ -124,6 +124,33 @@ namespace UnturnedDat.Data.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Creates an anchor to {0}.{1}, which allows you to order properties relative to properties in parent types..
+        /// </summary>
+        internal static string AutoComplete_Desc_Orderfile_Anchor {
+            get {
+                return ResourceManager.GetString("AutoComplete_Desc_Orderfile_Anchor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An underscore represents a blank line..
+        /// </summary>
+        internal static string AutoComplete_Desc_Orderfile_Underscore {
+            get {
+                return ResourceManager.GetString("AutoComplete_Desc_Orderfile_Underscore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blank line.
+        /// </summary>
+        internal static string AutoComplete_Desc_Orderfile_Underscore_Inline {
+            get {
+                return ResourceManager.GetString("AutoComplete_Desc_Orderfile_Underscore_Inline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Open U3 Documentation.
         /// </summary>
         internal static string AutoCompleteViewDocsLink {

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Types;
@@ -10,12 +11,17 @@ namespace UnturnedDat.Data.Types;
 [DebuggerDisplay("{Text}")]
 public sealed class AutoCompleteResult
 {
+    private readonly bool _isQuoted;
     public required string Text { get; init; }
     public required FileRange InsertRange { get; init; }
     public required FileRange ReplaceRange { get; init; }
     public required AutoCompleteResultType Type { get; init; }
 
-    public AutoCompleteFlags Flags { get; set; }
+    public AutoCompleteFlags Flags
+    {
+        get => field | (_isQuoted ? AutoCompleteFlags.AppendQuoteToSearchString : 0);
+        set;
+    }
 
     public IType? ValueType { get; set; }
     public string? UnformattedLabel { get; set; }
@@ -49,6 +55,14 @@ public sealed class AutoCompleteResult
         };
 
         Text = text;
+        if (!isQuoted
+            && StringHelper.DoesDatValueNeedQuotes(text, type is AutoCompleteResultType.Key or AutoCompleteResultType.FlagKey)
+        )
+        {
+            Text = StringHelper.CreateQuotedDatValue(text);
+            UnformattedLabel = text.Length == 0 ? "<empty>" : text;
+        }
+
         Type = type;
         FileRange parentRange;
         if (node != null)
@@ -69,9 +83,8 @@ public sealed class AutoCompleteResult
             int line = parentRange.Start.Line;
             if (isQuoted)
             {
-                Text = text;
-                ReplaceRange = new FileRange(line, parentRange.Start.Character, line, Math.Max(parentRange.Start.Character, parentRange.End.Character - 1) + 1);
-                InsertRange = new FileRange(line, parentRange.Start.Character, line, caretPosition.Character - 1);
+                ReplaceRange = new FileRange(line, parentRange.Start.Character + 1, line, Math.Max(parentRange.Start.Character, parentRange.End.Character - 1));
+                InsertRange = new FileRange(line, parentRange.Start.Character + 1, line, Math.Min(caretPosition.Character - 1, parentRange.End.Character - 1));
             }
             else
             {
@@ -84,6 +97,8 @@ public sealed class AutoCompleteResult
             ReplaceRange = new FileRange(caretPosition.Line, caretPosition.Character, caretPosition.Line, caretPosition.Character - 1);
             InsertRange = ReplaceRange;
         }
+
+        _isQuoted = isQuoted;
     }
 }
 
@@ -101,5 +116,6 @@ public enum AutoCompleteFlags
     Experimental = 1,
     Deprecated = 2,
     Keyword = 4,
-    Preselected = 8
+    Preselected = 8,
+    AppendQuoteToSearchString = 16
 }
