@@ -50,7 +50,7 @@ public sealed class IndexDataRef<TCountType> : RootDataRef<TCountType, IndexData
         out Optional<TCountType> value)
     {
         int index = -1;
-        foreach (IObjectStackContext context in DatObjectStack.AsEnumerable())
+        foreach (ObjectStackContext context in DatObjectStack.AsEnumerable())
         {
             if (context is not ObjectStackListContext listContext)
                 continue;

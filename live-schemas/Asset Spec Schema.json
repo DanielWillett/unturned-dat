@@ -964,6 +964,11 @@
                             "type": "integer",
                             "minimum": 0,
                             "description": "Minimum number of items (inclusive)."
+                        },
+                        "AllowDuplicates":
+                        {
+                            "type": [ "boolean", "null" ],
+                            "description": "Whether or not duplicate values can be included in the list. Defaults to false."
                         }
                     },
                     "required": [ "Type", "ElementType" ],

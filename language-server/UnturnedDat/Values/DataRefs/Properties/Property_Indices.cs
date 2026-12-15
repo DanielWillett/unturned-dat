@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using UnturnedDat.Data.Files;
-using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -145,7 +143,7 @@ public readonly struct IndicesProperty : IIndexableDataRefProperty, IEquatable<I
         if (property.Index is >= 0)
         {
             int index = property.Index.Value;
-            foreach (IObjectStackContext context in DatObjectStack.AsEnumerable())
+            foreach (ObjectStackContext context in DatObjectStack.AsEnumerable())
             {
                 if (context is not ObjectStackListContext listContext)
                     continue;
@@ -178,7 +176,7 @@ public readonly struct IndicesProperty : IIndexableDataRefProperty, IEquatable<I
         int targetIndex = property.GetIndex(indices.Count);
         if (targetIndex < 0)
         {
-            ListType<int, int> type = IndicesProperty.ListType;
+            ListType<int, int> type = ListType;
             visitor.Accept(type, new EquatableArray<int>(indices.ToArray()));
         }
         else

@@ -4,7 +4,6 @@ using System.Diagnostics.CodeAnalysis;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
@@ -15,8 +14,11 @@ namespace UnturnedDat.Data.Values;
 /// <summary>
 /// Pushed to the <see cref="DatObjectStack"/> when parsing a <see cref="DatCustomType"/>.
 /// </summary>
-internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisitor, IReferencedPropertySink
+internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisitor, IReferencedPropertySink
 {
+    private DatObjectValue? _value;
+    private bool _hasValue;
+
     private FileEvaluationContext _evalContext;
     private TypeParserArgs<DatObjectValue> _parserArgs;
     private FileEvaluationContext _altEvalContext;
@@ -30,21 +32,68 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
 
 
     public DatCustomType Type { get; }
-    public PropertyResolutionContext Context { get; }
-    public IObjectStackContext? Parent { get; set; }
+    public ObjectContextType ObjectContext { get; }
+
+    public DatProperty? Property => _parserArgs.Property;
 
     private string? _baseKey;
     private bool? _explicitlyReferencedParentNode;
     private bool _implicitlyReferencedParentNode;
     private int _referenceCount;
 
-    public ObjectStackObjectContext(
+    public enum ObjectContextType
+    {
+
+        /// <summary>
+        /// Reading an actual object value.
+        /// </summary>
+        Object,
+
+        /// <summary>
+        /// Reading the <see cref="DatProperty.DefaultValue"/> or <see cref="DatProperty.IncludedDefaultValue"/>.
+        /// </summary>
+        DefaultValue,
+
+        /// <summary>
+        /// Reading a value using the <see cref="DatCustomType.StringParseableType"/>.
+        /// </summary>
+        StringParsableValue,
+
+        /// <summary>
+        /// Reading the value from <see cref="DatCustomType.StringDefaultValue"/>.
+        /// </summary>
+        StringDefaultValue,
+
+        /// <summary>
+        /// Reading an object from a list node value.
+        /// </summary>
+        UnexpectedListNode,
+
+        /// <summary>
+        /// Reading a legacy object from a dictionary node value.
+        /// </summary>
+        UnexpectedDictionaryNode,
+
+        /// <summary>
+        /// Reading a modern object from a string node value.
+        /// </summary>
+        UnexpectedValueNode,
+
+        /// <summary>
+        /// No value was given for a modern object.
+        /// </summary>
+        NoValueGiven
+    }
+
+    internal ObjectStackObjectContext(
         PropertyResolutionContext context,
         DatCustomType type,
         ref FileEvaluationContext evalContext,
-        ref TypeParserArgs<DatObjectValue> parserArgs)
+        ref TypeParserArgs<DatObjectValue> parserArgs,
+        ObjectContextType objectContext)
+    : base(context)
     {
-        Context = context;
+        ObjectContext = objectContext;
         Type = type;
         _evalContext = evalContext;
         _parserArgs = parserArgs;
@@ -91,152 +140,275 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
     /// </summary>
     public bool TryParse([NotNullWhen(true)] out DatObjectValue? parsedObject)
     {
-        if (_values != null)
-            throw new InvalidOperationException("Nested TryParse call.");
-
-        if (_propertyMap.Length == 0)
+        if (_hasValue)
         {
-            parsedObject = new DatObjectValue(Type, ImmutableArray<DatObjectPropertyValue>.Empty);
-            return true;
+            parsedObject = _value;
+            return parsedObject != null;
         }
 
-        bool anyPassed = _propertyMap.Length == 0;
-        bool anyDidntUseDefaultValue = anyPassed;
+        Optional<DatObjectValue> objValue;
 
-        DatObjectPropertyValue[] values = new DatObjectPropertyValue[_propertyMap.Length];
+        IValueSourceNode? valueNode = _parserArgs.ValueNode as IValueSourceNode;
 
-        if (Context == PropertyResolutionContext.Legacy)
+        switch (ObjectContext)
         {
-            string? baseKey = _parserArgs.BaseKey;
-            if (!string.IsNullOrEmpty(baseKey) && baseKey[^1] != '_')
-            {
-                baseKey += "_";
-            }
+            case ObjectContextType.DefaultValue:
+                if (_parserArgs.Property == null)
+                    goto default;
 
-            _baseKey = baseKey;
-
-            _explicitlyReferencedParentNode = null;
-            _implicitlyReferencedParentNode = false;
-        }
-
-        _values = values;
-        try
-        {
-            for (int i = 0; i < _propertyMap.Length; ++i)
-            {
-                if (_propertyVisitedMap[i])
-                    continue;
-
-                if (!TryVisitProperty(i, out _, out _, out _))
+                if (!_parserArgs.Property.TryEvaluateDefaultValue(_parserArgs.ParentNode is IPropertySourceNode, ref _evalContext, out objValue, out _parserArgs.Result))
                 {
-                    DatProperty property = _propertyMap[i];
-                    IValue? defaultValue = property.DefaultValue;
-                    if (defaultValue == null)
-                    {
-                        IType? type;
-                        if (property.Context == _evalContext.PropertyContext)
-                        {
-                            if (!property.Type.TryEvaluateType(out type, ref _evalContext))
-                                type = StringType.Instance;
-                        }
-                        else
-                        {
-                            if (!property.Type.TryEvaluateType(out type, ref _altEvalContext))
-                                type = StringType.Instance;
-                        }
-
-                        defaultValue = Value.Null(type);
-                    }
-
-                    _values[i] = new DatObjectPropertyValue(defaultValue, property);
-                    continue;
-                }
-
-                anyPassed = true;
-
-                if (_visitorResult is TypeParserResult.UsedDefaultValue
-                    or TypeParserResult.UsedDefaultValueNoneAvailable
-                    or TypeParserResult.UsedIncludedDefaultValue
-                    or TypeParserResult.UsedIncludedDefaultValueNoneAvailable)
-                {
-                    continue;
-                }
-
-                anyDidntUseDefaultValue = true;
-            }
-        }
-        finally
-        {
-            _values = null;
-            _baseKey = null;
-        }
-
-        // was legacy base property referenced? ex. was "Condition_0" referenced instead of just it's properties, like "Condition_0_ID"
-        if (Context == PropertyResolutionContext.Legacy
-            && (_implicitlyReferencedParentNode ? _explicitlyReferencedParentNode is false : _explicitlyReferencedParentNode is not true)
-            && _parserArgs.ParentNode is IPropertySourceNode prop)
-        {
-            _parserArgs.ReferencedPropertySink?.AcceptDereferencedProperty(prop);
-        }
-
-        if (!anyPassed)
-        {
-            parsedObject = null;
-            return false;
-        }
-
-        if (!anyDidntUseDefaultValue && (Context == PropertyResolutionContext.Legacy || _parserArgs.ValueNode is not IDictionarySourceNode))
-        {
-            switch (_parserArgs.MissingValueBehavior)
-            {
-                default:
-                case TypeParserMissingValueBehavior.ErrorOnlyIfValueNotProvided:
-                    if (_parserArgs.ParentNode is not IPropertySourceNode)
-                        goto case TypeParserMissingValueBehavior.FallbackToDefaultValue;
-
-                    goto case TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided;
-
-                case TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided:
-                    if (Context == PropertyResolutionContext.Modern)
-                        _parserArgs.DiagnosticSink?.UNT2004_NoDictionary(ref _parserArgs, _parserArgs.ParentNode);
-                    else
-                        _parserArgs.DiagnosticSink?.UNT2004_NoValue(ref _parserArgs, _parserArgs.ParentNode);
-
-                    _parserArgs.Result = TypeParserResult.Failed;
-                    break;
-
-                case TypeParserMissingValueBehavior.FallbackToDefaultValue:
-                    bool useIncludedDefault = _parserArgs.ParentNode is IPropertySourceNode;
-                    if (_parserArgs.Property == null)
-                    {
-                        _parserArgs.Result = useIncludedDefault
-                            ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable
-                            : TypeParserResult.UsedDefaultValueNoneAvailable;
-                        parsedObject = null;
-                        return false;
-                    }
-
-                    bool success = _parserArgs.Property.TryEvaluateDefaultValue(
-                        useIncludedDefault,
-                        ref _evalContext,
-                        out Optional<DatObjectValue> parsedObjectOpt,
-                        out TypeParserResult result
-                    );
-
-                    _parserArgs.Result = result;
-                    if (success && parsedObjectOpt.HasValue)
-                    {
-                        parsedObject = parsedObjectOpt.Value;
-                        return true;
-                    }
-
                     parsedObject = null;
+                    _value = parsedObject;
+                    _hasValue = true;
                     return false;
-            }
-        }
+                }
 
-        parsedObject = new DatObjectValue(Type, values.UnsafeFreeze(), isConcrete: true);
-        return true;
+                if (!objValue.HasValue)
+                    goto default;
+
+                parsedObject = objValue.Value;
+                _value = parsedObject;
+                _hasValue = true;
+                return true;
+
+            case ObjectContextType.StringParsableValue:
+                ITypeConverter<DatObjectValue>? stringParser = Type.StringParser;
+                if (valueNode == null || stringParser == null)
+                {
+                    goto default;
+                }
+
+                string value = valueNode.Value;
+                _parserArgs.CreateTypeConverterParseArgs(out TypeConverterParseArgs<DatObjectValue> parseArgs, value);
+                if (!stringParser.TryParse(value, ref parseArgs, out DatObjectValue? stringParsedValue))
+                {
+                    parsedObject = null;
+
+                    if (Type.StringParserNoFallback || _parserArgs.KeyFilter == LegacyExpansionFilter.Modern)
+                    {
+                        goto default;
+                    }
+
+                    goto case ObjectContextType.Object;
+                }
+
+                parsedObject = stringParsedValue;
+                _value = parsedObject;
+                _hasValue = true;
+                _parserArgs.Result = TypeParserResult.Successful;
+                return true;
+
+            case ObjectContextType.StringDefaultValue:
+                if (valueNode == null)
+                {
+                    goto default;
+                }
+
+                IValue<DatObjectValue>? strDefault = Type.StringDefaultValue;
+                if (strDefault == null)
+                {
+                    goto default;
+                }
+
+                if (!strDefault.TryEvaluateValue(out objValue, ref _evalContext) || !objValue.HasValue)
+                {
+                    _parserArgs.DiagnosticSink?.UNT2004_Generic(ref _parserArgs, valueNode.Value, Type.Owner);
+                    goto default;
+                }
+
+                if (objValue.Value.TryCreateConcreteValue(ref _evalContext, out DatObjectValue? concreteVal))
+                    parsedObject = concreteVal;
+                else
+                    parsedObject = objValue.Value;
+
+                _parserArgs.Result = TypeParserResult.Successful;
+                _value = parsedObject;
+                _hasValue = true;
+                return true;
+
+            case ObjectContextType.Object:
+
+                if (_values != null)
+                    throw new InvalidOperationException("Nested TryParse call.");
+
+                if (_propertyMap.Length == 0)
+                {
+                    parsedObject = new DatObjectValue(Type, ImmutableArray<DatObjectPropertyValue>.Empty);
+                    _value = parsedObject;
+                    _hasValue = true;
+                    return true;
+                }
+
+                bool anyPassed = _propertyMap.Length == 0;
+                bool anyDidntUseDefaultValue = anyPassed;
+
+                DatObjectPropertyValue[] values = new DatObjectPropertyValue[_propertyMap.Length];
+
+                if (Context == PropertyResolutionContext.Legacy)
+                {
+                    string? baseKey = _parserArgs.BaseKey;
+                    if (!string.IsNullOrEmpty(baseKey) && baseKey[^1] != '_')
+                    {
+                        baseKey += "_";
+                    }
+
+                    _baseKey = baseKey;
+
+                    _explicitlyReferencedParentNode = null;
+                    _implicitlyReferencedParentNode = false;
+                }
+
+                _values = values;
+                try
+                {
+                    for (int i = 0; i < _propertyMap.Length; ++i)
+                    {
+                        if (_propertyVisitedMap[i])
+                            continue;
+
+                        if (!TryVisitProperty(i, out _, out _, out _))
+                        {
+                            DatProperty property = _propertyMap[i];
+                            IValue? defaultValue = property.DefaultValue;
+                            if (defaultValue == null)
+                            {
+                                IType? type;
+                                if (property.Context == _evalContext.PropertyContext)
+                                {
+                                    if (!property.Type.TryEvaluateType(out type, ref _evalContext))
+                                        type = StringType.Instance;
+                                }
+                                else
+                                {
+                                    if (!property.Type.TryEvaluateType(out type, ref _altEvalContext))
+                                        type = StringType.Instance;
+                                }
+
+                                defaultValue = Value.Null(type);
+                            }
+
+                            _values[i] = new DatObjectPropertyValue(defaultValue, property);
+                            continue;
+                        }
+
+                        anyPassed = true;
+
+                        if (_visitorResult is TypeParserResult.UsedDefaultValue
+                            or TypeParserResult.UsedDefaultValueNoneAvailable
+                            or TypeParserResult.UsedIncludedDefaultValue
+                            or TypeParserResult.UsedIncludedDefaultValueNoneAvailable)
+                        {
+                            continue;
+                        }
+
+                        anyDidntUseDefaultValue = true;
+                    }
+                }
+                finally
+                {
+                    _values = null;
+                    _baseKey = null;
+                }
+
+                // was legacy base property referenced? ex. was "Condition_0" referenced instead of just it's properties, like "Condition_0_ID"
+                if (Context == PropertyResolutionContext.Legacy
+                    && (_implicitlyReferencedParentNode ? _explicitlyReferencedParentNode is false : _explicitlyReferencedParentNode is not true)
+                    && _parserArgs.ParentNode is IPropertySourceNode prop)
+                {
+                    _parserArgs.ReferencedPropertySink?.AcceptDereferencedProperty(prop);
+                }
+
+                if (!anyPassed)
+                {
+                    goto default;
+                }
+
+                if (!anyDidntUseDefaultValue && (Context == PropertyResolutionContext.Legacy || _parserArgs.ValueNode is not IDictionarySourceNode))
+                {
+                    switch (_parserArgs.MissingValueBehavior)
+                    {
+                        default:
+                        case TypeParserMissingValueBehavior.ErrorOnlyIfValueNotProvided:
+                            if (_parserArgs.ParentNode is not IPropertySourceNode)
+                                goto case TypeParserMissingValueBehavior.FallbackToDefaultValue;
+
+                            goto case TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided;
+
+                        case TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided:
+                            if (Context == PropertyResolutionContext.Modern)
+                                _parserArgs.DiagnosticSink?.UNT2004_NoDictionary(ref _parserArgs, _parserArgs.ParentNode);
+                            else
+                                _parserArgs.DiagnosticSink?.UNT2004_NoValue(ref _parserArgs, _parserArgs.ParentNode);
+                            goto default;
+
+                        case TypeParserMissingValueBehavior.FallbackToDefaultValue:
+                            bool useIncludedDefault = _parserArgs.ParentNode is IPropertySourceNode;
+                            if (_parserArgs.Property == null)
+                            {
+                                _parserArgs.Result = useIncludedDefault
+                                    ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable
+                                    : TypeParserResult.UsedDefaultValueNoneAvailable;
+                                _value = null;
+                                _hasValue = true;
+                                parsedObject = null;
+                                return false;
+                            }
+
+                            bool success = _parserArgs.Property.TryEvaluateDefaultValue(
+                                useIncludedDefault,
+                                ref _evalContext,
+                                out Optional<DatObjectValue> parsedObjectOpt,
+                                out _parserArgs.Result
+                            );
+
+                            if (success && parsedObjectOpt.HasValue)
+                            {
+                                parsedObject = parsedObjectOpt.Value;
+                                _value = parsedObject;
+                                _hasValue = true;
+                                return true;
+                            }
+
+                            parsedObject = null;
+                            _value = null;
+                            _hasValue = true;
+                            return false;
+                    }
+                }
+
+                parsedObject = new DatObjectValue(Type, values.UnsafeFreeze(), isConcrete: true);
+                return true;
+
+            case ObjectContextType.UnexpectedListNode:
+                if (_parserArgs.KeyFilter != LegacyExpansionFilter.Legacy)
+                    _parserArgs.DiagnosticSink?.UNT2004_ListInsteadOfDictionary(ref _parserArgs, (IListSourceNode?)_parserArgs.ValueNode!, Type);
+                else
+                    _parserArgs.DiagnosticSink?.UNT2004_Generic(ref _parserArgs, $"[ n = {((IListSourceNode?)_parserArgs.ValueNode)!.Count} ]", Type.Owner);
+                goto default;
+
+            case ObjectContextType.UnexpectedDictionaryNode:
+                _parserArgs.DiagnosticSink?.UNT2004_LegacyFormatExpected(ref _parserArgs, (IDictionarySourceNode?)_parserArgs.ValueNode!);
+                goto default;
+
+            case ObjectContextType.UnexpectedValueNode:
+                if (_parserArgs.KeyFilter != LegacyExpansionFilter.Legacy)
+                    _parserArgs.DiagnosticSink?.UNT2004_ValueInsteadOfDictionary(ref _parserArgs, (IValueSourceNode?)_parserArgs.ValueNode!, Type);
+                else
+                    _parserArgs.DiagnosticSink?.UNT2004_Generic(ref _parserArgs, ((IValueSourceNode?)_parserArgs.ValueNode!).Value, Type.Owner);
+                goto default;
+
+            case ObjectContextType.NoValueGiven:
+                _parserArgs.DiagnosticSink?.UNT2004_NoDictionary(ref _parserArgs, _parserArgs.ParentNode);
+                goto default;
+
+            default:
+                parsedObject = null;
+                _parserArgs.Result = TypeParserResult.Failed;
+                _value = null;
+                _hasValue = true;
+                return false;
+        }
     }
 
     private bool TryVisitProperty(int index, out bool isIncluded, out bool hasValue, out bool isInconclusive)
@@ -671,6 +843,4 @@ internal sealed class ObjectStackObjectContext : IObjectStackContext, ITypeVisit
     }
 
     #endregion
-
-    ObjectStackContextType IObjectStackContext.Type => ObjectStackContextType.Object;
 }

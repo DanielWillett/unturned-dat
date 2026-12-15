@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Spec;
 
 namespace UnturnedDat.Data.Types;
 
@@ -115,4 +116,16 @@ public struct AutoCompleteContext
     /// The position of the first character after the caret.
     /// </summary>
     public FilePosition CaretPosition;
+
+    /// <summary>
+    /// The most relevant property for this completion operation.
+    /// </summary>
+    /// <remarks>For values, this is usually the property containing the value, or the property containing the list containing the value.</remarks>
+    public Lazy<AutoCompletePropertyInfo> Property;
+}
+
+public struct AutoCompletePropertyInfo
+{
+    public DatProperty? Property;
+    public IType Type;
 }

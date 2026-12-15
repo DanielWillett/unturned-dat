@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
@@ -257,7 +256,7 @@ public sealed class DictionaryType : ITypeFactory
 /// <typeparam name="TValueType">The type of value to read from the values of the dictionary.</typeparam>
 public class DictionaryType<TKeyType, TValueType>
     : BaseType<EquatableArray<DictionaryPair<TValueType>>, DictionaryType<TKeyType, TValueType>>,
-        ITypeParser<EquatableArray<DictionaryPair<TValueType>>>,
+        IContextualTypeParser<EquatableArray<DictionaryPair<TValueType>>>,
         IReferencingType,
         IDictionaryType,
         IAutoCompleteProviderType,
@@ -265,11 +264,11 @@ public class DictionaryType<TKeyType, TValueType>
     where TKeyType : IEquatable<TKeyType>
     where TValueType : IEquatable<TValueType>
 {
-    private readonly DictionaryTypeArgs<TValueType> _args;
+    internal readonly DictionaryTypeArgs<TValueType> Options;
     private readonly IType<TKeyType> _keyType;
     private readonly IType<TValueType> _valueType;
-    private readonly int? _minCount;
-    private readonly int? _maxCount;
+    internal readonly int? MinimumCount;
+    internal readonly int? MaximumCount;
 
     public override string Id => DictionaryType.TypeId;
 
@@ -281,6 +280,16 @@ public class DictionaryType<TKeyType, TValueType>
 
     IType IDictionaryType.KeyType => _keyType;
     IType IDictionaryType.ValueType => _valueType;
+
+    /// <summary>
+    /// The type of value used for the key-value-pair keys. Usually just <see cref="StringType"/>.
+    /// </summary>
+    public IType<TKeyType> KeyType => _keyType;
+
+    /// <summary>
+    /// The type of value used for the key-value-pair values.
+    /// </summary>
+    public IType<TValueType> ValueType => _valueType;
 
     /// <inheritdoc />
     public OneOrMore<IType> ReferencedTypes
@@ -301,20 +310,20 @@ public class DictionaryType<TKeyType, TValueType>
     /// </summary>
     internal DictionaryType(in DictionaryTypeArgs<TValueType> args, IType<TKeyType> keyType, IType<TValueType> valueType)
     {
-        _args = args;
+        Options = args;
         _valueType = valueType;
         _keyType = keyType;
         DisplayName = _keyType.Equals(StringType.Instance)
                           ? string.Format(Resources.Type_Name_Dictionary_Generic_String, valueType.DisplayName)
                           : string.Format(Resources.Type_Name_Dictionary_Generic, keyType.DisplayName, valueType.DisplayName);
 
-        _minCount = args.MinimumCount;
-        if (_minCount is <= 0)
-            _minCount = null;
+        MinimumCount = args.MinimumCount;
+        if (MinimumCount is <= 0)
+            MinimumCount = null;
 
-        _maxCount = args.MaximumCount;
-        if (_maxCount is < 0)
-            _maxCount = null;
+        MaximumCount = args.MaximumCount;
+        if (MaximumCount is < 0)
+            MaximumCount = null;
     }
 
     #region JSON
@@ -327,16 +336,16 @@ public class DictionaryType<TKeyType, TValueType>
         writer.WritePropertyName("ElementType"u8);
         _valueType.WriteToJson(writer, options);
 
-        if (_minCount is > 0)
-            writer.WriteNumber("MinimumCount"u8, _minCount.Value);
+        if (MinimumCount is > 0)
+            writer.WriteNumber("MinimumCount"u8, MinimumCount.Value);
 
-        if (_maxCount is > 0)
-            writer.WriteNumber("MaximumCount"u8, _maxCount.Value);
+        if (MaximumCount is > 0)
+            writer.WriteNumber("MaximumCount"u8, MaximumCount.Value);
 
-        if (_args.DefaultValue != null)
+        if (Options.DefaultValue != null)
         {
             writer.WritePropertyName("DefaultValue"u8);
-            _args.DefaultValue.WriteToJson(writer, options);
+            Options.DefaultValue.WriteToJson(writer, options);
         }
 
         if (!_keyType.Equals(StringType.Instance))
@@ -345,7 +354,7 @@ public class DictionaryType<TKeyType, TValueType>
             _keyType.WriteToJson(writer, options);
         }
 
-        if (_args.RequireKeyType)
+        if (Options.RequireKeyType)
             writer.WriteBoolean("RequireKeyType"u8, true);
         
         writer.WriteEndObject();
@@ -451,192 +460,102 @@ public class DictionaryType<TKeyType, TValueType>
 
     protected override bool Equals(DictionaryType<TKeyType, TValueType> other)
     {
-        return _valueType.Equals(other._valueType) && _keyType.Equals(other._keyType) && _args.Equals(in other._args);
+        return _valueType.Equals(other._valueType) && _keyType.Equals(other._keyType) && Options.Equals(in other.Options);
     }
 
-    private void CheckCount(int ct, ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args)
+    public bool TryParse(
+        ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
+        ref FileEvaluationContext ctx,
+        out Optional<EquatableArray<DictionaryPair<TValueType>>> value)
     {
-        if (ct < _minCount)
-        {
-            args.DiagnosticSink?.UNT1024_Less(ref args, args.ParentNode, _minCount.Value);
-        }
+        TryParseVisitor v = default;
+        VisitContext(ref args, ref ctx, ref v);
+        value = v.Value;
+        return v.Result;
+    }
 
-        if (ct > _maxCount)
+    private struct TryParseVisitor : IContextualTypeParserVisitor<EquatableArray<DictionaryPair<TValueType>>>
+    {
+        public bool Result;
+        public Optional<EquatableArray<DictionaryPair<TValueType>>> Value;
+
+        public void Accept(
+            ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
+            ref FileEvaluationContext ctx,
+            ObjectStackContext? stackContext
+        )
         {
-            args.DiagnosticSink?.UNT1024_More(ref args, args.ParentNode, _maxCount.Value);
+            ObjectStackDictionaryContext<TKeyType, TValueType> context = (ObjectStackDictionaryContext<TKeyType, TValueType>)stackContext!;
+            Result = context.TryParse(out DictionaryPair<TValueType>[]? array);
+            context.ApplyEvaluationContextChanges(ref ctx, ref args);
+            Value = array == null ? Optional<EquatableArray<DictionaryPair<TValueType>>>.Null : new EquatableArray<DictionaryPair<TValueType>>(array);
         }
     }
 
-    public bool TryParse(ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args, ref FileEvaluationContext ctx, out Optional<EquatableArray<DictionaryPair<TValueType>>> value)
+    /// <inheritdoc />
+    public bool VisitContext<TVisitor>(
+        ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
+        ref FileEvaluationContext ctx,
+        ref TVisitor visitor
+    ) where TVisitor : IContextualTypeParserVisitor<EquatableArray<DictionaryPair<TValueType>>>
+#if NET9_0_OR_GREATER
+        , allows ref struct
+#endif
     {
-        value = Optional<EquatableArray<DictionaryPair<TValueType>>>.Null;
+        ObjectStackDictionaryContext<TKeyType, TValueType> context;
 
         switch (args.ValueNode)
         {
-            // null (no value)
             default:
-
-                if (args.MissingValueBehavior != TypeParserMissingValueBehavior.FallbackToDefaultValue)
+                if (args.MissingValueBehavior == TypeParserMissingValueBehavior.FallbackToDefaultValue)
                 {
-                    args.DiagnosticSink?.UNT2004_NoDictionary(ref args, args.ParentNode);
-                    break;
+                    context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
+                        0, args.BaseKey ?? string.Empty, 1, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.DefaultValue
+                    );
                 }
-
-                return TypeParsers.TryApplyMissingValueBehaviorToNullValue(ref args, ref ctx, out value);
-
-            case IDictionarySourceNode dictionaryNode:
-                ImmutableArray<ISourceNode> nodes = dictionaryNode.Children;
-                int count = dictionaryNode.Count;
-                CheckCount(count, ref args);
-                if (count == 0)
+                else
                 {
-                    value = EquatableArray<DictionaryPair<TValueType>>.Empty;
-                    args.Result = TypeParserResult.Successful;
-                    return true;
+                    context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
+                        0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.NoValueGiven
+                    );
                 }
-
-                DictionaryPair<TValueType>[] array = new DictionaryPair<TValueType>[count];
-                bool allPassed = true;
-                int index = 0;
-
-                ObjectStackDictionaryContext context = new ObjectStackDictionaryContext(0, string.Empty, count);
-                DatObjectStack.Push(context);
-                try
-                {
-                    foreach (ISourceNode node in nodes)
-                    {
-                        if (node is not IPropertySourceNode property)
-                            continue;
-
-                        string key = property.Key;
-                        IAnyValueSourceNode? valueNode = property.Value;
-
-                        args.ReferencedPropertySink?.AcceptReferencedProperty(property);
-
-                        context.Key = key;
-                        context.Index = index;
-
-                        if (args.DiagnosticSink != null
-                            && _keyType != null
-                            && _args.RequireKeyType
-                            && !TryParseKey(property, ref args, ref ctx))
-                        {
-                            allPassed = false;
-                        }
-
-                        args.CreateSubTypeParserArgs(
-                             out TypeParserArgs<TValueType> parseArgs,
-                             valueNode,
-                             property,
-                             _valueType,
-                             LegacyExpansionFilter.Modern
-                        );
-
-                        if (!_valueType.Parser.TryParse(ref parseArgs, ref ctx, out Optional<TValueType> parsedValue)
-                            || !parsedValue.TryGetValueOrNull(out TValueType? actualValue))
-                        {
-                            TValueType? defaultValue = default;
-                            if (_args.DefaultValue != null)
-                            {
-                                if (_args.DefaultValue.TryEvaluateValue(out Optional<TValueType> gottenValue, ref ctx))
-                                {
-                                    defaultValue = gottenValue.Value;
-                                }
-                            }
-
-                            allPassed = false;
-                            array[index] = new DictionaryPair<TValueType>(key, defaultValue);
-                            ++index;
-                            continue;
-                        }
-
-                        array[index] = new DictionaryPair<TValueType>(key, actualValue);
-                        ++index;
-                    }
-                }
-                finally
-                {
-                    DatObjectStack.Pop();
-                }
-
-                value = new EquatableArray<DictionaryPair<TValueType>>(array, index);
-                args.Result = allPassed ? TypeParserResult.Successful : TypeParserResult.Failed;
-                return allPassed;
-
-            case IListSourceNode listNode:
-                args.DiagnosticSink?.UNT2004_ListInsteadOfDictionary(ref args, listNode, this);
                 break;
 
-            case IValueSourceNode valueNode:
-                args.DiagnosticSink?.UNT2004_ValueInsteadOfDictionary(ref args, valueNode, this);
+            case IDictionarySourceNode:
+                context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
+                    0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.Dictionary
+                );
                 break;
+
+            case IListSourceNode:
+                context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
+                    0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.UnexpectedListNode
+                );
+                break;
+
+            case IValueSourceNode:
+                context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
+                    0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.UnexpectedValueNode
+                );
+                break;
+
         }
 
-        args.Result = TypeParserResult.Failed;
-        return false;
-    }
-
-    private bool TryParseKey(
-        IPropertySourceNode property,
-        ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
-        ref FileEvaluationContext ctx
-    )
-    {
-        // Optional<TKeyType> parsedKey;
-
-        string key = property.Key;
-        if (_keyType.Equals(StringType.Instance))
+        DatObjectStack.Push(context);
+        try
         {
-            // parsedKey = Unsafe.As<string, TKeyType>(ref key);
-            return true;
+            visitor.Accept(ref args, ref ctx, context);
         }
-
-        ITypeParser<TKeyType> parser = _keyType.Parser;
-        if (parser is TypeConverterParser<TKeyType> { CanUseTypeConverterDirectly: true } typeConverterParser)
+        finally
         {
-            ITypeConverter<TKeyType> converter = typeConverterParser.TypeConverter;
-            args.CreateTypeConverterParseArgs(out TypeConverterParseArgs<TKeyType> parseArgs, _keyType);
-
-            parseArgs.ValueRange = property.Range;
-            parseArgs.TextAsString = key;
-
-            if (converter.TryParse(key, ref parseArgs, out _ /* TKeyType? keyValue */))
-            {
-                // parsedKey = keyValue;
-                return true;
-            }
-
-            parseArgs.DiagnosticSink?.UNT2004_Generic(ref parseArgs, key, _keyType);
-            args.ShouldIgnoreFailureDiagnostic = true;
+            DatObjectStack.Pop();
         }
-        else
-        {
-            AnySourceNodeProperties props = default;
-            props.Range = property.Range;
-            props.Index = property.Index;
-            props.ChildIndex = property.ChildIndex;
-            props.Depth = property.Depth;
-            props.FirstCharacterIndex = property.FirstCharacterIndex;
-            props.LastCharacterIndex = property.LastCharacterIndex;
-            ValueNode fakeNode = ValueNode.Create(key, property.KeyIsQuoted, Comment.None, in props);
-
-            args.CreateSubTypeParserArgs(out TypeParserArgs<TKeyType> parseArgs, fakeNode, args.ParentNode, _keyType, LegacyExpansionFilter.Modern);
-
-            if (parser.TryParse(ref parseArgs, ref ctx, out _/* parsedKey */))
-            {
-                return true;
-            }
-
-            args.ShouldIgnoreFailureDiagnostic |= parseArgs.ShouldIgnoreFailureDiagnostic;
-        }
-
-        // parsedKey = Optional<TKeyType>.Null;
-        return false;
+        return true;
     }
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(762457717, _valueType, _keyType, _args);
+        return HashCode.Combine(762457717, _valueType, _keyType, Options);
     }
 
     public void GetDictionaryKeyAutoCompleteCandidates(

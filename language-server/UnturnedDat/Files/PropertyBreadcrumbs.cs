@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Buffers;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
@@ -52,10 +52,20 @@ General Format (for property 'A'):
    |    A 1 <---
    |}
 
+   Crumbs: "/Properties[1]/[2]"
+   |Properties_0_0 4
+   |Properties_1_0_A 7
+   |Properties_1_1_A 4
+   |Properties_1_2_A 1 <---
+
+   Crumbs: "/Config/"
+   |Config_A 1 <---
+   |Config_B 3
+
 */
 
 /// <summary>
-/// Traces the 'path' to a property that may be nested in objects.
+/// Represents all the properties and indices required to navigate to the root dictionary for a property.
 /// </summary>
 public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
 {
@@ -77,6 +87,13 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// Number of sections in the breadcrumb list.
     /// </summary>
     public int Length { get; }
+
+    /// <inheritdoc cref="PropertyBreadcrumbsBuilder"/>
+    public static ref PropertyBreadcrumbsBuilder Builder([UnscopedRef] out PropertyBreadcrumbsBuilder builder)
+    {
+        builder = new PropertyBreadcrumbsBuilder(ArrayPool<PropertyBreadcrumbSection>.Shared);
+        return ref builder;
+    }
 
     public PropertyBreadcrumbs(params PropertyBreadcrumbSection[]? sections)
     {
@@ -105,12 +122,12 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <param name="index">Index of the list this key leads to, or -1.</param>
     /// <returns>The new breadcrumbs.</returns>
     /// <exception cref="ArgumentNullException"/>
-    public PropertyBreadcrumbs Combine(string key, int index = -1, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public PropertyBreadcrumbs Combine(string key, int index = -1, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
         if (key == null)
             throw new ArgumentNullException(nameof(key));
 
-        return Combine(new PropertyBreadcrumbSection(key, context, Math.Max(-1, index)));
+        return Combine(new PropertyBreadcrumbSection(key, filter, Math.Max(-1, index)));
     }
 
     /// <summary>
@@ -120,12 +137,12 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <param name="index">Index of the list this property evaluates to, or -1.</param>
     /// <returns>The new breadcrumbs.</returns>
     /// <exception cref="ArgumentNullException"/>
-    public PropertyBreadcrumbs Combine(DatProperty property, int index = -1, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public PropertyBreadcrumbs Combine(DatProperty property, int index = -1, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
         if (property == null)
             throw new ArgumentNullException(nameof(property));
 
-        return Combine(new PropertyBreadcrumbSection(property, context, Math.Max(-1, index)));
+        return Combine(new PropertyBreadcrumbSection(property, filter, Math.Max(-1, index)));
     }
 
     /// <summary>
@@ -133,12 +150,12 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// </summary>
     /// <param name="index">Index within the previous value's list.</param>
     /// <returns>The new breadcrumbs.</returns>
-    public PropertyBreadcrumbs Combine(int index, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public PropertyBreadcrumbs Combine(int index, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
         if (index < 0)
             throw new ArgumentOutOfRangeException(nameof(index));
 
-        return Combine(new PropertyBreadcrumbSection(context, index));
+        return Combine(new PropertyBreadcrumbSection(filter, index));
     }
 
     /// <summary>
@@ -149,7 +166,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <returns>The new breadcrumbs.</returns>
     /// <exception cref="ArgumentException"><paramref name="node"/> must be either a <see cref="IPropertySourceNode"/> or be the direct child of a list.</exception>
     /// <exception cref="ArgumentNullException"/>
-    public PropertyBreadcrumbs Combine(ISourceNode node, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public PropertyBreadcrumbs Combine(ISourceNode node, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
         if (node == null)
             throw new ArgumentNullException(nameof(node));
@@ -162,19 +179,19 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
         if (_sections == null || _sections.Length == 0)
         {
             PropertyBreadcrumbSection section = listParent == null
-                ? new PropertyBreadcrumbSection(node, context, ((IPropertySourceNode)node).Key)
-                : new PropertyBreadcrumbSection(node, context, node.Index, null);
+                ? new PropertyBreadcrumbSection(node, filter, ((IPropertySourceNode)node).Key)
+                : new PropertyBreadcrumbSection(node, filter, node.Index, null);
 
             return new PropertyBreadcrumbs(section);
         }
 
         if (listParent == null)
         {
-            return Combine(new PropertyBreadcrumbSection(node, context, ((IPropertySourceNode)node).Key));
+            return Combine(new PropertyBreadcrumbSection(node, filter, ((IPropertySourceNode)node).Key));
         }
 
         ref PropertyBreadcrumbSection previous = ref _sections[^1];
-        if ((object?)previous.ParentNode == listParent.Parent && previous.Index < 0 && context == previous.Context)
+        if ((object?)previous.ParentNode == listParent.Parent && previous.Index < 0 && filter == previous.Filter)
         {
             // previous node is parent of current node
             PropertyBreadcrumbSection[] sections = new PropertyBreadcrumbSection[_sections.Length];
@@ -186,11 +203,11 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
         // Property [ Element ]
         if (node.Parent.Parent is IPropertySourceNode nodeParentProperty)
         {
-            return Combine(new PropertyBreadcrumbSection(nodeParentProperty, context, node.Index, nodeParentProperty.Key));
+            return Combine(new PropertyBreadcrumbSection(nodeParentProperty, filter, node.Index, nodeParentProperty.Key));
         }
 
         // Property [ [ Element ] ]
-        return Combine(new PropertyBreadcrumbSection(node.Parent, context, node.Index, null));
+        return Combine(new PropertyBreadcrumbSection(node.Parent, filter, node.Index, null));
     }
 
     private PropertyBreadcrumbs Combine(PropertyBreadcrumbSection crumb)
@@ -213,9 +230,9 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <param name="propertyRef">The input string to parse.</param>
     /// <param name="propertyName">The name of the property which is located at the returned breadcrumbs.</param>
     /// <returns>The location of the described property.</returns>
-    public static PropertyBreadcrumbs FromPropertyRef(ReadOnlySpan<char> propertyRef, out string propertyName, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public static PropertyBreadcrumbs FromPropertyRef(ReadOnlySpan<char> propertyRef, out string propertyName, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
-        return FromPropertyRef(propertyRef, null, out propertyName, context);
+        return FromPropertyRef(propertyRef, null, out propertyName, filter);
     }
 
     /// <summary>
@@ -225,12 +242,12 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <param name="propertyRef">The input string to parse.</param>
     /// <param name="propertyName">The name of the property which is located at the returned breadcrumbs.</param>
     /// <returns>The location of the described property.</returns>
-    public static PropertyBreadcrumbs FromPropertyRef(string propertyRef, out string propertyName, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public static PropertyBreadcrumbs FromPropertyRef(string propertyRef, out string propertyName, LegacyExpansionFilter filter = LegacyExpansionFilter.Either)
     {
-        return FromPropertyRef(propertyRef.AsSpan(), propertyRef, out propertyName, context);
+        return FromPropertyRef(propertyRef.AsSpan(), propertyRef, out propertyName, filter);
     }
 
-    private static PropertyBreadcrumbs FromPropertyRef(ReadOnlySpan<char> propertyRef, string? propertyRefStr, out string propertyName, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    private static PropertyBreadcrumbs FromPropertyRef(ReadOnlySpan<char> propertyRef, string? propertyRefStr, out string propertyName, LegacyExpansionFilter filter = LegacyExpansionFilter.Either)
     {
         if (propertyRef.IsEmpty)
         {
@@ -305,7 +322,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
                             goto default;
 
                         escCount = 0;
-                        section[sectionIndex] = new PropertyBreadcrumbSection(sb.ToString(), context);
+                        section[sectionIndex] = new PropertyBreadcrumbSection(sb.ToString(), filter);
                         ++sectionIndex;
                         sb.Clear();
                         break;
@@ -322,12 +339,12 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
                         ++sectionIndex;
                         if (sb.Length > 0)
                         {
-                            sec = new PropertyBreadcrumbSection(sb.ToString(), context, specifiedIndex);
+                            sec = new PropertyBreadcrumbSection(sb.ToString(), filter, specifiedIndex);
                             sb.Clear();
                         }
                         else
                         {
-                            sec = new PropertyBreadcrumbSection(context, specifiedIndex);
+                            sec = new PropertyBreadcrumbSection(filter, specifiedIndex);
                         }
                         i = lastIndex;
                         break;
@@ -376,18 +393,18 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
                         ++sectionIndex;
                         if (hasDictSection)
                         {
-                            sec = new PropertyBreadcrumbSection(propertyRef.Slice(prevIndex + 1, index - prevIndex - 1).ToString(), context, specifiedIndex);
+                            sec = new PropertyBreadcrumbSection(propertyRef.Slice(prevIndex + 1, index - prevIndex - 1).ToString(), filter, specifiedIndex);
                         }
                         else
                         {
-                            sec = new PropertyBreadcrumbSection(context, specifiedIndex);
+                            sec = new PropertyBreadcrumbSection(filter, specifiedIndex);
                         }
                         hasDictSection = propertyRef[lastIndex] == '.';
                         break;
 
                     case '.':
                         hasDictSection = true;
-                        section[sectionIndex] = new PropertyBreadcrumbSection(propertyRef.Slice(prevIndex + 1, index - prevIndex - 1).ToString(), context);
+                        section[sectionIndex] = new PropertyBreadcrumbSection(propertyRef.Slice(prevIndex + 1, index - prevIndex - 1).ToString(), filter);
                         ++sectionIndex;
                         break;
                 }
@@ -597,11 +614,11 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
                     case IListSourceNode list:
                         if (list.Parent is IPropertySourceNode propertyNode)
                         {
-                            sections[--sectionCt] = new PropertyBreadcrumbSection(propertyNode, PropertyResolutionContext.Modern, lastIndex, propertyNode.Key);
+                            sections[--sectionCt] = new PropertyBreadcrumbSection(propertyNode, LegacyExpansionFilter.Modern, lastIndex, propertyNode.Key);
                         }
                         else
                         {
-                            sections[--sectionCt] = new PropertyBreadcrumbSection(list, PropertyResolutionContext.Modern, lastIndex, null);
+                            sections[--sectionCt] = new PropertyBreadcrumbSection(list, LegacyExpansionFilter.Modern, lastIndex, null);
                         }
                         lastIndex = parent.Index;
                         break;
@@ -609,7 +626,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
                     case IDictionarySourceNode dict:
                         if (dict.Parent is IPropertySourceNode prop)
                         {
-                            sections[--sectionCt] = new PropertyBreadcrumbSection(prop, PropertyResolutionContext.Modern, prop.Key);
+                            sections[--sectionCt] = new PropertyBreadcrumbSection(prop, LegacyExpansionFilter.Modern, prop.Key);
                             lastIndex = -1;
                             break;
                         }
@@ -962,7 +979,7 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
     // either list or property
     public readonly ISourceNode? ParentNode;
     
-    public readonly PropertyResolutionContext Context;
+    public readonly LegacyExpansionFilter Filter;
 
     /// <summary>
     /// Whether or not this section is a 'root' reference, as in it's instructs the path to start at the root of the file.
@@ -975,7 +992,7 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
         Index = other.Index;
         Property = newProperty;
         ParentNode = other.ParentNode;
-        Context = other.Context;
+        Filter = other.Filter;
     }
     
     internal PropertyBreadcrumbSection(in PropertyBreadcrumbSection other, int newIndex)
@@ -983,55 +1000,55 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
         Index = newIndex;
         Property = other.Property;
         ParentNode = other.ParentNode;
-        Context = other.Context;
+        Filter = other.Filter;
     }
 
-    public PropertyBreadcrumbSection(PropertyResolutionContext context, int index)
+    public PropertyBreadcrumbSection(LegacyExpansionFilter filter, int index)
     {
-        Context = context;
+        Filter = filter;
         Index = index;
     }
 
-    public PropertyBreadcrumbSection(DatProperty property, PropertyResolutionContext context)
+    public PropertyBreadcrumbSection(DatProperty property, LegacyExpansionFilter filter)
     {
         Property = property;
-        Context = context;
+        Filter = filter;
         Index = -1;
     }
 
-    public PropertyBreadcrumbSection(DatProperty property, PropertyResolutionContext context, int index)
+    public PropertyBreadcrumbSection(DatProperty property, LegacyExpansionFilter filter, int index)
     {
         Property = property;
-        Context = context;
+        Filter = filter;
         Index = index;
     }
 
-    public PropertyBreadcrumbSection(string key, PropertyResolutionContext context)
+    public PropertyBreadcrumbSection(string key, LegacyExpansionFilter filter)
     {
         Property = key;
-        Context = context;
+        Filter = filter;
         Index = -1;
     }
 
-    public PropertyBreadcrumbSection(string key, PropertyResolutionContext context, int index)
+    public PropertyBreadcrumbSection(string key, LegacyExpansionFilter filter, int index)
     {
         Property = key;
-        Context = context;
+        Filter = filter;
         Index = index;
     }
 
-    public PropertyBreadcrumbSection(ISourceNode parentNode, PropertyResolutionContext context, string? propertyName)
+    public PropertyBreadcrumbSection(ISourceNode parentNode, LegacyExpansionFilter filter, string? propertyName)
     {
         ParentNode = parentNode;
-        Context = context;
+        Filter = filter;
         Index = -1;
         Property = propertyName;
     }
 
-    public PropertyBreadcrumbSection(ISourceNode parentNode, PropertyResolutionContext context, int index, string? propertyName)
+    public PropertyBreadcrumbSection(ISourceNode parentNode, LegacyExpansionFilter filter, int index, string? propertyName)
     {
         ParentNode = parentNode;
-        Context = context;
+        Filter = filter;
         Index = index;
         Property = propertyName;
     }
@@ -1118,7 +1135,7 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
 
     public readonly bool Equals(in PropertyBreadcrumbSection other) => Index == other.Index
                                                                        && (Property?.Equals(other.Property) ?? (other.Property == null))
-                                                                       && Context == other.Context
+                                                                       && Filter == other.Filter
                                                                        && ReferenceEquals(ParentNode, other.ParentNode);
 
     /// <inheritdoc />
@@ -1129,7 +1146,7 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
     {
         unchecked
         {
-            return (Index * 397) ^ (Property?.GetHashCode() ?? 0) ^ ((int)Context * 397) ^ (ParentNode?.GetHashCode() ?? 0);
+            return (Index * 397) ^ (Property?.GetHashCode() ?? 0) ^ ((int)Filter * 397) ^ (ParentNode?.GetHashCode() ?? 0);
         }
     }
 
@@ -1163,5 +1180,211 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
         {
             sb.Append("[^").Append(-(Index + 1)).Append(']');
         }
+    }
+}
+
+/// <summary>
+/// Facilitates a fluent API to create a <see cref="PropertyBreadcrumbs"/> value when you don't know the number of sections ahead of time.
+/// Uses an <see cref="ArrayPool{T}"/> to dynamically resize the array as you add more sections.
+/// <example>
+/// <code>
+/// // Blueprints_1_Conditions_0/MyProperty
+/// PropertyBreadcrumbs breadcrumbs = PropertyReference.Builder(out _)
+///     .Property("Blueprints", 1, PropertyResolutionContext.Legacy)
+///     .Property("Conditions", 0, PropertyResolutionContext.Legacy)
+///     .Build();
+/// 
+/// // Fishing_Catchable/MyProperty
+/// PropertyBreadcrumbs breadcrumbs = PropertyReference.Builder(out _)
+///     .Property("Fishing_Catchable")
+///     .Build();
+/// </code>
+/// </example>
+/// </summary>
+/// <remarks>Call <see cref="Build"/> when you're done.</remarks>
+public ref struct PropertyBreadcrumbsBuilder
+{
+    private ArrayPool<PropertyBreadcrumbSection>? _pool;
+    private int _count;
+    private PropertyBreadcrumbSection[]? _array;
+
+    internal PropertyBreadcrumbsBuilder(ArrayPool<PropertyBreadcrumbSection> pool)
+    {
+        _pool = pool;
+        _count = 0;
+        _array = null;
+    }
+
+    /// <summary>
+    /// Append a new section to the builder. Better to use other methods instead.
+    /// </summary>
+    /// <returns>A reference to the original builder.</returns>
+    [UnscopedRef]
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    public ref PropertyBreadcrumbsBuilder Add(PropertyBreadcrumbSection section)
+    {
+        ExtendArrayForOne();
+        _array[_count] = section;
+        ++_count;
+        return ref this;
+    }
+
+    /// <summary>
+    /// Append a property access to the builder.
+    /// </summary>
+    /// <param name="propertyName">The name of a property to access.</param>
+    /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
+    /// <returns>A reference to the original builder.</returns>
+    [UnscopedRef]
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    public ref PropertyBreadcrumbsBuilder Property(string propertyName, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
+    {
+        ExtendArrayForOne();
+        _array[_count] = new PropertyBreadcrumbSection(propertyName, context);
+        ++_count;
+        return ref this;
+    }
+
+    /// <summary>
+    /// Append an indexed property access to the builder.
+    /// </summary>
+    /// <param name="propertyName">The name of a property to access.</param>
+    /// <param name="index">The index within the given property's value to access.</param>
+    /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
+    /// <returns>A reference to the original builder.</returns>
+    [UnscopedRef]
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    public ref PropertyBreadcrumbsBuilder PropertyIndex(string propertyName, int index, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
+    {
+        ExtendArrayForOne();
+        _array[_count] = new PropertyBreadcrumbSection(propertyName, context, index);
+        ++_count;
+        return ref this;
+    }
+
+    /// <summary>
+    /// Append an index access to the builder.
+    /// </summary>
+    /// <param name="index">The index within a value to access.</param>
+    /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
+    /// <returns>A reference to the original builder.</returns>
+    [UnscopedRef]
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    public ref PropertyBreadcrumbsBuilder Index(int index, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
+    {
+        ExtendArrayForOne();
+        _array[_count] = new PropertyBreadcrumbSection((string?)null!, context, index);
+        ++_count;
+        return ref this;
+    }
+
+    /// <summary>
+    /// Append a property access to the builder.
+    /// </summary>
+    /// <param name="propertyName">The name of a property to access.</param>
+    /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
+    /// <returns>A reference to the original builder.</returns>
+    [UnscopedRef]
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    public ref PropertyBreadcrumbsBuilder Property(DatProperty property, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
+    {
+        ExtendArrayForOne();
+        _array[_count] = new PropertyBreadcrumbSection(property, context);
+        ++_count;
+        return ref this;
+    }
+
+    /// <summary>
+    /// Append an indexed property access to the builder.
+    /// </summary>
+    /// <param name="propertyName">The name of a property to access.</param>
+    /// <param name="index">The index within the given property's value to access.</param>
+    /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
+    /// <returns>A reference to the original builder.</returns>
+    [UnscopedRef]
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    public ref PropertyBreadcrumbsBuilder PropertyIndex(DatProperty property, int index, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
+    {
+        ExtendArrayForOne();
+        _array[_count] = new PropertyBreadcrumbSection(property, context, index);
+        ++_count;
+        return ref this;
+    }
+
+    /// <summary>
+    /// Create a <see cref="PropertyBreadcrumbs"/> from this builder. Also disposes the builder.
+    /// </summary>
+    public PropertyBreadcrumbs Build()
+    {
+        AssertNotDisposed();
+
+        PropertyBreadcrumbSection[]? arr = _array;
+        if (arr == null)
+            return PropertyBreadcrumbs.Root;
+
+        PropertyBreadcrumbSection[] finalArray = new PropertyBreadcrumbSection[_count];
+        for (int i = 0; i < _count; ++i)
+        {
+            finalArray[i] = arr[i];
+        }
+        Dispose();
+        return new PropertyBreadcrumbs(finalArray);
+    }
+
+    [MemberNotNull(nameof(_pool))]
+    private void AssertNotDisposed()
+    {
+        if (_pool == null)
+            throw new ObjectDisposedException(nameof(PropertyBreadcrumbsBuilder));
+    }
+
+    [MemberNotNull(nameof(_array))]
+    [MemberNotNull(nameof(_pool))]
+    private void ExtendArrayForOne()
+    {
+        AssertNotDisposed();
+
+        if (_array == null)
+        {
+            _array = _pool.Rent(4);
+        }
+        else if (_array.Length == _count)
+        {
+            PropertyBreadcrumbSection[] oldArray = _array;
+            PropertyBreadcrumbSection[] newArray = new PropertyBreadcrumbSection[Math.Max(_array.Length * 2, _count + 1)];
+            for (int i = 0; i < _count; ++i)
+            {
+                newArray[i] = oldArray[i];
+                oldArray[i] = default;
+            }
+            _array = newArray;
+            _pool.Return(oldArray, clearArray: false);
+        }
+    }
+
+    /// <summary>
+    /// Cleans up resources used by this builder.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_array != null && _pool != null)
+        {
+            for (int i = 0; i < _count; ++i)
+            {
+                _array[i] = default;
+            }
+
+            _pool.Return(_array, clearArray: false);
+        }
+
+        _array = null;
+        _count = 0;
+        _pool = null;
     }
 }

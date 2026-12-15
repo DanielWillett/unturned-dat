@@ -71,6 +71,7 @@ public static class DataRefs
         Properties = properties.ToImmutable();
     }
 
+    /// <inheritdoc cref="TryReadDataRef{TDataRefReadContext}(string,IType?,DatProperty,out IDataRef?,ref TDataRefReadContext)"/>
     public static bool TryReadDataRef(
         string text,
         IType? type,
@@ -81,6 +82,16 @@ public static class DataRefs
         return TryReadDataRef(text, type, owner, out dataRef, ref c);
     }
 
+    /// <summary>
+    /// Read a weakly-typed data-ref from some <paramref name="text"/>.
+    /// </summary>
+    /// <typeparam name="TDataRefReadContext">Context that can provide extra properties that aren't usually available.</typeparam>
+    /// <param name="text">Value to parse.</param>
+    /// <param name="type">Type of value to read, if known.</param>
+    /// <param name="owner">The property that defines the data-ref.</param>
+    /// <param name="dataRef">The parsed value.</param>
+    /// <param name="context">Context that can provide extra properties that aren't usually available.</param>
+    /// <returns>Whether or not the value could be parsed successfully.</returns>
     public static bool TryReadDataRef<TDataRefReadContext>(
         string text,
         IType? type,
@@ -101,33 +112,7 @@ public static class DataRefs
             return false;
         }
 
-        IDataRefTarget? target = null;
-        if (!isRootEscaped)
-        {
-            foreach (KeyValuePair<string, DataRefRootFactory> factoryPair in Roots)
-            {
-                if (!root.Equals(factoryPair.Key, StringComparison.OrdinalIgnoreCase))
-                    continue;
-
-                target = factoryPair.Value(type, owner);
-                break;
-            }
-
-            if (context != null)
-            {
-                if (context.TryReadTarget(root, type, owner, out IDataRefTarget? target2))
-                    target = target2;
-            }
-        }
-
-        if (target == null)
-        {
-            if (owner == null)
-                throw new ArgumentNullException(nameof(owner));
-
-            PropertyReference propRef = PropertyReference.Parse(root, PropertyResolutionContext.Unknown);
-            target = new PropertyDataRef(propRef, owner);
-        }
+        IDataRefTarget target = GetDataRefTarget(root, isRootEscaped, owner, type, ref context);
 
         if (property.IsEmpty)
         {
@@ -141,8 +126,117 @@ public static class DataRefs
             return false;
         }
 
-        OneOrMore<KeyValuePair<string, object?>> propertyList = OneOrMore<KeyValuePair<string, object?>>.Null;
-        OneOrMore<int> indexList = OneOrMore<int>.Null;
+        if (!TryParseDataRefArgs(
+                indices,
+                properties,
+                out OneOrMore<KeyValuePair<string, object?>> propertyList,
+                out OneOrMore<int> indexList
+            ))
+        {
+            return false;
+        }
+
+        if (type != null)
+        {
+            PropertyTypeVisitor visitor;
+            visitor.DataRef = null;
+            visitor.Target = target;
+            visitor.PropertyFactory = propFactory;
+            visitor.Indices = indexList;
+            visitor.JsonProperties = propertyList;
+            type.Visit(ref visitor);
+            if (visitor.DataRef != null)
+            {
+                dataRef = visitor.DataRef;
+                return true;
+            }
+        }
+
+        dataRef = propFactory.CreateDataRef(target, indexList, propertyList);
+        return true;
+    }
+
+    /// <inheritdoc cref="TryReadDataRef{TValue,TDataRefReadContext}"/>
+    public static bool TryReadDataRef<TValue>(
+        string text,
+        IType<TValue> type,
+        DatProperty owner,
+        [NotNullWhen(true)] out IDataRef<TValue>? dataRef
+    ) where TValue : IEquatable<TValue>
+    {
+        NilDataRefContext c;
+        return TryReadDataRef(text, type, owner, out dataRef, ref c);
+    }
+
+    /// <summary>
+    /// Read a strongly-typed data-ref from some <paramref name="text"/>.
+    /// </summary>
+    /// <typeparam name="TValue">The type of value the data-ref should return.</typeparam>
+    /// <typeparam name="TDataRefReadContext">Context that can provide extra properties that aren't usually available.</typeparam>
+    /// <param name="text">Value to parse.</param>
+    /// <param name="type">Type of value to read, if known.</param>
+    /// <param name="owner">The property that defines the data-ref.</param>
+    /// <param name="dataRef">The parsed value.</param>
+    /// <param name="context">Context that can provide extra properties that aren't usually available.</param>
+    /// <returns>Whether or not the value could be parsed successfully.</returns>
+    public static bool TryReadDataRef<TValue, TDataRefReadContext>(
+        string text,
+        IType<TValue> type,
+        DatProperty owner,
+        [NotNullWhen(true)] out IDataRef<TValue>? dataRef,
+        ref TDataRefReadContext context
+    )
+        where TValue : IEquatable<TValue>
+        where TDataRefReadContext : IDataRefReadContext?
+    {
+        dataRef = null;
+
+        if (!TryParseDataRef(text,
+                out ReadOnlySpan<char> root,
+                out bool isRootEscaped,
+                out ReadOnlySpan<char> property,
+                out ReadOnlySpan<char> indices,
+                out ReadOnlySpan<char> properties))
+        {
+            return false;
+        }
+
+        IDataRefTarget target = GetDataRefTarget(root, isRootEscaped, owner, type, ref context);
+
+        if (property.IsEmpty)
+        {
+            dataRef = target as IDataRef<TValue>;
+            return dataRef != null;
+        }
+
+        string propertyName = property.ToString();
+        if (!Properties.TryGetValue(propertyName, out IPropertyFactory? propFactory))
+        {
+            return false;
+        }
+
+        if (!TryParseDataRefArgs(
+                indices,
+                properties,
+                out OneOrMore<KeyValuePair<string, object?>> propertyList,
+                out OneOrMore<int> indexList
+            ))
+        {
+            return false;
+        }
+
+        dataRef = propFactory.CreateDataRef(type, target, indexList, propertyList);
+        return true;
+    }
+
+    private static bool TryParseDataRefArgs(
+        ReadOnlySpan<char> indices,
+        ReadOnlySpan<char> properties,
+        out OneOrMore<KeyValuePair<string, object?>> propertyList,
+        out OneOrMore<int> indexList)
+    {
+        propertyList = OneOrMore<KeyValuePair<string, object?>>.Null;
+        indexList = OneOrMore<int>.Null;
 
         if (!indices.IsEmpty)
         {
@@ -200,24 +294,41 @@ public static class DataRefs
             propertyList = new OneOrMore<KeyValuePair<string, object?>>(propertyListBuffer);
         }
 
-        if (type != null)
+        return true;
+    }
+
+    private static IDataRefTarget GetDataRefTarget<TDataRefReadContext>(ReadOnlySpan<char> root, bool isRootEscaped, DatProperty owner, IType? type, ref TDataRefReadContext context)
+        where TDataRefReadContext : IDataRefReadContext?
+    {
+        IDataRefTarget? target = null;
+        if (!isRootEscaped)
         {
-            PropertyTypeVisitor visitor;
-            visitor.DataRef = null;
-            visitor.Target = target;
-            visitor.PropertyFactory = propFactory;
-            visitor.Indices = indexList;
-            visitor.JsonProperties = propertyList;
-            type.Visit(ref visitor);
-            if (visitor.DataRef != null)
+            foreach (KeyValuePair<string, DataRefRootFactory> factoryPair in Roots)
             {
-                dataRef = visitor.DataRef;
-                return true;
+                if (!root.Equals(factoryPair.Key, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                target = factoryPair.Value(type, owner);
+                break;
+            }
+
+            if (context != null)
+            {
+                if (context.TryReadTarget(root, type, owner, out IDataRefTarget? target2))
+                    target = target2;
             }
         }
 
-        dataRef = propFactory.CreateDataRef(target, indexList, propertyList);
-        return true;
+        if (target == null)
+        {
+            if (owner == null)
+                throw new ArgumentNullException(nameof(owner));
+
+            PropertyReference propRef = PropertyReference.Parse(root, LegacyExpansionFilter.Either);
+            target = new PropertyDataRef(propRef, owner);
+        }
+
+        return target;
     }
 
     internal struct NilDataRefContext : IDataRefReadContext

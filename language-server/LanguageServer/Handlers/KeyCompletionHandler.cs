@@ -7,6 +7,7 @@ using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Spec;
+using UnturnedDat.Data.Types;
 using UnturnedDat.LanguageServer.Completions;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Utility;
@@ -103,6 +104,7 @@ internal class KeyCompletionHandler : ICompletionHandler
             strategyContext.File = file;
             strategyContext.Capabilities = _clientCapabilities;
             strategyContext.Context = request.Context;
+            strategyContext.PropertyInfo = new Lazy<AutoCompletePropertyInfo>(strategy.CalculatePropertyInfo, LazyThreadSafetyMode.None);
 
             return strategy.GetCompletions(in strategyContext);
         }

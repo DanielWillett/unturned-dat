@@ -9,7 +9,7 @@ namespace UnturnedDat.Data.Utility;
 /// <summary>
 /// A disposable list that works from the array pool.
 /// </summary>
-/// <typeparam name="T"></typeparam>
+/// <typeparam name="T">Element type in the list.</typeparam>
 public class PooledList<T> : IList<T>, IReadOnlyList<T>, IList, IDisposable
 {
     private readonly IEqualityComparer<T>? _equalityComparer;

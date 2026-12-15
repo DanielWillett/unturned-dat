@@ -1,7 +1,6 @@
 ﻿using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using System.Collections.Immutable;
 using System.Globalization;
-using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
@@ -20,6 +19,11 @@ internal sealed class PropertyKeyCompletionStrategy(
     int insertionIndex
 ) : BaseCompletionStrategy
 {
+    public override AutoCompletePropertyInfo CalculatePropertyInfo()
+    {
+        return default;
+    }
+
     public override CompletionList GetCompletions(in CompletionStrategyContext context)
     {
         ApplyContext(in context);

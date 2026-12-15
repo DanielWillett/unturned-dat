@@ -17,14 +17,15 @@ internal struct CompletionStrategyContext
     public OpenedFile File;
     public ClientCapabilities? Capabilities;
     public CompletionContext? Context;
+    public Lazy<AutoCompletePropertyInfo> PropertyInfo;
 }
 
 internal abstract class BaseCompletionStrategy
 {
     protected static readonly Container<string> CommitKeys = new Container<string>("\t", " ", "\"");
     protected static readonly Container<string> FlagCommitKeys = new Container<string>(" ", "\t", "\n", "\"");
-    protected static readonly Container<string> ValueCommitKeys = new Container<string>(" ", "\t", "\n", "\"");
-    protected static readonly Container<string> FlagEnumCommitKeys = new Container<string>(" ", ",", "\t", "\n", "\"");
+    protected static readonly Container<string> ValueCommitKeys = new Container<string>("\t", "\n", "\"");
+    protected static readonly Container<string> CommaDelimitedCommitKeys = new Container<string>(",", "\t", "\n", "\"");
 
     protected bool SupportsInsertReplace;
     protected bool SupportsCommitChars;
@@ -32,6 +33,7 @@ internal abstract class BaseCompletionStrategy
     protected static readonly CompletionList NoResults = new CompletionList();
 
     public abstract CompletionList GetCompletions(in CompletionStrategyContext context);
+    public abstract AutoCompletePropertyInfo CalculatePropertyInfo();
 
     protected void ApplyContext(in CompletionStrategyContext context)
     {
@@ -47,6 +49,7 @@ internal abstract class BaseCompletionStrategy
             keyContext.TriggerKey = '\0';
 
         keyContext.CaretPosition = context.Position;
+        keyContext.Property = context.PropertyInfo;
     }
 
     protected virtual CompletionItem CreateCompletionItem(AutoCompleteResult result)
@@ -78,7 +81,7 @@ internal abstract class BaseCompletionStrategy
             {
                 AutoCompleteResultType.FlagKey             => FlagCommitKeys,
                 AutoCompleteResultType.Key                 => CommitKeys,
-                _ when result.ValueType is DatFlagEnumType => FlagEnumCommitKeys,
+                AutoCompleteResultType.CommaDelimitedValue => CommaDelimitedCommitKeys,
                 _                                          => ValueCommitKeys
             },
             TextEdit =

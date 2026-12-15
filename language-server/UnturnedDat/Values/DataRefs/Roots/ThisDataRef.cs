@@ -121,7 +121,7 @@ public sealed class ThisDataRef : RootDataRef<ThisDataRef>
     protected override bool AcceptProperty(in IsLegacyProperty property, ref FileEvaluationContext ctx, out bool value)
     {
         value = false;
-        if (!DatObjectStack.TryGetCurrent(out IObjectStackContext? context))
+        if (!DatObjectStack.TryGetCurrent(out ObjectStackContext? context))
         {
             value = false;
             return false;

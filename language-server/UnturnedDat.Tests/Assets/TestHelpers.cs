@@ -9,6 +9,10 @@ namespace UnturnedDat.Tests.Assets;
 
 internal static class TestHelpers
 {
+    internal static IDisposable AddRootPropertyForTest(DatTypeWithProperties type, DatProperty testProperty)
+    {
+        return AddRootPropertyForTest(type, testProperty.Context, testProperty);
+    }
     internal static IDisposable AddRootPropertyForTest(DatTypeWithProperties type, SpecPropertyContext context, DatProperty testProperty)
     {
         ImmutableArray<DatProperty> oldArray = type.GetPropertyArray(context);

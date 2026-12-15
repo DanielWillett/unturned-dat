@@ -12,10 +12,10 @@ namespace UnturnedDat.Data.Types;
 public sealed class AutoCompleteResult
 {
     private readonly bool _isQuoted;
-    public required string Text { get; init; }
+    public required string Text { get; set; }
     public required FileRange InsertRange { get; init; }
     public required FileRange ReplaceRange { get; init; }
-    public required AutoCompleteResultType Type { get; init; }
+    public required AutoCompleteResultType Type { get; set; }
 
     public AutoCompleteFlags Flags
     {
@@ -106,7 +106,8 @@ public enum AutoCompleteResultType
 {
     Value,
     Key,
-    FlagKey
+    FlagKey,
+    CommaDelimitedValue
 }
 
 [Flags]

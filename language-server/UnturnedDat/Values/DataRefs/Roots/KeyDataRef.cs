@@ -50,7 +50,7 @@ public sealed class KeyDataRef<TKey> : RootDataRef<TKey, KeyDataRef<TKey>>
         out Optional<TKey> value)
     {
         string? key = null;
-        foreach (IObjectStackContext context in DatObjectStack.AsEnumerable())
+        foreach (ObjectStackContext context in DatObjectStack.AsEnumerable())
         {
             if (context is not ObjectStackDictionaryContext dictContext)
                 continue;

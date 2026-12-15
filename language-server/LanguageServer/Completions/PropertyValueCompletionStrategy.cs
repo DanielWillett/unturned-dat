@@ -1,5 +1,5 @@
-﻿using System.Globalization;
-using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+﻿using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+using System.Globalization;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Project;
@@ -11,6 +11,13 @@ namespace UnturnedDat.LanguageServer.Completions;
 
 internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode property) : BaseCompletionStrategy
 {
+    private AutoCompletePropertyInfo _info;
+    
+    public override AutoCompletePropertyInfo CalculatePropertyInfo()
+    {
+        return _info;
+    }
+
     public override CompletionList GetCompletions(in CompletionStrategyContext context)
     {
         ApplyContext(in context);
@@ -33,16 +40,18 @@ internal sealed class PropertyValueCompletionStrategy(IPropertySourceNode proper
 
         if (!ctx.TryGetTargetRoot(out IDictionarySourceNode? root)
             || !rootBreadcrumbs.TryTraceRelativeTo(
-                    root,
-                    context.FileType.Information,
-                    out _,
-                    out IType? valueType,
-                    out DatProperty? datProperty,
-                    ref ctx
-                ))
+                root,
+                context.FileType.Information,
+                out _,
+                out IType? valueType,
+                out DatProperty? datProperty,
+                ref ctx
+            ))
         {
             return NoResults;
         }
+
+        _info = new AutoCompletePropertyInfo { Property = datProperty, Type = valueType };
 
         ReadOnlyMemory<char> searchStart;
         if (property.Value is IValueSourceNode valueNode)

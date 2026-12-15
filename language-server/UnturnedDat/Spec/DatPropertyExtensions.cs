@@ -449,7 +449,7 @@ public static class DatPropertyExtensions
             }
 
             type = ctx.FileType.Information;
-            filter = breadcrumbs[^1].Context.ToKeyFilter();
+            filter = breadcrumbs[^1].Filter;
         }
         else if (!ctx.TryGetTargetDictionary(out startingDictionary, out type, out dictType))
         {
@@ -615,7 +615,7 @@ public static class DatPropertyExtensions
             }
 
             type = ctx.FileType.Information;
-            filter = breadcrumbs[^1].Context.ToKeyFilter();
+            filter = breadcrumbs[^1].Filter;
         }
         else if (!ctx.TryGetTargetDictionary(out startingDictionary, out type, out dictType))
         {

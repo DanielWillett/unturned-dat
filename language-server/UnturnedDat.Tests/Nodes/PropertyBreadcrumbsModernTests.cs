@@ -3,7 +3,6 @@ using System.Collections.Immutable;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
@@ -13,7 +12,7 @@ using UnturnedDat.Tests.Assets;
 namespace UnturnedDat.Tests.Nodes;
 
 [TestFixture]
-public class PropertyBreadcrumbsTests
+public class PropertyBreadcrumbsModernTests
 {
     private IParsingServices _parsingServices;
 
@@ -23,15 +22,7 @@ public class PropertyBreadcrumbsTests
         ILoggerFactory loggerFactory = LoggerFactory.Create(l => l.AddSimpleConsole());
         IAssetSpecDatabase database = AssetSpecDatabase.FromOffline(loggerFactory: loggerFactory);
 
-        StaticSourceFileWorkspaceEnvironment env = new StaticSourceFileWorkspaceEnvironment(false, new Lazy<IParsingServices>(() => _parsingServices));
-        _parsingServices = new ParsingServiceProvider(
-            database,
-            loggerFactory,
-            env,
-            database.UnturnedInstallDirectory,
-            new InstallationEnvironment(database, loggerFactory, env),
-            new NilProjectFileProvider(database)
-        );
+        _parsingServices = database.ReadContext.ParsingServices;
 
         await database.InitializeAsync();
     }
@@ -266,7 +257,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern)
         );
 
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config.A", out string propertyName);
@@ -363,8 +354,8 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern),
-            new PropertyBreadcrumbSection(nestedProperty1, PropertyResolutionContext.Modern)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern),
+            new PropertyBreadcrumbSection(nestedProperty1, LegacyExpansionFilter.Modern)
         );
 
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config.NestedConfig.A", out string propertyName);
@@ -493,10 +484,10 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern),
-            new PropertyBreadcrumbSection(nestedProperty1, PropertyResolutionContext.Modern),
-            new PropertyBreadcrumbSection(nestedProperty2, PropertyResolutionContext.Modern, 1),
-            new PropertyBreadcrumbSection("Entry2", PropertyResolutionContext.Modern)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern),
+            new PropertyBreadcrumbSection(nestedProperty1, LegacyExpansionFilter.Modern),
+            new PropertyBreadcrumbSection(nestedProperty2, LegacyExpansionFilter.Modern, 1),
+            new PropertyBreadcrumbSection("Entry2", LegacyExpansionFilter.Modern)
         );
 
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config.NestedConfig.List[1].Entry2.A", out string propertyName);
@@ -596,8 +587,8 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern, 1),
-            new PropertyBreadcrumbSection(PropertyResolutionContext.Modern, 1)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern, 1),
+            new PropertyBreadcrumbSection(LegacyExpansionFilter.Modern, 1)
         );
         
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config[1][1].A", out string propertyName);
@@ -702,9 +693,9 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern, 1),
-            new PropertyBreadcrumbSection(PropertyResolutionContext.Modern, 0),
-            new PropertyBreadcrumbSection(PropertyResolutionContext.Modern, 0)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern, 1),
+            new PropertyBreadcrumbSection(LegacyExpansionFilter.Modern, 0),
+            new PropertyBreadcrumbSection(LegacyExpansionFilter.Modern, 0)
         );
         
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config[1][0][0].A", out string propertyName);
@@ -780,7 +771,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern)
         );
         
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config.A", out string propertyName);
@@ -859,7 +850,7 @@ public class PropertyBreadcrumbsTests
         PropertyBreadcrumbs dictBreadcrumbs = PropertyBreadcrumbs.FromNode(expectedDictionary);
 
         PropertyBreadcrumbs manualBreadcrumbs = new PropertyBreadcrumbs(
-            new PropertyBreadcrumbSection(testProperty, PropertyResolutionContext.Modern, index: 1)
+            new PropertyBreadcrumbSection(testProperty, LegacyExpansionFilter.Modern, index: 1)
         );
         
         PropertyBreadcrumbs parsedBreadcrumbs = PropertyBreadcrumbs.FromPropertyRef("Config[1].B", out string propertyName);

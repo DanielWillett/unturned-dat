@@ -1,5 +1,6 @@
 ﻿using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 
 namespace UnturnedDat.LanguageServer.Completions;
@@ -10,6 +11,13 @@ internal sealed class ListValueCompletionStrategy(
     int insertionIndex
 ) : BaseCompletionStrategy
 {
+    private AutoCompletePropertyInfo _info;
+
+    public override AutoCompletePropertyInfo CalculatePropertyInfo()
+    {
+        return _info;
+    }
+
     public override CompletionList GetCompletions(in CompletionStrategyContext context)
     {
         ApplyContext(in context);
@@ -30,13 +38,15 @@ internal sealed class ListValueCompletionStrategy(
                     context.FileType.Information,
                     out _,
                     out IType? valueType,
-                    out _,
+                    out DatProperty? datProperty,
                     ref ctx
                 )
             || valueType is not IAutoCompleteProviderType { AutoCompleteProvider: IListValueAutoCompleteProvider listValueProvider })
         {
             return NoResults;
         }
+
+        _info = new AutoCompletePropertyInfo { Property = datProperty, Type = valueType };
 
         ReadOnlyMemory<char> searchStart;
         if (valueNode != null)

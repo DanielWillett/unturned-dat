@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
@@ -51,10 +52,11 @@ public sealed class CommaDelimitedStringType : ITypeFactory
     /// <param name="subType">The element type of the list.</param>
     public static CommaDelimitedStringType<TElementType> Create<TElementType>(
         int? minCount, int? maxCount,
-        IType<TElementType> subType)
+        IType<TElementType> subType,
+        bool allowDuplicates = false)
         where TElementType : IEquatable<TElementType>
     {
-        return new CommaDelimitedStringType<TElementType>(minCount, maxCount, DefaultSplitOptions, subType);
+        return new CommaDelimitedStringType<TElementType>(minCount, maxCount, DefaultSplitOptions, subType, allowDuplicates);
     }
 
     /// <summary>
@@ -67,10 +69,11 @@ public sealed class CommaDelimitedStringType : ITypeFactory
     /// <param name="subType">The element type of the list.</param>
     public static CommaDelimitedStringType<TElementType> Create<TElementType>(
         int? minCount, int? maxCount, StringSplitOptions splitOptions,
-        IType<TElementType> subType)
+        IType<TElementType> subType,
+        bool allowDuplicates = false)
         where TElementType : IEquatable<TElementType>
     {
-        return new CommaDelimitedStringType<TElementType>(minCount, maxCount, splitOptions, subType);
+        return new CommaDelimitedStringType<TElementType>(minCount, maxCount, splitOptions, subType, allowDuplicates);
     }
 
     /// <summary>
@@ -81,7 +84,7 @@ public sealed class CommaDelimitedStringType : ITypeFactory
     public static CommaDelimitedStringType<TElementType> Create<TElementType>(IType<TElementType> subType)
         where TElementType : IEquatable<TElementType>
     {
-        return new CommaDelimitedStringType<TElementType>(null, null, DefaultSplitOptions, subType);
+        return new CommaDelimitedStringType<TElementType>(null, null, DefaultSplitOptions, subType, false);
     }
 
     IType ITypeFactory.CreateType(in JsonElement typeDefinition, string typeId, IDatSpecificationReadContext spec,
@@ -152,6 +155,12 @@ public sealed class CommaDelimitedStringType : ITypeFactory
                     );
             }
 
+            bool allowDuplicates = false;
+            if (Json.TryGetProperty("AllowDuplicates"u8, out element) && element.ValueKind != JsonValueKind.Null)
+            {
+                allowDuplicates = element.GetBoolean();
+            }
+
             StringSplitOptions splitOptions = DefaultSplitOptions;
 
             if (Json.TryGetProperty("SplitOptions"u8, out element) && element.ValueKind != JsonValueKind.Null)
@@ -179,7 +188,7 @@ public sealed class CommaDelimitedStringType : ITypeFactory
 #endif
             }
 
-            Result = new CommaDelimitedStringType<TElementType>(minValue.AsNullable(), maxValue.AsNullable(), splitOptions, type);
+            Result = new CommaDelimitedStringType<TElementType>(minValue.AsNullable(), maxValue.AsNullable(), splitOptions, type, allowDuplicates);
         }
     }
 }
@@ -192,6 +201,7 @@ public sealed class CommaDelimitedStringType : ITypeFactory
 ///     <item><c><see cref="IType{TElementType}"/> ElementType</c> - The type of elements in the list - required.</item>
 ///     <item><c><see cref="int"/> MinimumCount</c> - Minimum number of items (inclusive).</item>
 ///     <item><c><see cref="int"/> MaximumCount</c> - Maximum number of items (inclusive).</item>
+///     <item><c><see cref="bool"/> AllowDuplicates</c> - Whether or not duplicate values can be included in the list. Defaults to <see langword="false"/>.</item>
 /// </list>
 /// </para>
 /// </summary>
@@ -200,10 +210,13 @@ public sealed class CommaDelimitedStringType : ITypeFactory
 public class CommaDelimitedStringType<TElementType>
     : BaseType<EquatableArray<TElementType>, CommaDelimitedStringType<TElementType>>,
         ITypeParser<EquatableArray<TElementType>>,
-        IReferencingType
+        IReferencingType,
+        IAutoCompleteProviderType,
+        IValueAutoCompleteProvider
     where TElementType : IEquatable<TElementType>
 {
     private readonly IType<TElementType> _subType;
+    private readonly bool _allowDuplicates;
     private readonly int? _minCount;
     private readonly int? _maxCount;
     private readonly StringSplitOptions _splitOptions;
@@ -220,9 +233,10 @@ public class CommaDelimitedStringType<TElementType>
     /// <summary>
     /// Use the factory methods in <see cref="CommaDelimitedStringType"/> to create a list type.
     /// </summary>
-    internal CommaDelimitedStringType(int? minCount, int? maxCount, StringSplitOptions splitOptions, IType<TElementType> subType)
+    internal CommaDelimitedStringType(int? minCount, int? maxCount, StringSplitOptions splitOptions, IType<TElementType> subType, bool allowDuplicates)
     {
         _subType = subType;
+        _allowDuplicates = allowDuplicates;
         DisplayName = string.Format(Resources.Type_Name_CommaDelimitedString_Generic, subType.DisplayName);
 
         _splitOptions = splitOptions;
@@ -260,6 +274,9 @@ public class CommaDelimitedStringType<TElementType>
             writer.WriteString("SplitOptions"u8, ((CommaDelimitedStringType.FallbackStringSplitOptions)_splitOptions).ToString());
 #endif
         }
+
+        if (_allowDuplicates)
+            writer.WriteBoolean("AllowDuplicates"u8, true);
 
         writer.WriteEndObject();
     }
@@ -451,4 +468,78 @@ public class CommaDelimitedStringType<TElementType>
     }
 
     public override int GetHashCode() => HashCode.Combine(611860609, _subType, _minCount, _maxCount);
+
+    IAutoCompleteProvider? IAutoCompleteProviderType.AutoCompleteProvider => _subType is IAutoCompleteProviderType ? this : null;
+
+    void IValueAutoCompleteProvider.GetValueAutoCompleteCandidates(
+        ref FileEvaluationContext ctx,
+        IList<AutoCompleteResult> results,
+        ReadOnlyMemory<char> alreadyTypedPortion,
+        ISourceNode? valueNode,
+        IParentSourceNode parentNode,
+        int insertIndex,
+        in AutoCompleteContext keyContext)
+    {
+        if (_subType is not IAutoCompleteProviderType { AutoCompleteProvider: IValueAutoCompleteProvider valueProvider })
+            return;
+
+        int startPos = results.Count;
+
+        ReadOnlySpan<char> searchSpan = alreadyTypedPortion.Span;
+
+        valueProvider.GetValueAutoCompleteCandidates(ref ctx, results, alreadyTypedPortion, valueNode, parentNode, insertIndex, in keyContext);
+
+        for (int i = startPos; i < results.Count; ++i)
+        {
+            results[i].Type = AutoCompleteResultType.CommaDelimitedValue;
+        }
+
+        if (valueNode == null)
+            return;
+
+        bool trimEntries = (_splitOptions & (StringSplitOptions)2) != 0;
+
+        int maxElementCount = searchSpan.Count(',') + 1;
+        Span<Range> ranges = stackalloc Range[maxElementCount];
+
+        int segments = searchSpan.Split(ranges, ',', trimEntries, trimEntries, _splitOptions | StringSplitOptions.RemoveEmptyEntries);
+
+        // already full
+        if (segments >= _maxCount)
+        {
+            for (int i = results.Count - 1; i >= startPos; ++i)
+                results.RemoveAt(i);
+            return;
+        }
+
+        bool isSecondArg = keyContext.TriggerKey == ',' || SpanExtensions.EndsWith(searchSpan.TrimEnd(), ',');
+        bool needsSpaceBeforeMember = isSecondArg && trimEntries && SpanExtensions.EndsWith(searchSpan, ',');
+
+        if (needsSpaceBeforeMember)
+        {
+            for (int i = startPos; i < results.Count; ++i)
+            {
+                AutoCompleteResult result = results[i];
+                result.UnformattedLabel ??= result.Text;
+                result.Text = " " + result.Text;
+            }
+        }
+
+        if (!_allowDuplicates)
+        {
+            // remove already used elements
+            res: for (int i = results.Count - 1; i >= startPos; --i)
+            {
+                AutoCompleteResult result = results[i];
+                for (int r = 0; r < segments; ++r)
+                {
+                    if (searchSpan[ranges[r]].Equals(result.Text, StringComparison.OrdinalIgnoreCase))
+                    {
+                        results.RemoveAt(i);
+                        continue res;
+                    }
+                }
+            }
+        }
+    }
 }

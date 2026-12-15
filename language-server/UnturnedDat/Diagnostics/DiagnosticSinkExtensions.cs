@@ -88,7 +88,7 @@ public static class DiagnosticSinkExtensions
         if (maxFormatArguments == uint.MaxValue)
         {
             // "FromType"
-            foreach (IObjectStackContext context in DatObjectStack.AsEnumerable())
+            foreach (ObjectStackContext context in DatObjectStack.AsEnumerable())
             {
                 if (context is not ObjectStackObjectContext objContext)
                     continue;

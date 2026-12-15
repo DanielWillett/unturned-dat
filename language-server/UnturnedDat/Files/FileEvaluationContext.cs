@@ -108,7 +108,7 @@ public struct FileEvaluationContext
         PropertyContext = sourceFile.GetPropertyContext();
     }
 
-    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, DatProperty property, int index = -1, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, DatProperty property, int index = -1, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
     {
         CreateSubContextIntl(out ctx, index, property, context, static (bc, property, index, context) => bc.Combine(property, index, context));
     }
@@ -121,20 +121,20 @@ public struct FileEvaluationContext
             return;
         }
 
-        CreateSubContextIntl<DatProperty?>(out ctx, 0, null, PropertyResolutionContext.Unknown, static (_, _, _, _) => PropertyBreadcrumbs.Root);
+        CreateSubContextIntl<DatProperty?>(out ctx, 0, null, LegacyExpansionFilter.Either, static (_, _, _, _) => PropertyBreadcrumbs.Root);
     }
 
-    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, string key, int index = -1, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, string key, int index = -1, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
     {
         CreateSubContextIntl(out ctx, index, key, context, static (bc, key, index, context) => bc.Combine(key, index, context));
     }
 
-    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, int index, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, int index, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
     {
         CreateSubContextIntl<DatProperty?>(out ctx, index, null, context, static (bc, _, index, context) => bc.Combine(index, context));
     }
 
-    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, ISourceNode node, PropertyResolutionContext context = PropertyResolutionContext.Modern)
+    public void CreateSubContext([UnscopedRef] out FileEvaluationContext ctx, ISourceNode node, LegacyExpansionFilter context = LegacyExpansionFilter.Modern)
     {
         CreateSubContextIntl(out ctx, 0, node, context, static (bc, node, _, context) => bc.Combine(node, context));
     }
@@ -143,14 +143,14 @@ public struct FileEvaluationContext
         [UnscopedRef] out FileEvaluationContext ctx,
         int index,
         TState state,
-        PropertyResolutionContext context,
-        Func<PropertyBreadcrumbs, TState, int, PropertyResolutionContext, PropertyBreadcrumbs> transformer
+        LegacyExpansionFilter filter,
+        Func<PropertyBreadcrumbs, TState, int, LegacyExpansionFilter, PropertyBreadcrumbs> transformer
     )
     {
         ctx = new FileEvaluationContext(Services, File, RootPosition)
         {
             _targetRoot = _targetRoot,
-            _rootBreadcrumbs = transformer(_rootBreadcrumbs, state, index, context),
+            _rootBreadcrumbs = transformer(_rootBreadcrumbs, state, index, filter),
             _hasAssetDict = _hasAssetDict,
             _hasMetadataDict = _hasMetadataDict,
             _hasDictCache = _hasDictCache
@@ -162,12 +162,12 @@ public struct FileEvaluationContext
     /// </summary>
     public LegacyExpansionFilter GetKeyFilter()
     {
-        if (DatObjectStack.TryGetCurrent(out IObjectStackContext? context))
+        if (DatObjectStack.TryGetCurrent(out ObjectStackContext? context))
         {
             return context.Context.ToKeyFilter();
         }
 
-        return _rootBreadcrumbs.Length == 0 ? LegacyExpansionFilter.Either : _rootBreadcrumbs[^1].Context.ToKeyFilter();
+        return _rootBreadcrumbs.Length == 0 ? LegacyExpansionFilter.Either : _rootBreadcrumbs[^1].Filter;
     }
 
     /// <summary>
@@ -178,25 +178,12 @@ public struct FileEvaluationContext
         if (filter is < LegacyExpansionFilter.Legacy or > LegacyExpansionFilter.Modern)
             return true;
 
-        PropertyResolutionContext ctx;
-        if (DatObjectStack.TryGetCurrent(out IObjectStackContext? context))
+        if (DatObjectStack.TryGetCurrent(out ObjectStackContext? context))
         {
-            ctx = context.Context;
+            return SourceNodeExtensions.FilterMatches(filter, context.Context);
         }
-        else if (_rootBreadcrumbs.Length != 0)
-        {
-            ctx = _rootBreadcrumbs[^1].Context;
-        }
-        else
-        {
-            return true;
-        }
-
-        return filter switch
-        {
-            LegacyExpansionFilter.Legacy => ctx is PropertyResolutionContext.Legacy or PropertyResolutionContext.Unknown,
-            _ /* LegacyExpansionFilter.Modern */ => ctx is PropertyResolutionContext.Modern or PropertyResolutionContext.Unknown
-        };
+        
+        return _rootBreadcrumbs.Length == 0 || SourceNodeExtensions.FilterMatches(filter, _rootBreadcrumbs[^1].Filter);
     }
 
     /// <summary>

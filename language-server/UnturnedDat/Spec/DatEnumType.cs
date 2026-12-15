@@ -492,7 +492,7 @@ public class DatEnumType : DatType,
 
             AutoCompleteResult result = new AutoCompleteResult(
                 needsSpaceBeforeMember ? " " + value.Casing : value.Casing,
-                AutoCompleteResultType.Value,
+                this is DatFlagEnumType ? AutoCompleteResultType.CommaDelimitedValue : AutoCompleteResultType.Value,
                 valueNode,
                 in keyContext)
             {

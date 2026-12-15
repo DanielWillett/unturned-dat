@@ -113,7 +113,7 @@ public sealed class SteamItemDefType : PrimitiveType<int, SteamItemDefType>, ITy
 
     private static bool IsFirstElement()
     {
-        return DatObjectStack.TryGetCurrent(out IObjectStackContext? context) && context is ObjectStackListContext { Index: 0 };
+        return DatObjectStack.TryGetCurrent(out ObjectStackContext? context) && context is ObjectStackListContext { Index: 0 };
     }
 
     IType<int> ITypeConverter<int>.DefaultType => this;

@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
-using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -160,7 +159,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
     /// <summary>
     /// Parses a property reference from a standardized property-ref string. The @ symbol should not be included.
     /// </summary>
-    public static PropertyReference Parse(ReadOnlySpan<char> data, PropertyResolutionContext mode = PropertyResolutionContext.Modern)
+    public static PropertyReference Parse(ReadOnlySpan<char> data, LegacyExpansionFilter mode = LegacyExpansionFilter.Modern)
     {
         return Parse(data, null, mode);
     }
@@ -168,7 +167,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
     /// <summary>
     /// Parses a property reference from a standardized property-ref string. The @ symbol should not be included.
     /// </summary>
-    public static PropertyReference Parse(string data, PropertyResolutionContext mode = PropertyResolutionContext.Modern)
+    public static PropertyReference Parse(string data, LegacyExpansionFilter mode = LegacyExpansionFilter.Modern)
     {
         return Parse(data, data, mode);
     }
@@ -176,7 +175,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
     /// <summary>
     /// Parses a property reference from a standardized property-ref string. The @ symbol should not be included.
     /// </summary>
-    public static PropertyReference Parse(ReadOnlySpan<char> data, string? originalString, PropertyResolutionContext mode = PropertyResolutionContext.Modern)
+    public static PropertyReference Parse(ReadOnlySpan<char> data, string? originalString, LegacyExpansionFilter mode = LegacyExpansionFilter.Modern)
     {
         ReadOnlySpan<char> noContext = TryRemoveContext(data, out SpecPropertyContext context);
         int typeIndex = noContext.IndexOf("::");
@@ -503,7 +502,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
             return true;
         }
 
-        foreach (IObjectStackContext context in DatObjectStack.AsEnumerable())
+        foreach (ObjectStackContext context in DatObjectStack.AsEnumerable())
         {
             if (context is not ObjectStackObjectContext objContext)
                 continue;

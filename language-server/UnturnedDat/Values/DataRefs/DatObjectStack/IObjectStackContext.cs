@@ -3,19 +3,20 @@ using UnturnedDat.Data.Properties;
 
 namespace UnturnedDat.Data.Values;
 
+/// <summary>
+/// Context frame within the current parsing context.
+/// This could be an <see cref="ObjectStackObjectContext"/>, <see cref="ObjectStackListContext"/>, or <see cref="ObjectStackDictionaryContext"/>.
+/// </summary>
 /// <remarks>
 /// Note: <see cref="IDisposable.Dispose"/> will be called on pop if implemented.
 /// </remarks>
-internal interface IObjectStackContext
+public closed class ObjectStackContext
 {
-    ObjectStackContextType Type { get; }
-    PropertyResolutionContext Context { get; }
-    IObjectStackContext? Parent { get; internal set; }
-}
+    public PropertyResolutionContext Context { get; }
+    public ObjectStackContext? Parent { get; internal set; }
 
-internal enum ObjectStackContextType
-{
-    Object,
-    ListElement,
-    DictionaryPair
+    protected ObjectStackContext(PropertyResolutionContext context)
+    {
+        Context = context;
+    }
 }

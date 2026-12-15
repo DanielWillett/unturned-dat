@@ -41,6 +41,49 @@ public interface ITypeParser<T> where T : IEquatable<T>
     void WriteValueToJson(Utf8JsonWriter writer, T value, IType<T> valueType, JsonSerializerOptions options);
 }
 
+/// <summary>
+/// Variation of <see cref="ITypeParser{T}"/> that has the ability to load context and invoke a callback with that context.
+/// </summary>
+/// <typeparam name="T">The type being parsed.</typeparam>
+public interface IContextualTypeParser<T> : ITypeParser<T> where T : IEquatable<T>
+{
+    /// <summary>
+    /// Visits the static context of a value's parse stack, such as <see cref="DatObjectStack"/>.
+    /// </summary>
+    /// <remarks>The visitor may be invoked multiple times in cases where there may be multiple ways to parse a value. To break, assign any value to <see cref="TypeParserArgs{T}.Result"/>.</remarks>
+    /// <param name="args">Other arguments passed to all parsers.</param>
+    /// <param name="ctx">Workspace context.</param>
+    /// <param name="visitor">Object which <see cref="IContextualTypeParserVisitor.Accept"/> will be called on.</param>
+    /// <returns>Whether or not the visitor was invoked.</returns>
+    bool VisitContext<TVisitor>(ref TypeParserArgs<T> args, ref FileEvaluationContext ctx, ref TVisitor visitor)
+        where TVisitor : IContextualTypeParserVisitor<T>
+#if NET9_0_OR_GREATER
+        , allows ref struct
+#endif
+    ;
+}
+
+/// <summary>
+/// Visitor that accepts context from <see cref="IContextualTypeParser{T}.VisitContext"/>.
+/// </summary>
+public interface IContextualTypeParserVisitor<T>
+    where T : IEquatable<T>
+{
+    /// <summary>
+    /// Called by <see cref="IContextualTypeParser{T}.VisitContext"/> to run code with static context.
+    /// </summary>
+    /// <param name="args">Other arguments passed to all parsers.</param>
+    /// <param name="context">Workspace context.</param>
+    /// <param name="stackContext">
+    /// The context that was used to call this visitor, if any.
+    /// This will be <see langword="null"/> when parsing values that don't create a context like strings or basic built-in objects like vectors.
+    /// </param>
+    void Accept(ref TypeParserArgs<T> args, ref FileEvaluationContext context, ObjectStackContext? stackContext);
+}
+
+/// <summary>
+/// Extension members for <see cref="ITypeParser{T}"/>.
+/// </summary>
 public static class TypeParserExtensions
 {
     extension<T>(ITypeParser<T> typeParser) where T : IEquatable<T>
@@ -55,6 +98,31 @@ public static class TypeParserExtensions
         {
             DataRefs.NilDataRefContext c;
             return typeParser.TryReadValueFromJson(in json, out value, valueType, ref c);
+        }
+
+        /// <summary>
+        /// Visits the static context of a value's parse stack, such as <see cref="DatObjectStack"/>.
+        /// </summary>
+        /// <remarks>The visitor will always be invoked, even on parsers without context.</remarks>
+        /// <param name="args">Other arguments passed to all parsers.</param>
+        /// <param name="ctx">Workspace context.</param>
+        /// <param name="visitor">Object which <see cref="IContextualTypeParserVisitor{TState}.Accept"/> will be called on.</param>
+        public void VisitContext<TVisitor>(ref TypeParserArgs<T> args, ref FileEvaluationContext ctx, ref TVisitor visitor)
+            where TVisitor : IContextualTypeParserVisitor<T>
+#if NET9_0_OR_GREATER
+            , allows ref struct
+#endif
+        {
+            bool invoked = false;
+            if (typeParser is IContextualTypeParser<T> ctxParser)
+            {
+                invoked = ctxParser.VisitContext(ref args, ref ctx, ref visitor);
+            }
+
+            if (!invoked)
+            {
+                visitor.Accept(ref args, ref ctx, null);
+            }
         }
     }
 }

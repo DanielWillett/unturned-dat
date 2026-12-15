@@ -63,6 +63,10 @@
 
     <ProjectReference Include="../MathMatrix/MathMatrix.csproj" />
     <ProjectReference Include="../UnturnedDat/UnturnedDat.csproj" />
+    <PackageReference Include="PolySharp" Version="1.17.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup Condition="$(TestLsp)">
