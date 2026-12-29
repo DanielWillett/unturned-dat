@@ -2,6 +2,7 @@
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
@@ -43,14 +44,13 @@ internal sealed class BooleanOrFlagParser : ITypeParser<bool>
         return true;
     }
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<bool> value,
         IType<bool> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.Boolean.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.Boolean.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, bool value, IType<bool> valueType, JsonSerializerOptions options)

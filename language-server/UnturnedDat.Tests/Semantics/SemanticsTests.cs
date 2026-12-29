@@ -2,13 +2,14 @@
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 
-namespace UnturnedDat.Tests.Nodes;
+namespace UnturnedDat.Tests.Semantics;
 
 [TestFixture]
-public class RelationalCacheTests
+public class SemanticsTests
 {
     private IParsingServices _parsingServices;
 
@@ -159,7 +160,7 @@ public class RelationalCacheTests
 
         ISourceFile sourceFile = wsFile.SourceFile;
 
-        IFileRelationalModel model = _parsingServices.RelationalModelProvider.GetProvider(sourceFile);
+        FileModel model = _parsingServices.ModelProvider.GetSemanticModel(sourceFile, SpecPropertyContext.Property);
 
         _ = model;
     }

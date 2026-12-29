@@ -1,0 +1,271 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/client-preferences.json",
+    "title": "Unturned Client Preferences",
+    "description": "Configures how servers download and monitor Steam Workshop items.",
+    "type": "object",
+    "properties": {
+        "Allow_Ctrl_Shift_Alt_Salvage": {
+            "type": "boolean",
+            "description": "When enabled, players can click items in their Steam Inventory while holding Ctrl+Alt+Shift to salvage the item quickly.",
+            "default": false
+        },
+        "Audio": {
+            "type": "object",
+            "description": "Audio settings.",
+            "properties": {
+                "Vehicle_Engine_Volume_Multiplier": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "description": "Volume multiplier for vehicle engines. For example, a value of 0.5 would half the volume of vehicle engines, where a value of 2.0 would double it.",
+                    "default": 1.0
+                }
+            },
+            "additionalProperties": false
+        },
+        "Graphics": {
+            "type": "object",
+            "description": "Graphics settings.",
+            "properties": {
+                "Use_Lens_Dirt": {
+                    "type": "boolean",
+                    "description": "When enabled, shows dirt particles in bloom lighting effects.",
+                    "default": true
+                },
+                "Chromatic_Aberration_Intensity": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "description": "Multiplier for the intensity of Chromatic Aberration, a lens effect that causes colored fringing around objects.",
+                    "default": 0.2
+                },
+                "LOD_Bias": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "maximum": 5.0,
+                    "description": "Additional draw distance added to the original LOD multiplier calculated from the in-game settings. This controls when 3D models convert to lower-detail models as they get farther away.",
+                    "default": 0.0
+                },
+                "Override_Resolution_Width": {
+                    "type": "integer",
+                    "minimum": -1,
+                    "maximum": 32767,
+                    "description": "Overrides the window width in pixels. Ignored if not positive.",
+                    "default": -1
+                },
+                "Override_Resolution_Height": {
+                    "type": "integer",
+                    "minimum": -1,
+                    "maximum": 32767,
+                    "description": "Overrides the window height in pixels. Ignored if not positive.",
+                    "default": -1
+                },
+                "Override_UI_Scale": {
+                    "type": "number",
+                    "minimum": -1.0,
+                    "description": "Overrides UI scaling multiplier. Ignored if not positive.",
+                    "default": -1
+                },
+                "Override_Fullscreen_Mode": {
+                    "anyOf": [
+                        {
+                            "const": 0,
+                            "title": "ExclusiveFullScreen",
+                            "description": "ExclusiveFullScreen - Sets your application so it has sole full-screen use of a display. Falls back to FullScreenWindow on non-Windows platforms."
+                        },
+                        {
+                            "const": 1,
+                            "title": "FullScreenWindow",
+                            "description": "FullScreenWindow - Sets your application window to the full-screen native display resolution, covering the whole screen. Also known as Borderless Full Screen."
+                        },
+                        {
+                            "const": 2,
+                            "title": "MaximizedWindow",
+                            "description": "MaximizedWindow - Sets your application window to the operating system's definition of maximized, which is a full-screen window with a hidden menu bar and dock. Falls back to FullScreenWindow on non-macOS platforms."
+                        },
+                        {
+                            "const": 3,
+                            "title": "Windowed",
+                            "description": "Windowed - Sets your application to a standard, movable window that's not full screen."
+                        },
+                        {
+                            "const": -1,
+                            "title": "Default",
+                            "description": "Default"
+                        }
+                    ],
+                    "description": "Overrides the window type preference. Ignored if not positive.",
+                    "default": -1
+                },
+                "Override_Refresh_Rate": {
+                    "type": "number",
+                    "minimum": -1.0,
+                    "description": "Overrides screen refresh rate when running in ExclusiveFullScreen. Ignored if not positive.",
+                    "default": -1
+                },
+                "Override_Vertical_Field_Of_View": {
+                    "type": "number",
+                    "minimum": -1.0,
+                    "maximum": 100,
+                    "description": "Overrides the vertical field of view angle.",
+                    "default": -1
+                },
+                "Default_Text_Contrast": {
+                    "anyOf": [
+                        {
+                            "const": 0,
+                            "title": "Default (None)",
+                            "description": "Default (None) - No extra text shading."
+                        },
+                        {
+                            "const": 1,
+                            "title": "Outline",
+                            "description": "Outline - Thick shading around text."
+                        },
+                        {
+                            "const": 2,
+                            "title": "Shadow",
+                            "description": "Shadow - Subtle shadow behind text."
+                        },
+                        {
+                            "const": 3,
+                            "title": "None",
+                            "description": "None - No extra text shading."
+                        }
+                    ],
+                    "description": "Sets the default contrast handling for text that doesn't need contrast.",
+                    "default": 0
+                },
+                "Inconspicuous_Text_Contrast": {
+                    "anyOf": [
+                        {
+                            "const": 0,
+                            "title": "Default (Shadow)",
+                            "description": "Default (Shadow) - Subtle shadow behind text."
+                        },
+                        {
+                            "const": 1,
+                            "title": "Outline",
+                            "description": "Outline - Thick shading around text."
+                        },
+                        {
+                            "const": 2,
+                            "title": "Shadow",
+                            "description": "Shadow - Subtle shadow behind text."
+                        },
+                        {
+                            "const": 3,
+                            "title": "None",
+                            "description": "None - No extra text shading."
+                        }
+                    ],
+                    "description": "Sets the default contrast handling for text that needs to stand out slightly from the background.",
+                    "default": 0
+                },
+                "Colorful_Text_Contrast": {
+                    "anyOf": [
+                        {
+                            "const": 0,
+                            "title": "Default (Outline)",
+                            "description": "Default (Outline) - Thick shading around text."
+                        },
+                        {
+                            "const": 1,
+                            "title": "Outline",
+                            "description": "Outline - Thick shading around text."
+                        },
+                        {
+                            "const": 2,
+                            "title": "Shadow",
+                            "description": "Shadow - Subtle shadow behind text."
+                        },
+                        {
+                            "const": 3,
+                            "title": "None",
+                            "description": "None - No extra text shading."
+                        }
+                    ],
+                    "description": "Sets the default contrast handling for text with a colorful background, such as text covering the player's viewport like the Tracked Quest UI.",
+                    "default": 0
+                }
+            },
+            "additionalProperties": false
+        },
+        "Viewmodel": {
+            "type": "object",
+            "description": "First-person view model settings (hands, gun, etc).",
+            "properties": {
+                "Field_Of_View_Aim": {
+                    "type": "number",
+                    "minimum": 1.0,
+                    "maximum": 179.0,
+                    "description": "Vertical field of view of the camera that renders the view model (hands, gun, etc) while aimed in without a scope.",
+                    "default": 60.0
+                },
+                "Field_Of_View_Hip": {
+                    "type": "number",
+                    "minimum": 1.0,
+                    "maximum": 179.0,
+                    "description": "Vertical field of view of the camera that renders the view model (hands, gun, etc) while not aimed in.",
+                    "default": 60.0
+                },
+                "Field_Of_View_Aim_Scope": {
+                    "type": "number",
+                    "minimum": 1.0,
+                    "maximum": 179.0,
+                    "description": "Vertical field of view of the camera that renders the view model (hands, gun, etc) while aimed in with a scope.",
+                    "default": 60.0
+                },
+                "Offset_Horizontal": {
+                    "type": "number",
+                    "minimum": -1.0,
+                    "maximum": 1.0,
+                    "description": "Horizontal offset of the camera that renders the view model (hands, gun, etc).",
+                    "default": 0.0
+                },
+                "Offset_Vertical": {
+                    "type": "number",
+                    "minimum": -1.0,
+                    "maximum": 1.0,
+                    "description": "Vertical offset of the camera that renders the view model (hands, gun, etc).",
+                    "default": 0.0
+                },
+                "Offset_Depth": {
+                    "type": "number",
+                    "minimum": -0.5,
+                    "maximum": 0.5,
+                    "description": "Offset of the camera that renders the view model (hands, gun, etc) towards the direction the player's looking.",
+                    "default": 0.0
+                }
+            },
+            "additionalProperties": false
+        },
+        "Chat": {
+            "type": "object",
+            "description": "Multiplayer chat window settings.",
+            "properties": {
+                "Fade_Delay": {
+                    "type": "number",
+                    "minimum": 0.0,
+                    "description": "Time (in seconds) after a chat message is sent when it starts to fade away.",
+                    "default": 10.0
+                },
+                "History_Length": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 268435456,
+                    "description": "The maximum number of messages to store in the chat history (scroll box) before they're removed.",
+                    "default": 16
+                },
+                "Preview_Length": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 818,
+                    "description": "The size of the chat window in terms of the number of one-line messages that can be viewed at once.",
+                    "default": 5
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "additionalProperties": false
+}

@@ -15,7 +15,7 @@ internal struct CreateValueVisitor : IValueVisitor
     {
         CreateValueVisitor v;
         v.NewValue = null;
-        value.VisitValue(ref v, ref ctx);
+        value.VisitValueUnsafe(ref v, ref ctx);
         return v.NewValue;
     }
 
@@ -23,7 +23,7 @@ internal struct CreateValueVisitor : IValueVisitor
     {
         CreateValueVisitor v;
         v.NewValue = null;
-        value.VisitValue(ref v, ref ctx);
+        value.VisitValueUnsafe(ref v, ref ctx);
         if (v.NewValue != null)
         {
             newValue = v.NewValue;

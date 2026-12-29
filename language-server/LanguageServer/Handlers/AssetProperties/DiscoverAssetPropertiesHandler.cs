@@ -6,6 +6,7 @@ using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
@@ -188,7 +189,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                     v.Node = null;
                 }
 
-                if (!property.VisitValue(ref v, ref ctx, referencedPropertySink: state, missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue))
+                if (!property.VisitValueUnsafe(ref v, ref ctx, referencedPropertySink: state, missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue))
                 {
                     v.Type = null;
                 }
@@ -413,7 +414,7 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
                 };
                 v.ParentProperty = pair.Property;
 
-                pair.Value.VisitValue(ref v, ref ctx);
+                pair.Value.VisitValueUnsafe(ref v, ref ctx);
                 ApplyVisitedValues(ref v, v.Property);
                 container[i] = v.Property;
             }
@@ -487,9 +488,10 @@ internal class DiscoverAssetPropertiesHandler : IDiscoverAssetPropertiesHandler
     {
         public readonly List<IPropertySourceNode> ReferencedProperties = new List<IPropertySourceNode>();
 
-        public void AcceptReferencedProperty(IPropertySourceNode property)
+        public void AcceptReferencedProperty(PropertyNodeSpan propertySpan)
         {
-            ReferencedProperties.Add(property);
+            if (propertySpan.PropertyNode != null)
+                ReferencedProperties.Add(propertySpan.PropertyNode);
         }
 
         public void AcceptDereferencedProperty(IPropertySourceNode property)

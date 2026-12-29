@@ -84,7 +84,7 @@ internal static class BundleUtility
     /// <param name="assetsManager">The <see cref="AssetsManager"/> for this operation.</param>
     /// <param name="state">The state passed to <see cref="BundleUtility.RunOperationOnBundle{TState}"/>.</param>
     internal delegate void RunOperationOnBundleHandler<TState>(DiscoveredBundle bundle, IParsingServices services, AssetsManager assetsManager, ref TState state)
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         where TState : allows ref struct
 #endif
     ;
@@ -99,7 +99,7 @@ internal static class BundleUtility
     /// <param name="operation">The action to perform on the bundle.</param>
     /// <returns>Whether or not the action could be performed.</returns>
     internal static bool RunOperationOnBundle<TState>(ref TState state, IBundleProxy proxy, IParsingServices services, RunOperationOnBundleHandler<TState> operation)
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         where TState : allows ref struct
 #endif
     {
@@ -132,7 +132,7 @@ internal static class BundleUtility
     /// <param name="assetsManager">The <see cref="AssetsManager"/> for this operation.</param>
     /// <param name="state">The state passed to <see cref="BundleUtility.RunOperationOnBundle{TState}"/>.</param>
     internal delegate void RunOperationOnBundleHandlerNoRef<in TState>(DiscoveredBundle bundle, IParsingServices services, AssetsManager assetsManager, TState state)
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         where TState : allows ref struct
 #endif
     ;
@@ -147,7 +147,7 @@ internal static class BundleUtility
     /// <param name="operation">The action to perform on the bundle.</param>
     /// <returns>Whether or not the action could be performed.</returns>
     internal static bool RunOperationOnBundle<TState>(TState state, IBundleProxy proxy, IParsingServices services, RunOperationOnBundleHandlerNoRef<TState> operation)
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         where TState : allows ref struct
 #endif
     {
@@ -346,7 +346,7 @@ internal static class BundleUtility
     /// <returns>Whether or not the visitor could be invoked.</returns>
     internal static bool VisitFieldValue<TVisitor>(AssetTypeValueField field, ref TVisitor visitor)
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

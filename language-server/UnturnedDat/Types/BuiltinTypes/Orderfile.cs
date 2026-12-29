@@ -419,14 +419,13 @@ internal sealed class OrderfileListElementType :
     }
 
     /// <inheritdoc />
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<string> value,
         IType<string> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.String.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.String.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     /// <inheritdoc />

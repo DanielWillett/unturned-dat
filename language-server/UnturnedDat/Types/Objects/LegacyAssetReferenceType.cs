@@ -164,14 +164,13 @@ public sealed class LegacyAssetReferenceType :
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<ushort> value,
         IType<ushort> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.UInt16.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.UInt16.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, ushort value, IType<ushort> valueType, JsonSerializerOptions options)

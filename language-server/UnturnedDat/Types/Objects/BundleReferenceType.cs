@@ -250,10 +250,7 @@ public sealed class BundleReferenceType : BaseType<BundleReference, BundleRefere
             _ => "AssetPath"
         };
 
-        if (dictionary.TryGetProperty(nameProperty, out IPropertySourceNode? namePropertyNode))
-        {
-            args.ReferencedPropertySink?.AcceptReferencedProperty(namePropertyNode);
-        }
+        dictionary.TryGetProperty(nameProperty, out IPropertySourceNode? namePropertyNode);
 
         IValueSourceNode? nameNode = namePropertyNode?.Value as IValueSourceNode;
 
@@ -267,8 +264,6 @@ public sealed class BundleReferenceType : BaseType<BundleReference, BundleRefere
             value = default;
             return false;
         }
-
-        args.ReferencedPropertySink?.AcceptReferencedProperty(pathNode);
 
         if (!pathNode.HasValue || pathNode.ValueKind != SourceValueType.Value)
         {
@@ -286,14 +281,13 @@ public sealed class BundleReferenceType : BaseType<BundleReference, BundleRefere
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<BundleReference> value,
         IType<BundleReference> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        if (TypeParsers.String.TryReadValueFromJson(in json, out Optional<string> strValue, StringType.Instance, ref dataRefContext))
+        if (TypeParsers.String.TryReadValueFromJson(in json, out Optional<string> strValue, StringType.Instance, readContext, ref dataRefContext))
         {
             if (!strValue.HasValue)
             {

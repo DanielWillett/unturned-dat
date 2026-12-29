@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
@@ -256,7 +258,7 @@ public sealed class DictionaryType : ITypeFactory
 /// <typeparam name="TValueType">The type of value to read from the values of the dictionary.</typeparam>
 public class DictionaryType<TKeyType, TValueType>
     : BaseType<EquatableArray<DictionaryPair<TValueType>>, DictionaryType<TKeyType, TValueType>>,
-        IContextualTypeParser<EquatableArray<DictionaryPair<TValueType>>>,
+        ISemanticTypeParser<EquatableArray<DictionaryPair<TValueType>>>,
         IReferencingType,
         IDictionaryType,
         IAutoCompleteProviderType,
@@ -360,12 +362,11 @@ public class DictionaryType<TKeyType, TValueType>
         writer.WriteEndObject();
     }
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<EquatableArray<DictionaryPair<TValueType>>> value,
         IType<EquatableArray<DictionaryPair<TValueType>>> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         value = Optional<EquatableArray<DictionaryPair<TValueType>>>.Null;
         switch (json.ValueKind)
@@ -385,7 +386,7 @@ public class DictionaryType<TKeyType, TValueType>
                         || !element.TryGetProperty("Key"u8, out JsonElement keyElement)
                         || keyElement.ValueKind != JsonValueKind.String
                         || !element.TryGetProperty("Value"u8, out JsonElement valueElement)
-                        || !_valueType.Parser.TryReadValueFromJson(in valueElement, out o, _valueType, ref dataRefContext)
+                        || !_valueType.Parser.TryReadValueFromJson(in valueElement, out o, _valueType, readContext, ref dataRefContext)
                         || !o.TryGetValueOrNull(out TValueType? parsedValue))
                     {
                         return false;
@@ -403,7 +404,7 @@ public class DictionaryType<TKeyType, TValueType>
                 foreach (JsonProperty property in objectEnumerator)
                 {
                     JsonElement v = property.Value;
-                    if (!_valueType.Parser.TryReadValueFromJson(in v, out o, _valueType, ref dataRefContext)
+                    if (!_valueType.Parser.TryReadValueFromJson(in v, out o, _valueType, readContext, ref dataRefContext)
                      || !o.TryGetValueOrNull(out TValueType? parsedValue))
                     {
                         return false;
@@ -468,89 +469,342 @@ public class DictionaryType<TKeyType, TValueType>
         ref FileEvaluationContext ctx,
         out Optional<EquatableArray<DictionaryPair<TValueType>>> value)
     {
-        TryParseVisitor v = default;
-        VisitContext(ref args, ref ctx, ref v);
-        value = v.Value;
-        return v.Result;
-    }
-
-    private struct TryParseVisitor : IContextualTypeParserVisitor<EquatableArray<DictionaryPair<TValueType>>>
-    {
-        public bool Result;
-        public Optional<EquatableArray<DictionaryPair<TValueType>>> Value;
-
-        public void Accept(
-            ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
-            ref FileEvaluationContext ctx,
-            ObjectStackContext? stackContext
-        )
-        {
-            ObjectStackDictionaryContext<TKeyType, TValueType> context = (ObjectStackDictionaryContext<TKeyType, TValueType>)stackContext!;
-            Result = context.TryParse(out DictionaryPair<TValueType>[]? array);
-            context.ApplyEvaluationContextChanges(ref ctx, ref args);
-            Value = array == null ? Optional<EquatableArray<DictionaryPair<TValueType>>>.Null : new EquatableArray<DictionaryPair<TValueType>>(array);
-        }
+        ReadResult result = default;
+        CreateModelOrGetValue(ref args, ref ctx, ref result);
+        value = result.Value;
+        return result.Success;
     }
 
     /// <inheritdoc />
-    public bool VisitContext<TVisitor>(
+    public FileModelValue TryParseSemantic(
         ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
         ref FileEvaluationContext ctx,
-        ref TVisitor visitor
-    ) where TVisitor : IContextualTypeParserVisitor<EquatableArray<DictionaryPair<TValueType>>>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
+        out Optional<EquatableArray<DictionaryPair<TValueType>>> value)
     {
-        ObjectStackDictionaryContext<TKeyType, TValueType> context;
+        ReadResult result = default;
+        result.ReadModel = true;
+        CreateModelOrGetValue(ref args, ref ctx, ref result);
+        if (result.Model == null)
+            GetFailedValue(ref args, ref result);
+        value = result.Value;
+        return result.Model!;
+    }
 
+    internal struct ReadResult
+    {
+        public FileModelValue? Model;
+        public Optional<EquatableArray<DictionaryPair<TValueType>>> Value;
+        public bool Success;
+        public bool ReadModel;
+    }
+    private void GetFailedValue(ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args, ref ReadResult result)
+    {
+        if (!result.ReadModel)
+            return;
+
+        result.Model = new FileModelNonSemanticValue
+        {
+            Type = this,
+            IsIncluded = false,
+            ValueNode = null,
+            Location = SpecPropertyContext.Unspecified,
+            Result = args.Result == TypeParserResult.Successful ? TypeParserResult.Failed : args.Result,
+            Value = null
+        };
+    }
+
+    private void CreateModelOrGetValue(ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args, ref FileEvaluationContext ctx, ref ReadResult result)
+    {
         switch (args.ValueNode)
         {
             default:
-                if (args.MissingValueBehavior == TypeParserMissingValueBehavior.FallbackToDefaultValue)
+                if (args.MissingValueBehavior != TypeParserMissingValueBehavior.FallbackToDefaultValue)
                 {
-                    context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
-                        0, args.BaseKey ?? string.Empty, 1, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.DefaultValue
-                    );
+                    args.DiagnosticSink?.UNT2004_NoDictionary(ref args, args.ParentNode);
+                    break;
+                }
+
+                if (!TypeParsers.TryApplyMissingValueBehaviorToNullValue(ref args, ref ctx, out Optional<EquatableArray<DictionaryPair<TValueType>>> value))
+                {
+                    return;
+                }
+
+                result.Success = true;
+                result.Value = value;
+                if (result.ReadModel)
+                {
+                    result.Model = new FileModelNonSemanticValue
+                    {
+                        Type = this,
+                        Value = CreateValue(value),
+                        IsIncluded = false,
+                        Location = SpecPropertyContext.Unspecified,
+                        Result = args.Result,
+                        ValueNode = null
+                    };
+                }
+                return;
+
+            case IDictionarySourceNode dictNode:
+                ObjectStackDictionaryContext context = new ObjectStackDictionaryContext(
+                    0, args.BaseKey ?? string.Empty, 0, this, ObjectStackDictionaryContext.DictionaryContextType.Dictionary
+                );
+                DatObjectStack.Push(context);
+                try
+                {
+                    TryParseModernDictionary(context, ref args, ref ctx, ref result, dictNode);
+                }
+                finally
+                {
+                    DatObjectStack.Pop();
+                }
+
+                return;
+
+            case IListSourceNode listNode:
+                args.DiagnosticSink?.UNT2004_ListInsteadOfDictionary(ref args, listNode, this);
+                break;
+
+            case IValueSourceNode valueNode:
+                args.DiagnosticSink?.UNT2004_ValueInsteadOfDictionary(ref args, valueNode, this);
+                break;
+        }
+
+        args.Result = TypeParserResult.Failed;
+    }
+
+    private void TryParseModernDictionary(
+        ObjectStackDictionaryContext context,
+        ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
+        ref FileEvaluationContext ctx,
+        ref ReadResult result,
+        IDictionarySourceNode dictionaryNode)
+    {
+        ImmutableArray<ISourceNode> nodes = dictionaryNode.Children;
+        int count = dictionaryNode.Count;
+        CheckCount(ref args, count);
+        if (count == 0)
+        {
+            result.Value = new Optional<EquatableArray<DictionaryPair<TValueType>>>(EquatableArray<DictionaryPair<TValueType>>.Empty);
+            result.Success = true;
+            args.Result = TypeParserResult.Successful;
+            if (result.ReadModel)
+            {
+                result.Model = new FileModelDictionaryValue
+                {
+                    Context = PropertyResolutionContext.Modern,
+                    Properties = ImmutableArray<FileModelProperty>.Empty,
+                    Type = this,
+                    Value = CreateValue(result.Value),
+                    Result = TypeParserResult.Successful,
+                    ValueNode = dictionaryNode,
+                    IsIncluded = true,
+                    Location = SpecPropertyContext.Unspecified
+                };
+            }
+
+            return;
+        }
+
+        DictionaryPair<TValueType>[] outArray = new DictionaryPair<TValueType>[count];
+        ImmutableArray<FileModelProperty>.Builder? properties = null;
+        if (result.ReadModel)
+        {
+            properties = ImmutableArray.CreateBuilder<FileModelProperty>(count);
+            properties.Count = count;
+        }
+
+        bool allPassed = true;
+        bool disableErrorIfAllNotPassed = false;
+        int index = 0;
+
+        foreach (ISourceNode node in nodes)
+        {
+            if (node is not IPropertySourceNode property)
+                continue;
+
+            string key = property.Key;
+
+            context.Index = index;
+            context.Key = key;
+
+            IAnyValueSourceNode? valueNode = property.Value;
+
+            if (_keyType != null
+                && Options.RequireKeyType
+                && !TryParseKey(ref args, ref ctx, property))
+            {
+                allPassed = false;
+                disableErrorIfAllNotPassed = true;
+            }
+
+            args.CreateSubTypeParserArgs(
+                out TypeParserArgs<TValueType> parseArgs,
+                valueNode,
+                property,
+                ValueType,
+                LegacyExpansionFilter.Modern
+            );
+
+            DictionaryPair<TValueType> pair;
+            TypeParserResult valueParseResult;
+            bool needsDefaultValue = false;
+
+            if (_valueType.Parser.TryParseSemanticOptional(ref parseArgs, ref ctx, out Optional<TValueType> parsedValue, result.ReadModel, out FileModelValue? modelValue))
+            {
+                if (parsedValue.TryGetValueOrNull(out TValueType? actualValue))
+                {
+                    pair = new DictionaryPair<TValueType>(key, actualValue);
+                    valueParseResult = TypeParserResult.Successful;
                 }
                 else
                 {
-                    context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
-                        0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.NoValueGiven
-                    );
+                    needsDefaultValue = true;
+                    pair = default;
+                    valueParseResult = TypeParserResult.Failed;
                 }
-                break;
+            }
+            else
+            {
+                needsDefaultValue = true;
+                pair = default;
+                valueParseResult = TypeParserResult.Failed;
+            }
 
-            case IDictionarySourceNode:
-                context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
-                    0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.Dictionary
-                );
-                break;
+            if (needsDefaultValue)
+            {
+                TValueType? defaultValue;
 
-            case IListSourceNode:
-                context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
-                    0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.UnexpectedListNode
-                );
-                break;
+                if (Options.DefaultValue != null && Options.DefaultValue.TryEvaluateValue(out Optional<TValueType> gottenValue, ref ctx) && gottenValue.HasValue)
+                {
+                    defaultValue = gottenValue.Value;
+                    valueParseResult = TypeParserResult.UsedDefaultValue;
+                }
+                else
+                {
+                    allPassed = false;
+                    defaultValue = default;
+                    if (Options.DefaultValue == null)
+                        valueParseResult = TypeParserResult.UsedDefaultValueNoneAvailable;
+                }
 
-            case IValueSourceNode:
-                context = new ObjectStackDictionaryContext<TKeyType, TValueType>(
-                    0, args.BaseKey ?? string.Empty, 0, this, ref args, ref ctx, ObjectStackDictionaryContext.DictionaryContextType.UnexpectedValueNode
-                );
-                break;
+                pair = new DictionaryPair<TValueType>(key, defaultValue);
+            }
 
+            if (result.ReadModel)
+            {
+                if (valueParseResult != TypeParserResult.Failed)
+                    modelValue!.Result = valueParseResult;
+                
+                properties![index] = new FileModelProperty
+                {
+                    Value = modelValue!,
+                    Position = ctx.RootPosition,
+                    PrimaryPropertyNode = new PropertyNodeSpan(property),
+                    PropertyNodes = OneOrMore<PropertyNodeSpan>.Null,
+                    IsIncluded = true,
+                    Property = null
+                };
+            }
+
+            outArray[index] = pair;
+            ++index;
         }
 
-        DatObjectStack.Push(context);
-        try
+        if (!allPassed && disableErrorIfAllNotPassed)
         {
-            visitor.Accept(ref args, ref ctx, context);
+            args.ShouldIgnoreFailureDiagnostic = true;
         }
-        finally
+
+        context.Key = string.Empty;
+        context.Index = -1;
+
+        result.Success = allPassed;
+        result.Value = new Optional<EquatableArray<DictionaryPair<TValueType>>>(new EquatableArray<DictionaryPair<TValueType>>(outArray));
+        if (allPassed)
+            args.Result = TypeParserResult.Successful;
+
+        if (!result.ReadModel)
+            return;
+
+        result.Model = new FileModelDictionaryValue
         {
-            DatObjectStack.Pop();
+            Properties = properties!.MoveToImmutable(),
+            Context = PropertyResolutionContext.Modern,
+            Type = this,
+            Value = CreateValue(result.Value),
+            ValueNode = dictionaryNode,
+            Result = args.Result,
+            IsIncluded = true,
+            Location = SpecPropertyContext.Unspecified
+        };
+    }
+
+    private bool TryParseKey(
+        ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args,
+        ref FileEvaluationContext ctx,
+        IPropertySourceNode property)
+    {
+        // Optional<TKeyType> parsedKey;
+
+        string key = property.Key;
+        if (_keyType == null || _keyType.Equals(StringType.Instance))
+        {
+            // parsedKey = Unsafe.As<string, TKeyType>(ref key);
+            return true;
         }
-        return true;
+
+        ITypeParser<TKeyType> parser = _keyType.Parser;
+        if (parser is TypeConverterParser<TKeyType> { CanUseTypeConverterDirectly: true } typeConverterParser)
+        {
+            ITypeConverter<TKeyType> converter = typeConverterParser.TypeConverter;
+            args.CreateTypeConverterParseArgs(out TypeConverterParseArgs<TKeyType> parseArgs, _keyType);
+
+            parseArgs.ValueRange = property.Range;
+            parseArgs.TextAsString = key;
+
+            if (converter.TryParse(key, ref parseArgs, out _ /* TKeyType? keyValue */))
+            {
+                // parsedKey = keyValue;
+                return true;
+            }
+
+            parseArgs.DiagnosticSink?.UNT2004_Generic(ref parseArgs, key, _keyType);
+        }
+        else
+        {
+            AnySourceNodeProperties props = default;
+            props.Range = property.Range;
+            props.Index = property.Index;
+            props.ChildIndex = property.ChildIndex;
+            props.Depth = property.Depth;
+            props.FirstCharacterIndex = property.FirstCharacterIndex;
+            props.LastCharacterIndex = property.LastCharacterIndex;
+            ValueNode fakeNode = ValueNode.Create(key, property.KeyIsQuoted, Comment.None, in props);
+
+            args.CreateSubTypeParserArgs(out TypeParserArgs<TKeyType> parseArgs, fakeNode, args.ParentNode, _keyType, LegacyExpansionFilter.Modern);
+
+            if (parser.TryParse(ref parseArgs, ref ctx, out _/* parsedKey */))
+            {
+                return true;
+            }
+        }
+
+        // parsedKey = Optional<TKeyType>.Null;
+        return false;
+    }
+
+    private void CheckCount(ref TypeParserArgs<EquatableArray<DictionaryPair<TValueType>>> args, int ct)
+    {
+        if (ct < MinimumCount)
+        {
+            args.DiagnosticSink?.UNT1024_Less(ref args, args.ParentNode, MinimumCount.Value);
+        }
+
+        if (ct > MaximumCount)
+        {
+            args.DiagnosticSink?.UNT1024_More(ref args, args.ParentNode, MaximumCount.Value);
+        }
     }
 
     public override int GetHashCode()

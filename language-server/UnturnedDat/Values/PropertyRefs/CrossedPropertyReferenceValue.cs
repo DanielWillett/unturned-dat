@@ -40,9 +40,9 @@ public class CrossedPropertyReferenceValue : ICrossedPropertyReference
         _propertyReference.WriteToJson(writer);
     }
 
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -51,7 +51,7 @@ public class CrossedPropertyReferenceValue : ICrossedPropertyReference
             return false;
         }
 
-        return property.VisitValue(
+        return property.VisitValueUnsafe(
             ref visitor,
             ref ctx,
             _propertyReference.Breadcrumbs,
@@ -144,7 +144,7 @@ public class CrossedPropertyReferenceValue : ICrossedPropertyReference
         }
     }
 
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor) => false;
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor) => false;
     bool IValue.IsNull => false;
     IPropertyReferenceValue IPropertyReferenceExpressionNode.Value => this;
 }
@@ -172,7 +172,7 @@ public class CrossedPropertyReferenceValue<TReferencedValue> : CrossedPropertyRe
         visitor.Value = Optional<TReferencedValue>.Null;
         visitor.Success = false;
 
-        VisitValue(ref visitor, ref ctx);
+        VisitValueUnsafe(ref visitor, ref ctx);
         if (visitor.Success)
         {
             value = visitor.Value;

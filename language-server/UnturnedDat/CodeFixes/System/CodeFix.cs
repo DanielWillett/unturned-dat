@@ -12,12 +12,6 @@ namespace UnturnedDat.Data.CodeFixes;
 public interface ICodeFix
 {
     /// <summary>
-    /// Index set by the code fix list.
-    /// </summary>
-    /// <remarks>Unique identifier for this code fix.</remarks>
-    int Index { get; set; }
-
-    /// <summary>
     /// The diagnostic this fix is associated with.
     /// </summary>
     DatDiagnostic Diagnostic { get; }
@@ -56,8 +50,6 @@ public interface ICodeFix<TState> : ICodeFix
 /// </summary>
 public abstract class CodeFix<TState> : ICodeFix<TState>
 {
-    public int Index { get; set; }
-
     public DatDiagnostic Diagnostic { get; }
     public abstract bool NeedsExplicitDiscover { get; }
 

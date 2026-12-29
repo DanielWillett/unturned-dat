@@ -39,10 +39,10 @@ public sealed class PropertyDataRef : RootDataRef<PropertyDataRef>
     }
 
     /// <inheritdoc />
-    public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public override bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         EnsureValueExists(ctx.Services);
-        return _value.VisitValue(ref visitor, ref ctx);
+        return _value.VisitValueUnsafe(ref visitor, ref ctx);
     }
 
     protected override bool Equals(PropertyDataRef other)

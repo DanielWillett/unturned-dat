@@ -143,14 +143,13 @@ public sealed class SteamItemDefType : PrimitiveType<int, SteamItemDefType>, ITy
         return TypeConverters.Int32.TryReadJson(in json, out value, ref args);
     }
 
-    bool ITypeParser<int>.TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    bool ITypeParser<int>.TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<int> value,
         IType<int> valueType,
-        ref TDataRefReadContext dataRefContext
-    )
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext)
     {
-        return TypeParsers.Int32.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.Int32.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     void ITypeParser<int>.WriteValueToJson(Utf8JsonWriter writer, int value, IType<int> valueType, JsonSerializerOptions options)

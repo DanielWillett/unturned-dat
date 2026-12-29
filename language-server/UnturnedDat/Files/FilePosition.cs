@@ -48,7 +48,7 @@ public struct FilePosition : IEquatable<FilePosition>, IComparable<FilePosition>
     }
 
     /// <inheritdoc />
-    public readonly override int GetHashCode() => Line ^ Character;
+    public readonly override int GetHashCode() => Line ^ ((Character << 16) | (Character >>> 16));
 
     /// <inheritdoc />
     public readonly int CompareTo(FilePosition other)

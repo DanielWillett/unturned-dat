@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Runtime.CompilerServices;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -41,8 +40,10 @@ public static class ValueMetadataExtensions
     /// </summary>
     /// <typeparam name="TVisitor">A visitor type to accept the metadata.</typeparam>
     /// <param name="value">The value to resolve.</param>
-    /// <param name="ctx">Workspace context.</param>
     /// <param name="visitor">A visitor to accept the metadata.</param>
+    /// <param name="valueNode">The node storing the value being checked for metadata.</param>
+    /// <param name="ctx">Workspace context.</param>
+    /// <param name="metadataIsPopulated">Whether or not the metadata object given to the visitor was actually populated with data.</param>
     /// <returns>Whether or not the visitor was invoked with a valid value.</returns>
     public static bool TryVisitMetadata<TVisitor>(
         this IValue value,
@@ -51,37 +52,72 @@ public static class ValueMetadataExtensions
         ref FileEvaluationContext ctx,
         out bool metadataIsPopulated
     ) where TVisitor : IValueMetadataVisitor
-#if NET9_0_OR_GREATER
-          , allows ref struct
+#if __USE_REF_STRUCTS
+        , allows ref struct
 #endif
     {
-        ValueParseVisitorForMetadata<TVisitor> metadataVisitor;
+        TVisitor fVisitor = visitor;
+        bool r = value.TryVisitMetadataUnsafe(ref fVisitor, valueNode, ref ctx, out metadataIsPopulated);
+        visitor = fVisitor;
+        return r;
+    }
+
+    /// <inheritdoc cref="TryVisitMetadata{TVisitor}"/>
+    public static bool TryVisitMetadataUnsafe<TVisitor>(
+        this IValue value,
+        ref TVisitor visitor,
+        IAnyValueSourceNode? valueNode,
+        ref FileEvaluationContext ctx,
+        out bool metadataIsPopulated
+    ) where TVisitor : IValueMetadataVisitor
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    {
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            ValueParseVisitorForMetadata<TVisitor> metadataVisitor;
         metadataVisitor.Visited = false;
         metadataVisitor.GotMetadata = false;
         metadataVisitor.ValueNode = valueNode;
+#if __USE_REF_STRUCTS
+        metadataVisitor.Context = ref ctx;
+#else
+        metadataVisitor.Context = ctx;
+#endif
         unsafe
         {
             fixed (TVisitor* ptr = &visitor)
-            fixed (FileEvaluationContext* ctxPtr = &ctx)
             {
                 metadataVisitor.Visitor = ptr;
-                metadataVisitor.Context = ctxPtr;
-                value.VisitValue(ref metadataVisitor, ref ctx);
+                value.VisitValueUnsafe(ref metadataVisitor, ref ctx);
             }
         }
+
+        ctx = metadataVisitor.Context;
 
         metadataIsPopulated = metadataVisitor.GotMetadata;
         return metadataVisitor.Visited;
     }
 
-    private unsafe struct ValueParseVisitorForMetadata<TVisitor> : IValueVisitor
+    private unsafe
+#if __USE_REF_STRUCTS
+        ref
+#endif
+        struct ValueParseVisitorForMetadata<TVisitor> : IValueVisitor
         where TVisitor : IValueMetadataVisitor
-#if NET9_0_OR_GREATER
-            , allows ref struct
+#if __USE_REF_STRUCTS
+        , allows ref struct
 #endif
     {
         public TVisitor* Visitor;
-        public FileEvaluationContext* Context;
+#if __USE_REF_STRUCTS
+
+        public ref FileEvaluationContext Context;
+#else
+        public FileEvaluationContext Context;
+#endif
         public IAnyValueSourceNode? ValueNode;
         public bool Visited;
         public bool GotMetadata;
@@ -93,7 +129,7 @@ public static class ValueMetadataExtensions
             ValueMetadata<TValue> metadata = type.CreateMetadata(
                 value,
                 ValueNode,
-                ref Unsafe.AsRef<FileEvaluationContext>(Context),
+                ref Context,
                 out GotMetadata
             );
             Visitor->Accept(metadata, GotMetadata);

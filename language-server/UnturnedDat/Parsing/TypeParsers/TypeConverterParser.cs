@@ -2,6 +2,7 @@
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
@@ -89,12 +90,11 @@ public class TypeConverterParser<T>(ITypeConverter<T> typeConverter)
     }
 
     /// <inheritdoc />
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<T> value,
         IType<T> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         TypeConverterParseArgs<T> parseArgs = new TypeConverterParseArgs<T>(valueType);
         return _typeConverter.TryReadJson(in json, out value, ref parseArgs);

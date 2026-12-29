@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
 
@@ -51,14 +52,13 @@ public sealed class FlagIdType : PrimitiveType<ushort, FlagIdType>, ITypeParser<
     }
 
     /// <inheritdoc />
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<ushort> value,
         IType<ushort> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.UInt16.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.UInt16.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     /// <inheritdoc />

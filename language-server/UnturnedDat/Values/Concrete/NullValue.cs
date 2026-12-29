@@ -22,9 +22,9 @@ public sealed class NullValue : IValue
     public bool IsNull => true;
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -33,9 +33,9 @@ public sealed class NullValue : IValue
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -100,9 +100,9 @@ public sealed class NullValue<T>(IType<T> type) : IValue<T>, IValueExpressionNod
     }
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -111,9 +111,9 @@ public sealed class NullValue<T>(IType<T> type) : IValue<T>, IValueExpressionNod
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -164,7 +164,7 @@ public sealed class NullValue<T>(IType<T> type) : IValue<T>, IValueExpressionNod
 
                 EqualityVisitor visitor;
                 visitor.IsNull = false;
-                value.VisitConcreteValue(ref visitor);
+                value.VisitConcreteValueUnsafe(ref visitor);
                 return visitor.IsNull;
 
             default:

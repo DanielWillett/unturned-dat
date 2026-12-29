@@ -2,7 +2,7 @@
 using System;
 using System.Threading;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
 
@@ -13,7 +13,7 @@ namespace UnturnedDat.Data.Parsing;
 /// </summary>
 public class ParsingServiceProvider : IParsingServices, IDisposable
 {
-    private IFileRelationalModelProvider? _relationalModelProvider;
+    private ISemanticModelProvider? _relationalModelProvider;
 
     /// <summary>
     /// The service provider given in <see cref="ParsingServiceProvider(IServiceProvider)"/>, or <see langword="null"/> if one was not provided.
@@ -31,7 +31,7 @@ public class ParsingServiceProvider : IParsingServices, IDisposable
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">Service not found.</exception>
-    public IFileRelationalModelProvider RelationalModelProvider
+    public ISemanticModelProvider ModelProvider
     {
         get
         {
@@ -43,8 +43,8 @@ public class ParsingServiceProvider : IParsingServices, IDisposable
                 if (_relationalModelProvider != null)
                     return _relationalModelProvider;
 
-                IFileRelationalModelProvider provider = (IFileRelationalModelProvider?)ServiceProvider!.GetService(typeof(IFileRelationalModelProvider))
-                                                            ?? throw new InvalidOperationException($"Service not found: {nameof(IFileRelationalModelProvider)}.");
+                ISemanticModelProvider provider = (ISemanticModelProvider?)ServiceProvider!.GetService(typeof(ISemanticModelProvider))
+                                                            ?? throw new InvalidOperationException($"Service not found: {nameof(ISemanticModelProvider)}.");
                 Thread.MemoryBarrier();
                 _relationalModelProvider = provider;
             }
@@ -73,7 +73,7 @@ public class ParsingServiceProvider : IParsingServices, IDisposable
         InstallDirUtility installDirUtility,
         InstallationEnvironment installation,
         IProjectFileProvider projectFileProvider,
-        IFileRelationalModelProvider? relationalModelProvider = null)
+        ISemanticModelProvider? relationalModelProvider = null)
     {
         Database                 = database                ?? throw new ArgumentNullException(nameof(database));
         LoggerFactory            = loggerFactory           ?? throw new ArgumentNullException(nameof(loggerFactory));
@@ -81,7 +81,7 @@ public class ParsingServiceProvider : IParsingServices, IDisposable
         GameDirectory            = installDirUtility       ?? throw new ArgumentNullException(nameof(installDirUtility));
         Installation             = installation            ?? throw new ArgumentNullException(nameof(installation));
         ProjectFileProvider      = projectFileProvider     ?? throw new ArgumentNullException(nameof(projectFileProvider));
-        _relationalModelProvider = relationalModelProvider ?? new FileRelationalCacheProvider(LazyUtil.CreatePredefinedInstance<IParsingServices>(this));
+        _relationalModelProvider = relationalModelProvider ?? new SemanticModelProvider(this);
     }
 
     /// <summary>
@@ -176,7 +176,7 @@ public class ParsingServiceProvider : IParsingServices, IDisposable
     }
 
     /// <summary>
-    /// Fallback if service provider is not provided, usually by calling <see cref="ParsingServiceProvider(IAssetSpecDatabase,ILoggerFactory,IWorkspaceEnvironment,IFileRelationalModelProvider,InstallDirUtility,InstallationEnvironment)"/>.
+    /// Fallback if service provider is not provided, usually by calling <see cref="ParsingServiceProvider(IAssetSpecDatabase,ILoggerFactory,IWorkspaceEnvironment,ISemanticModelProvider,InstallDirUtility,InstallationEnvironment)"/>.
     /// </summary>
     /// <inheritdoc cref="IServiceProvider.GetService"/>
     protected virtual object? GetServiceByType(Type serviceType)
@@ -190,8 +190,8 @@ public class ParsingServiceProvider : IParsingServices, IDisposable
         if (typeof(IWorkspaceEnvironment) == serviceType)
             return Workspace;
 
-        if (typeof(IFileRelationalModelProvider) == serviceType)
-            return RelationalModelProvider;
+        if (typeof(ISemanticModelProvider) == serviceType)
+            return ModelProvider;
 
         if (typeof(InstallDirUtility) == serviceType)
             return GameDirectory;

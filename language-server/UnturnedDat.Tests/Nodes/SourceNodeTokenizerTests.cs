@@ -20,7 +20,7 @@ public class SourceNodeTokenizerTestDiagnosticSink : IDiagnosticSink
     public IList<DatDiagnosticMessage> Diagnostics { get; } = new List<DatDiagnosticMessage>();
 
     /// <inheritdoc />
-    public void AcceptDiagnostic(DatDiagnosticMessage diagnostic)
+    public void AcceptDiagnostic(in DatDiagnosticMessage diagnostic)
     {
         Diagnostics.Add(diagnostic);
     }

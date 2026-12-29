@@ -2,5 +2,5 @@
 
 public interface IDiagnosticSink
 {
-    void AcceptDiagnostic(DatDiagnosticMessage diagnostic);
+    void AcceptDiagnostic(in DatDiagnosticMessage diagnostic);
 }

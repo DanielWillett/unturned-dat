@@ -5,7 +5,7 @@ using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 
@@ -29,7 +29,7 @@ internal class BlueprintUseThisKeyword : PerPropertyCodeFix<BlueprintUseThisKeyw
     }
 
     public BlueprintUseThisKeyword(
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         IParsingServices parsingServices)
         : base(DatDiagnostics.UNT101, modelProvider, parsingServices)
     {

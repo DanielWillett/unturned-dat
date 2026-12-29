@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
-using System.Runtime.Serialization;
 using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
@@ -20,7 +19,11 @@ internal class RootAssetNodeSkippedLocalization : RootDictionaryNode, IAssetSour
     private bool _isErrored;
     private QualifiedType _actualType;
 
-    public virtual ImmutableArray<ILocalizationSourceFile> Localization => throw new NotSupportedException();
+    public virtual ImmutableArray<ILocalizationSourceFile> Localization
+    {
+        get => throw new NotSupportedException();
+        internal set => throw new NotSupportedException();
+    }
 
     public Guid? Guid
     {
@@ -276,6 +279,7 @@ internal sealed class RootAssetNode : RootAssetNodeSkippedLocalization
                 DiscoverLocalization();
             return _localization;
         }
+        internal set => _localization = value;
     }
 
     public new static RootAssetNode Create(

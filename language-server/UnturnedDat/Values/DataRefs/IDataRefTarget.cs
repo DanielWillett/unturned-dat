@@ -21,7 +21,7 @@ public interface IDataRefTarget : IEquatable<IDataRefTarget?>, IDataRefExpressio
     bool AcceptProperty<TProperty, TVisitor>(in TProperty property, ref TVisitor valueVisitor, ref FileEvaluationContext ctx)
         where TProperty : IDataRefProperty
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;

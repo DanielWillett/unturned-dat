@@ -301,7 +301,7 @@ partial class SpecificationFileReader
             {
                 StringDefaultValueDataRefContext c;
                 c.Target = null;
-                IValue<DatObjectValue>? value = Value.TryReadValueFromJson(in root, ValueReadOptions.AllowConditionals, ct, ParsingServices, ct, ref c);
+                IValue<DatObjectValue>? value = Value.TryReadValueFromJson(in element, ValueReadOptions.AllowConditionals, ct, ParsingServices, ct, ref c);
                 if (value == null)
                 {
                     throw new JsonException(

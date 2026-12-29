@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
 
@@ -18,7 +18,7 @@ public interface IParsingServices : IServiceProvider
 
     IWorkspaceEnvironment Workspace { get; }
     
-    IFileRelationalModelProvider RelationalModelProvider { get; }
+    ISemanticModelProvider ModelProvider { get; }
     
     InstallDirUtility GameDirectory { get; }
 

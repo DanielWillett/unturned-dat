@@ -2,7 +2,7 @@
   "$comment": "This file is auto-generated on build. Don't manually edit this file.",
   "$schema": "https://json-schema.org/draft-07/schema",
   "$id": "https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/mode-config-override.json",
-  "title": "Mode Config Override",
+  "title": "Unturned Mode Config Override",
   "description": "Includes all keys for mode override config.",
   "type": "object",
   "properties": {
@@ -1217,5 +1217,6 @@
       "minimum": 0,
       "description": "Multiplier for fishing bite interval when casting strength bar is full."
     }
-  }
+  },
+  "additionalProperties": false
 }

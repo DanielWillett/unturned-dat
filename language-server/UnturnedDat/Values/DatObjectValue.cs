@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Project;
+using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -19,7 +21,7 @@ public sealed class DatObjectValue :
 {
     private int? _hash;
 
-    private readonly bool _isConcrete;
+    private readonly bool _isConcrete, _isFixedOrder;
 
     /// <inheritdoc cref="IValue{TValue}.Type"/>
     public DatCustomType Type { get; }
@@ -38,13 +40,15 @@ public sealed class DatObjectValue :
         {
             DetectorVisitor v;
             v.WasVisited = false;
-            property.Value.VisitConcreteValue(ref v);
+            property.Value.VisitConcreteValueUnsafe(ref v);
             if (v.WasVisited)
                 continue;
 
             _isConcrete = false;
             break;
         }
+
+        _isFixedOrder = false;
     }
 
     internal DatObjectValue(DatCustomType type, ImmutableArray<DatObjectPropertyValue> properties, bool isConcrete)
@@ -52,6 +56,7 @@ public sealed class DatObjectValue :
         Type = type;
         Properties = properties;
         _isConcrete = isConcrete;
+        _isFixedOrder = true;
     }
 
     /// <summary>
@@ -62,6 +67,37 @@ public sealed class DatObjectValue :
         foreach (DatObjectPropertyValue v in Properties)
         {
             if (!key.Equals(v.Property.Key, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            value = v;
+            return true;
+        }
+
+        value = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Attempt to get a property by it's <see cref="DatProperty"/> reference.
+    /// </summary>
+    public bool TryGetProperty(DatProperty property, out DatObjectPropertyValue value)
+    {
+        ImmutableArray<DatObjectPropertyValue> props = Properties;
+        if (_isFixedOrder && property.Context is SpecPropertyContext.Property or SpecPropertyContext.Localization)
+        {
+            PropertyOrderFile.TypeKey tk;
+            tk.IsLocalization = property.Context == SpecPropertyContext.Localization;
+            tk.TypeName = Type.TypeName.Type;
+            if (property.TryGetIndexInType(tk, out int index) && index >= 0 && index < props.Length)
+            {
+                value = props[index];
+                return true;
+            }
+        }
+
+        foreach (DatObjectPropertyValue v in props)
+        {
+            if (property != v.Property)
                 continue;
 
             value = v;
@@ -184,7 +220,7 @@ public sealed class DatObjectValue :
         return true;
     }
 
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
     {
         if (!_isConcrete)
         {
@@ -195,7 +231,7 @@ public sealed class DatObjectValue :
         return true;
     }
 
-    bool IValue.VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    bool IValue.VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         visitor.Accept(Type, new Optional<DatObjectValue>(this));
         return true;

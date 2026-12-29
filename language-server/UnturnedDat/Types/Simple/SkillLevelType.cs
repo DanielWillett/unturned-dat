@@ -230,7 +230,7 @@ internal class SkillLevelType : BaseType<int, SkillLevelType>, ITypeParser<int>,
             v.Information = ctx.Services.Database;
             v.Success = false;
 
-            if (!_skillValue.VisitValue(ref v, ref ctx) || !v.Success)
+            if (!_skillValue.VisitValueUnsafe(ref v, ref ctx) || !v.Success)
                 return false;
 
             skillRef = v.Value;
@@ -272,14 +272,13 @@ internal class SkillLevelType : BaseType<int, SkillLevelType>, ITypeParser<int>,
     }
 
     /// <inheritdoc />
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<int> value,
         IType<int> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.Int32.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.Int32.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     /// <inheritdoc />

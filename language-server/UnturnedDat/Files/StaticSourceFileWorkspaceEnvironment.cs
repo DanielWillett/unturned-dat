@@ -10,7 +10,7 @@ namespace UnturnedDat.Data.Files;
 /// <summary>
 /// Basic implementation of <see cref="IWorkspaceEnvironment"/> that provides <see cref="StaticSourceFile"/> for assets.
 /// </summary>
-public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisposable
+public class StaticSourceFileWorkspaceEnvironment : INotifyWhenClosedWorkspaceEnvironment, IDisposable
 {
     private readonly Lazy<IParsingServices> _parsingServices;
     private readonly SourceNodeTokenizerOptions _defaultSourceOptions;
@@ -35,7 +35,6 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
         {
             _installationEnvironment = installationEnvironment;
             installationEnvironment.OnFileUpdated += OnFileUpdated;
-            installationEnvironment.OnFileRemoved += OnFileRemoved;
         }
     }
 
@@ -49,12 +48,6 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
             return;
 
         _installationEnvironment.OnFileUpdated += OnFileUpdated;
-        _installationEnvironment.OnFileRemoved += OnFileRemoved;
-    }
-
-    private void OnFileRemoved(DiscoveredDatFile file)
-    {
-        _cache?.TryRemove(file.FilePath, out _);
     }
 
     private void OnFileUpdated(DiscoveredDatFile oldFile, DiscoveredDatFile newFile)
@@ -73,35 +66,20 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
     /// <inheritdoc />
     public IWorkspaceFile TemporarilyGetOrLoadFile(string filePath)
     {
-        StaticSourceFile file;
         if (_cache == null)
         {
-            file = StaticSourceFile.FromAssetFile(filePath, _parsingServices.Value.Database, _defaultSourceOptions);
-            file.Environment = this;
-            return file;
+            return StaticSourceFile.FromAssetFile(filePath, _parsingServices.Value.Database, _defaultSourceOptions, workspace: this);
         }
 
+        StaticSourceFile file = _cache.GetOrAdd(
+            filePath,
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_0_OR_GREATER || NET472_OR_GREATER
-        file = _cache.GetOrAdd(
-            filePath,
-            static (filePath, env) =>
-            {
-                StaticSourceFile file = StaticSourceFile.FromAssetFile(filePath, env._parsingServices.Value.Database, env._defaultSourceOptions);
-                file.Environment = env;
-                return file;
-            },
+            static (filePath, env) => StaticSourceFile.FromAssetFile(filePath, env._parsingServices.Value.Database, env._defaultSourceOptions, workspace: env),
             this
-        );
 #else
-        file = _cache.GetOrAdd(
-            filePath,
-            filePath =>
-            {
-                StaticSourceFile file = StaticSourceFile.FromAssetFile(filePath, _parsingServices.Value.Database, _defaultSourceOptions);
-                file.Environment = this;
-                return file;
-            });
+            filePath => StaticSourceFile.FromAssetFile(filePath, _parsingServices.Value.Database, _defaultSourceOptions, workspace: this)
 #endif
+        );
         return file;
     }
 
@@ -125,6 +103,7 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
     public void CloseFile(StaticSourceFile file)
     {
         _difficultyCache.RemoveCachedFile(file.File);
+        _parsingServices.Value.ModelProvider.RemoveSemanticModelFromCache(file.File);
     }
 
     public void Dispose()
@@ -136,7 +115,15 @@ public class StaticSourceFileWorkspaceEnvironment : IWorkspaceEnvironment, IDisp
             return;
 
         env.OnFileUpdated -= OnFileUpdated;
-        env.OnFileRemoved -= OnFileRemoved;
+    }
+
+    void INotifyWhenClosedWorkspaceEnvironment.NotifyFileClosed(IWorkspaceFile file)
+    {
+        string filePath = file.File;
+
+        _cache?.TryRemove(filePath, out _);
+        _parsingServices.Value.ModelProvider.RemoveSemanticModelFromCache(filePath);
+        _difficultyCache.RemoveCachedFile(filePath);
     }
 
     int IWorkspaceEnvironment.ForEachOpenFile<TState>(ref TState state, ForEachFileWhileHandle<TState> action)

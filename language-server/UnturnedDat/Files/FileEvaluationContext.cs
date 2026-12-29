@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
@@ -30,7 +31,7 @@ public struct FileEvaluationContext
     private bool _hasAssetDict;
     private bool _hasMetadataDict;
 
-    private IFileRelationalModel? _cachedModel;
+    private FileModel? _cachedModel;
     private SpecPropertyContext _cachedModelContext = (SpecPropertyContext)(-1);
 
     public PropertyBreadcrumbs RootBreadcrumbs
@@ -155,6 +156,61 @@ public struct FileEvaluationContext
             _hasMetadataDict = _hasMetadataDict,
             _hasDictCache = _hasDictCache
         };
+    }
+
+    public bool CreateInNewContext(SpecPropertyContext context, [UnscopedRef] out FileEvaluationContext altContext)
+    {
+        ISourceFile? newFile;
+        AssetDatPropertyPosition position;
+        switch (context)
+        {
+            case SpecPropertyContext.Property:
+            case SpecPropertyContext.CrossReferenceProperty:
+                if (File is ILocalizationSourceFile lcl)
+                {
+                    IAssetSourceFile assetFile = lcl.Asset;
+                    newFile = assetFile;
+                    position = assetFile.GetAssetDataDictionary() != null ? AssetDatPropertyPosition.Asset : AssetDatPropertyPosition.Root;
+
+                }
+                else
+                {
+                    newFile = File;
+                    position = AssetDatPropertyPosition.Root;
+                }
+                break;
+
+            case SpecPropertyContext.Localization:
+            case SpecPropertyContext.CrossReferenceLocalization:
+                position = AssetDatPropertyPosition.Root;
+                if (File is not IAssetSourceFile asset)
+                {
+                    newFile = File;
+                    break;
+                }
+
+                newFile = asset.GetDefaultLocalizationFile(Services);
+                break;
+
+            default:
+                newFile = File;
+                position = AssetDatPropertyPosition.Root;
+                break;
+        }
+
+        if (newFile == null)
+        {
+            altContext = default;
+            return false;
+        }
+
+        altContext = new FileEvaluationContext(Services, newFile, position)
+        {
+            CachedProperty = CachedProperty,
+            CachedPropertyNode = CachedPropertyNode
+        };
+
+        return true;
     }
 
     /// <summary>
@@ -364,15 +420,15 @@ public struct FileEvaluationContext
         return dictionary.TryGetProperty(property, ref this, out propertyNode, filter: GetKeyFilter());
     }
 
-    public IFileRelationalModel GetRelationalModel(SpecPropertyContext context = (SpecPropertyContext)(-1))
+    public FileModel GetSemanticModel(SpecPropertyContext context = (SpecPropertyContext)(-1))
     {
         if (context < 0)
             context = File.GetPropertyContext();
 
-        IFileRelationalModel model;
+        FileModel model;
         if (_cachedModelContext != context || _cachedModel == null)
         {
-            model = Services.RelationalModelProvider.GetProvider(File, context);
+            model = Services.ModelProvider.GetSemanticModel(File, context);
             _cachedModel = model;
             _cachedModelContext = context;
         }
@@ -381,7 +437,7 @@ public struct FileEvaluationContext
             model = _cachedModel;
             if (_cachedModelContext != context || model != _cachedModel || model == null)
             {
-                model = Services.RelationalModelProvider.GetProvider(File, context);
+                model = Services.ModelProvider.GetSemanticModel(File, context);
                 _cachedModel = model;
                 _cachedModelContext = context;
             }

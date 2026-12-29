@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json;
 
 namespace UnturnedDat.Data.Files;
 
@@ -36,6 +37,53 @@ public struct FileRange : IEquatable<FileRange>, IComparable<FileRange>, ICompar
     /// <inheritdoc />
     public override string ToString() => $"{Start} - {End}";
 
+    public void WriteToJson(Utf8JsonWriter writer)
+    {
+        writer.WriteStartObject();
+
+        writer.WriteStartObject("start"u8);
+        writer.WriteNumber("line"u8, Start.Line - 1);
+        writer.WriteNumber("character"u8, Start.Character - 1);
+        writer.WriteEndObject();
+
+        writer.WriteStartObject("end"u8);
+        writer.WriteNumber("line"u8, End.Line - 1);
+        writer.WriteNumber("character"u8, End.Character);
+        writer.WriteEndObject();
+
+        writer.WriteEndObject();
+    }
+
+    public static bool TryParseFromJson(in JsonElement obj, out FileRange range)
+    {
+        if (obj.ValueKind != JsonValueKind.Object
+            || !obj.TryGetProperty("start"u8, out JsonElement startObj)
+            || startObj.ValueKind != JsonValueKind.Object
+            || !obj.TryGetProperty("end"u8, out JsonElement endObj)
+            || endObj.ValueKind != JsonValueKind.Object
+            || !startObj.TryGetProperty("line"u8, out JsonElement startLineObj)
+            || startLineObj.ValueKind != JsonValueKind.Number
+            || !startLineObj.TryGetInt32(out range.Start.Line)
+            || !startObj.TryGetProperty("character"u8, out JsonElement startCharObj)
+            || startCharObj.ValueKind != JsonValueKind.Number
+            || !startLineObj.TryGetInt32(out range.Start.Character)
+            || !startObj.TryGetProperty("line"u8, out JsonElement endLineObj)
+            || endLineObj.ValueKind != JsonValueKind.Number
+            || !startLineObj.TryGetInt32(out range.End.Line)
+            || !endObj.TryGetProperty("character"u8, out JsonElement endCharObj)
+            || endCharObj.ValueKind != JsonValueKind.Number
+            || !startLineObj.TryGetInt32(out range.End.Character))
+        {
+            range = default;
+            return false;
+        }
+
+        ++range.Start.Line;
+        ++range.Start.Character;
+        ++range.End.Line;
+        return range.Start is { Line: > 0, Character: > 0 } && range.End is { Line: > 0, Character: > 0 };
+    }
+
     public void Deconstruct(out FilePosition start, out FilePosition end)
     {
         start = Start;
@@ -50,13 +98,20 @@ public struct FileRange : IEquatable<FileRange>, IComparable<FileRange>, ICompar
         endCharacter = End.Character;
     }
 
-    public void Encapsulate(FileRange otherRange)
+    public void Encapsulate(FileRange otherRange) => Encapsulate(in otherRange);
+    public void Encapsulate(in FileRange otherRange)
     {
         Start.Line = Math.Min(Start.Line, otherRange.Start.Line);
         Start.Character = Math.Min(Start.Character, otherRange.Start.Character);
 
         End.Line = Math.Max(End.Line, otherRange.End.Line);
         End.Character = Math.Max(End.Character, otherRange.End.Character);
+    }
+
+    public readonly bool Contains(FileRange range) => Contains(in range);
+    public readonly bool Contains(in FileRange range)
+    {
+        return Contains(range.Start) && Contains(range.End);
     }
 
     public readonly bool Contains(FilePosition position)
@@ -67,7 +122,8 @@ public struct FileRange : IEquatable<FileRange>, IComparable<FileRange>, ICompar
                && (position.Line != End.Line || position.Character <= End.Character);
     }
 
-    public readonly bool Overlaps(FileRange range)
+    public readonly bool Overlaps(FileRange range) => Overlaps(in range);
+    public readonly bool Overlaps(in FileRange range)
     {
         return Contains(range.Start)
             || Contains(range.End)
@@ -77,6 +133,12 @@ public struct FileRange : IEquatable<FileRange>, IComparable<FileRange>, ICompar
 
     /// <inheritdoc />
     public readonly bool Equals(FileRange other)
+    {
+        return Equals(in other);
+    }
+
+    /// <inheritdoc cref="IEquatable{T}" />
+    public readonly bool Equals(in FileRange other)
     {
         return Start == other.Start && End == other.End;
     }
@@ -90,9 +152,10 @@ public struct FileRange : IEquatable<FileRange>, IComparable<FileRange>, ICompar
     /// <inheritdoc />
     public readonly override int GetHashCode()
     {
-        return ((Start.Line << 16) | (Start.Line >> 16)) ^ ((Start.Character << 16) | (Start.Character >> 16))
-                                                         ^ End.Line
-                                                         ^ End.Character;
+        ulong a = ((ulong)Start.Line << 32) | (uint)Start.Character;
+        ulong b = ((ulong)End.Line << 32) | (uint)End.Character;
+        ulong c = ((a << 16) | (a >>> 48)) ^ b;
+        return (int)((uint)c ^ (uint)(c >>> 32));
     }
 
     /// <inheritdoc />

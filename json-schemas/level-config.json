@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/level-config.json",
-    "title": "Level Configuration",
+    "title": "Unturned Level Configuration",
     "description": "Describes the Unturned Level config file.",
     "type": "object",
     "$defs": {

@@ -536,11 +536,17 @@
                     "DefaultValue": false
                 },
                 {
+                    "Key": "Disable_ICE",
+                    "Type": "Boolean",
+                    "Description": "If true, prevent Steam from finding a direct route when connecting by server code. Useful when keeping server's public IP address hidden.",
+                    "Docs": "https://help.steampowered.com/en/faqs/view/1433-AD20-F11D-B71E",
+                    "DefaultValue": false
+                },
+                {
                     "Key": "Reset_Vehicles_Outside_Horizontal_Distance",
                     "Type": "Float32",
                     "Minimum": 0.0,
                     "Description": "If greater than zero, vehicles with XZ position outside this threshold are saved in the center of the map.",
-                    "Docs": "https://docs.smartlydressedgames.com/en/stable/servers/fake-ip.html",
                     "DefaultValue": 40000.0
                 }
             ]

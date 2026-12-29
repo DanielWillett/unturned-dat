@@ -85,7 +85,7 @@ public readonly struct CountProperty : IDataRefProperty, IEquatable<CountPropert
         {
             if (objectContext.TryGetPropertyValue(currentProperty, out IValue? value))
             {
-                value.VisitValue(ref countVisitor, ref ctx);
+                value.VisitValueUnsafe(ref countVisitor, ref ctx);
 
                 if (countVisitor.Success)
                 {
@@ -96,7 +96,7 @@ public readonly struct CountProperty : IDataRefProperty, IEquatable<CountPropert
         }
         else
         {
-            currentProperty.VisitValue(ref countVisitor, ref ctx, missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue);
+            currentProperty.VisitValueUnsafe(ref countVisitor, ref ctx, missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue);
             if (countVisitor.Success)
             {
                 count = countVisitor.Count;

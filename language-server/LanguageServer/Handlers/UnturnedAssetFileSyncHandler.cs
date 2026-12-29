@@ -6,8 +6,8 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server.Capabilities;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Protocol;
 
@@ -18,7 +18,7 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
     private readonly OpenedFileTracker _fileTracker;
     private readonly ILanguageServerFacade _langServer;
     private readonly ILogger<UnturnedAssetFileSyncHandler> _logger;
-    private readonly FileRelationalCacheProvider _cacheProvider;
+    private readonly Lazy<IParsingServices> _parsingServices;
 
     private readonly TextDocumentChangeRegistrationOptions _changeRegistrationOptions;
     private readonly TextDocumentOpenRegistrationOptions _openRegistrationOptions;
@@ -33,14 +33,14 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
         OpenedFileTracker fileTracker,
         ILanguageServerFacade langServer,
         ILogger<UnturnedAssetFileSyncHandler> logger,
-        FileRelationalCacheProvider cacheProvider)
+        Lazy<IParsingServices> parsingServices)
     {
         const TextDocumentSyncKind syncKind = TextDocumentSyncKind.Incremental;
 
         _fileTracker = fileTracker;
         _langServer = langServer;
         _logger = logger;
-        _cacheProvider = cacheProvider;
+        _parsingServices = parsingServices;
         _changeRegistrationOptions = new TextDocumentChangeRegistrationOptions
         {
             DocumentSelector = UnturnedDatLanguageServer.AssetFileSelector,
@@ -193,8 +193,7 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
         //_logger.LogInformation("Received didCloseTextDocument: {0}", request.TextDocument.Uri);
         if (_fileTracker.TryRemoveFile(request.TextDocument.Uri, out OpenedFile? file))
         {
-            _cacheProvider.RemoveModel(file.File);
-            FileRemoved?.Invoke(file);
+            InvokeFileRemoved(file);
         }
         return Unit.Task;
     }
@@ -221,6 +220,16 @@ internal class UnturnedAssetFileSyncHandler : ITextDocumentSyncHandler
         else
             ContentUpdated?.Invoke(file);
         return Unit.Task;
+    }
+
+    private void InvokeFileRemoved(OpenedFile file)
+    {
+        if (_parsingServices.Value.Workspace is INotifyWhenClosedWorkspaceEnvironment ws)
+        {
+            ws.NotifyFileClosed(file);
+        }
+
+        FileRemoved?.Invoke(file);
     }
 
     public int ForEachOpenFile<TState>(ref TState state, ForEachFileWhileHandle<TState> action)

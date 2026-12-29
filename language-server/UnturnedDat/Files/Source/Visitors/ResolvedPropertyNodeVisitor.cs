@@ -2,9 +2,11 @@
 using System.Collections.Generic;
 using UnturnedDat.Data.CodeFixes;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
+using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Files;
 
@@ -14,7 +16,7 @@ namespace UnturnedDat.Data.Files;
 /// <remarks>Inheriting classes should override <see cref="AcceptResolvedProperty"/>.</remarks>
 public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
 {
-    private readonly IFileRelationalModelProvider _modelProvider;
+    private readonly ISemanticModelProvider _modelProvider;
     private readonly IParsingServices _parsingServices;
     private readonly PropertyInclusionFlags _flags;
     private readonly FileRange? _range;
@@ -28,7 +30,7 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
     protected override bool IgnoreMetadata => true;
 
     protected ResolvedPropertyNodeVisitor(
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         IParsingServices parsingServices,
         FileRange? range = null,
         PropertyInclusionFlags flags = PropertyInclusionFlags.All | PropertyInclusionFlags.ResolvedOnly)
@@ -105,7 +107,7 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
                 ? keyRange
                 : new FileRange(keyRange.Start, valueRange.End);
 
-            if (!_range.Value.Overlaps(propertyRange))
+            if (!_range.Value.Overlaps(in propertyRange))
             {
                 return;
             }
@@ -127,10 +129,10 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
         // first check file, then if file is localization check asset file
         while (true)
         {
-            IFileRelationalModel model = _modelProvider.GetProvider(sourceFile, propertyContext);
+            FileModel model = _modelProvider.GetSemanticModel(sourceFile, propertyContext);
             if (breadcrumbs.IsRoot)
             {
-                if (!model.TryGetPropertyInfoFromNode(node, out PropertyNodeRelationalInfo info) || info.ValueType == null)
+                if (!model.TryGetRootPropertyFromNode(node, out FileModelProperty? info) || info.Property == null || info.Value.Value?.GetValueType() is not { } type)
                 {
                     if (propertyContext == SpecPropertyContext.Localization && sourceFile is ILocalizationSourceFile lclSrcFile)
                     {
@@ -155,9 +157,12 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
 
                 if (!VisitDuplicateProperties)
                 {
-                    foreach (IPropertySourceNode n in info.RelatedProperties)
+                    if (info.PrimaryPropertyNode.PropertyNode is { } prop)
+                        _ignoreProperties.Add(prop);
+                    foreach (PropertyNodeSpan span in info.PropertyNodes)
                     {
-                        _ignoreProperties.Add(n);
+                        if (span.PropertyNode != null)
+                            _ignoreProperties.Add(span.PropertyNode);
                     }
                 }
 
@@ -169,11 +174,11 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
                     RootBreadcrumbs = breadcrumbs
                 };
 
-                AcceptResolvedProperty(info.Property, info.ValueType, ref ctx, node);
+                AcceptResolvedProperty(info.Property, type, ref ctx, node);
             }
             else
             {
-                if (!model.TryGetPropertyFromNode(node, out DatProperty? property, valueOnly: true))
+                if (!model.TryGetPropertyFromNode(breadcrumbs, node, out FileModelProperty? property) || property.Property == null)
                 {
                     if (propertyContext == SpecPropertyContext.Localization && sourceFile is ILocalizationSourceFile lclSrcFile)
                     {
@@ -204,10 +209,10 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
                 if ((_flags & PropertyInclusionFlags.UnresolvedOnly) != 0)
                     break;
 
-                if (!property.Type.TryEvaluateType(out IType? type, ref ctx))
+                if (!property.Property.Type.TryEvaluateType(out IType? type, ref ctx))
                     break;
 
-                AcceptResolvedProperty(property, type, ref ctx, node);
+                AcceptResolvedProperty(property.Property, type, ref ctx, node);
             }
 
             break;

@@ -13,10 +13,11 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using UnturnedDat.Data.Analyzers;
 using UnturnedDat.Data.CodeFixes;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.LanguageServer.Diagnostics;
@@ -128,17 +129,18 @@ internal sealed class UnturnedDatLanguageServer
                         .AddSingleton<LspWorkspaceEnvironment>()
                         .AddSingleton<DiagnosticsManager>()
                         .AddSingleton<GlobalCodeFixes>()
+                        .AddSingleton<GlobalAnalyzers>()
                         .AddSingleton<DataLocationUtility>()
                         .AddSingleton<LspInstallationEnvironment>()
                         .AddSingleton<StartupWaitUtility>()
-                        .AddSingleton<FileRelationalCacheProvider>()
+                        .AddSingleton<SemanticModelProvider>()
                         .AddSingleton(new InstallDirUtility("Unturned", "304930"))
                         .AddSingleton<EnvironmentCache>()
                         .AddSingleton<LanguageServerConfigurationManager>(sp => ActivatorUtilities.CreateInstance<LanguageServerConfigurationManager>(sp, ConfigurationSectionId))
                         .AddTransient<ISpecDatabaseCache, EnvironmentCache>(sp => sp.GetRequiredService<EnvironmentCache>())
                         .AddTransient<InstallationEnvironment>(sp => sp.GetRequiredService<LspInstallationEnvironment>())
                         .AddTransient<IWorkspaceEnvironment>(sp => sp.GetRequiredService<LspWorkspaceEnvironment>())
-                        .AddTransient<IFileRelationalModelProvider>(sp => sp.GetRequiredService<FileRelationalCacheProvider>())
+                        .AddTransient<ISemanticModelProvider>(sp => sp.GetRequiredService<SemanticModelProvider>())
                         .AddSingleton<IParsingServices, ParsingServiceProvider>(sp => new ParsingServiceProvider(sp))
                         .AddSingleton(new JsonSerializerOptions
                         {

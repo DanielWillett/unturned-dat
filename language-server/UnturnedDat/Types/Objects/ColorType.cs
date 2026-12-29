@@ -3,6 +3,7 @@ using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 
@@ -148,14 +149,16 @@ public sealed class ColorType : BaseVectorType<Color, ColorType>
 
         if (args.ReferencedPropertySink != null)
         {
+            int offset = args.GetDefaultBaseKeyOffset();
+
             if (rProperty != null)
-                args.ReferencedPropertySink.AcceptReferencedProperty(rProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(rProperty, offset));
             if (gProperty != null)
-                args.ReferencedPropertySink.AcceptReferencedProperty(gProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(gProperty, offset));
             if (bProperty != null)
-                args.ReferencedPropertySink.AcceptReferencedProperty(bProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(bProperty, offset));
             if (aProperty != null)
-                args.ReferencedPropertySink.AcceptReferencedProperty(aProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(aProperty, offset));
         }
 
         if (!AllowAlpha && aProperty != null)
@@ -235,48 +238,18 @@ public sealed class ColorType : BaseVectorType<Color, ColorType>
         {
             if (rProperty == null)
                 args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, rKey);
-            else
-                args.ReferencedPropertySink?.AcceptReferencedProperty(rProperty);
 
             if (gProperty == null)
                 args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, gKey);
-            else
-                args.ReferencedPropertySink?.AcceptReferencedProperty(gProperty);
 
             if (bProperty == null)
                 args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, bKey);
-            else
-                args.ReferencedPropertySink?.AcceptReferencedProperty(bProperty);
 
-            if (AllowAlpha)
-            {
-                if (aProperty == null)
-                    args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, aKey);
-                else
-                    args.ReferencedPropertySink?.AcceptReferencedProperty(aProperty);
-            }
-            else if (aProperty != null)
-            {
-                args.ReferencedPropertySink?.AcceptDereferencedProperty(aProperty);
-            }
-
+            if (AllowAlpha && aProperty == null)
+                args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, aKey);
+            
             value = default;
             return false;
-        }
-
-        if (args.ReferencedPropertySink != null)
-        {
-            args.ReferencedPropertySink.AcceptReferencedProperty(rProperty);
-            args.ReferencedPropertySink.AcceptReferencedProperty(gProperty);
-            args.ReferencedPropertySink.AcceptReferencedProperty(bProperty);
-            if (AllowAlpha)
-            {
-                args.ReferencedPropertySink.AcceptReferencedProperty(aProperty!);
-            }
-            else if (aProperty != null)
-            {
-                args.ReferencedPropertySink.AcceptDereferencedProperty(aProperty);
-            }
         }
 
         bool rgb;

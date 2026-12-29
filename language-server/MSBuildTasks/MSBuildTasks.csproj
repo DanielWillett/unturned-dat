@@ -20,7 +20,7 @@
   <ItemGroup>
 
     <PackageReference Include="Microsoft.Build.Utilities.Core" Version="15.7.179" />
-    <PackageReference Include="System.Text.Json" Version="4.7.1" Private="true" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" Private="true" />
 
   </ItemGroup>
 

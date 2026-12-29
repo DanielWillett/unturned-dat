@@ -69,6 +69,12 @@ public class PropertyOrderFile(string fileName) : IPropertyOrderFile
         public string TypeName;
         public bool IsLocalization;
 
+        public TypeKey(string type, SpecPropertyContext ctx)
+        {
+            IsLocalization = ctx is SpecPropertyContext.Localization or SpecPropertyContext.CrossReferenceLocalization;
+            TypeName = type;
+        }
+
         public readonly SpecPropertyContext Context => IsLocalization ? SpecPropertyContext.Localization : SpecPropertyContext.Property;
 
         /// <inheritdoc />

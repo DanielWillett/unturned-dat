@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 
 namespace UnturnedDat.LanguageServer.Files;
@@ -73,8 +73,15 @@ internal class FileEvaluationContextFactory
 
         ctx.RootBreadcrumbs = breadcrumbs;
 
-        IFileRelationalModel model = ctx.GetRelationalModel();
-        return model.TryGetPropertyFromNode(parentNode, out property);
+        FileModel model = ctx.GetSemanticModel();
+        if (model.TryGetRootPropertyFromNode(parentNode, out FileModelProperty? propertyModel))
+        {
+            property = propertyModel.Property;
+            return property != null;
+        }
+
+        property = null;
+        return false;
     }
 
     internal static void GetRelationalNodes(ISourceNode? node, out IAnyValueSourceNode? valueNode, out IPropertySourceNode? propertyNode)

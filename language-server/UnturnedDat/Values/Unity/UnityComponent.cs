@@ -173,7 +173,7 @@ public class UnityComponent : IDisposable
     /// <exception cref="ObjectDisposedException"/>
     public bool TryReadProperty<TVisitor>(string propertyPath, ref TVisitor visitor)
         where TVisitor : IGenericVisitor
-    #if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
     #endif
     {

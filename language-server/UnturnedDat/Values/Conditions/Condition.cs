@@ -150,22 +150,16 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
     }
 
     /// <inheritdoc />
-    public unsafe bool TryGetConcreteValue(out Optional<bool> value)
+    public bool TryGetConcreteValue(out Optional<bool> value)
     {
-        EvaluateVisitor v;
-        v.Visited = false;
-        v.IsConditionMet = false;
-        v.IsInconclusive = false;
+        EvaluateVisitor v = default;
         v.ConcreteOnly = true;
-        v.Context = null;
-        bool success;
-        fixed (Condition<TComparand>* ptr = &this)
-        {
-            v.Condition = ptr;
-            success = Variable.VisitConcreteValue(ref v);
-        }
+        v.Condition = this;
+#if __USE_REF_STRUCTS
+        v.Context = ref Unsafe.NullRef<FileEvaluationContext>();
+#endif
 
-        if (!success || !v.Visited || v.IsInconclusive)
+        if (!Variable.VisitConcreteValueUnsafe(ref v) || !v.Visited || v.IsInconclusive)
         {
             value = Optional<bool>.Null;
             return v.IsInconclusive;
@@ -176,21 +170,26 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
     }
 
     /// <inheritdoc />
-    public unsafe bool TryEvaluateValue(out Optional<bool> value, ref FileEvaluationContext ctx)
+    public bool TryEvaluateValue(out Optional<bool> value, ref FileEvaluationContext ctx)
     {
-        EvaluateVisitor v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            EvaluateVisitor v;
         v.Visited = false;
         v.IsConditionMet = false;
         v.IsInconclusive = false;
         v.ConcreteOnly = false;
-        bool success;
-        fixed (Condition<TComparand>* ptr = &this)
-        fixed (FileEvaluationContext* ctxPtr = &ctx)
-        {
-            v.Condition = ptr;
-            v.Context = ctxPtr;
-            success = Variable.VisitValue(ref v, ref ctx);
-        }
+#if __USE_REF_STRUCTS
+        v.Context = ref ctx;
+#else
+        v.Context = ctx;
+#endif
+        v.Condition = this;
+
+        bool success = Variable.VisitValueUnsafe(ref v, ref ctx);
+
+        ctx = v.Context;
 
         if (!success || !v.Visited || v.IsInconclusive)
         {
@@ -203,24 +202,19 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
     }
 
     /// <inheritdoc />
-    public unsafe bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
-        EvaluateVisitor v;
-        v.Visited = false;
-        v.IsConditionMet = false;
-        v.IsInconclusive = false;
+        EvaluateVisitor v = default;
         v.ConcreteOnly = true;
-        v.Context = null;
-        bool success;
-        fixed (Condition<TComparand>* ptr = &this)
-        {
-            v.Condition = ptr;
-            success = Variable.VisitConcreteValue(ref v);
-        }
+        v.Condition = this;
+#if __USE_REF_STRUCTS
+        v.Context = ref Unsafe.NullRef<FileEvaluationContext>();
+#endif
+        bool success = Variable.VisitConcreteValueUnsafe(ref v);
 
         if (v.IsInconclusive)
         {
@@ -238,25 +232,30 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
     }
 
     /// <inheritdoc />
-    public unsafe bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
-        EvaluateVisitor v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            EvaluateVisitor v;
         v.Visited = false;
         v.IsConditionMet = false;
         v.IsInconclusive = false;
         v.ConcreteOnly = false;
-        bool success;
-        fixed (Condition<TComparand>* ptr = &this)
-        fixed (FileEvaluationContext* ctxPtr = &ctx)
-        {
-            v.Condition = ptr;
-            v.Context = ctxPtr;
-            success = Variable.VisitValue(ref v, ref ctx);
-        }
+        v.Condition = this;
+#if __USE_REF_STRUCTS
+        v.Context = ref ctx;
+#else
+        v.Context = ctx;
+#endif
+     
+        bool success = Variable.VisitValueUnsafe(ref v, ref ctx);
+
+        ctx = v.Context;
 
         if (v.IsInconclusive)
         {
@@ -273,38 +272,46 @@ public readonly struct Condition<TComparand> : IEquatable<Condition<TComparand>>
         return true;
     }
 
-    private unsafe struct EvaluateVisitor : IValueVisitor
+    private 
+#if __USE_REF_STRUCTS
+        ref
+#endif
+        struct EvaluateVisitor : IValueVisitor
     {
         public bool Visited;
         public bool IsConditionMet;
         public bool IsInconclusive;
         public bool ConcreteOnly;
-        public FileEvaluationContext* Context;
-        public Condition<TComparand>* Condition;
+#if __USE_REF_STRUCTS
+        public ref FileEvaluationContext Context;
+#else
+        public FileEvaluationContext Context;
+#endif
+        public Condition<TComparand> Condition;
 
         public void Accept<TValue>(IType<TValue> type, Optional<TValue> value) where TValue : IEquatable<TValue>
         {
-            Optional<TComparand> comparand = Condition->Comparand;
+            Optional<TComparand> comparand = Condition.Comparand;
             IsInconclusive = type is IInconclusiveType;
             if (!value.HasValue)
             {
                 Visited = true;
-                IsConditionMet = Condition->Operation.EvaluateNullValues(true, !comparand.HasValue);
+                IsConditionMet = Condition.Operation.EvaluateNullValues(true, !comparand.HasValue);
                 return;
             }
 
             if (!comparand.HasValue)
             {
                 Visited = true;
-                IsConditionMet = Condition->Operation.EvaluateNullValues(false, true);
+                IsConditionMet = Condition.Operation.EvaluateNullValues(false, true);
                 return;
             }
 
-            Visited = Condition->Operation.TryEvaluate(
+            Visited = Condition.Operation.TryEvaluate(
                 value.Value,
                 comparand.Value,
                 ConcreteOnly,
-                ref Unsafe.AsRef<FileEvaluationContext>(Context),
+                ref Context,
                 out IsConditionMet
             );
         }
@@ -448,12 +455,11 @@ public static class Conditions
         valueVisitor.DidFullyParseCondition = false;
         valueVisitor.Operation = operation;
         valueVisitor.Inverted = inverted;
+        valueVisitor.Element = root;
         IValue? variable;
-        fixed (JsonElement* elementPtr = &root)
         fixed (TVisitor* visitorPtr = &visitor)
         {
             valueVisitor.Visitor = visitorPtr;
-            valueVisitor.Element = elementPtr;
             variable = Value.TryReadValueFromJson(element, ValueReadOptions.AssumeProperty | ValueReadOptions.Default, ref valueVisitor, valueType: null, services, owner, ref dataRefContext);
             if (variable == null && element.ValueKind == JsonValueKind.String && element.GetString() is [ '=', .. ])
             {
@@ -512,7 +518,7 @@ public static class Conditions
                 return false;
 
             if (!v.DidReportValue)
-                comparand.VisitConcreteValue(ref v);
+                comparand.VisitConcreteValueUnsafe(ref v);
             
             return v.DidFullyParseCondition;
         }
@@ -522,7 +528,7 @@ public static class Conditions
         where TVisitor : IConditionVisitor
     {
         public TVisitor* Visitor;
-        public JsonElement* Element;
+        public JsonElement Element;
         public bool DidFullyParseCondition;
         public IConditionOperation Operation;
         public bool Inverted;
@@ -530,7 +536,7 @@ public static class Conditions
         /// <inheritdoc />
         public void Accept<TValue>(IValue<TValue> value) where TValue : IEquatable<TValue>
         {
-            if (!Element->TryGetProperty("Comparand"u8, out JsonElement comparandProperty))
+            if (!Element.TryGetProperty("Comparand"u8, out JsonElement comparandProperty))
             {
                 return;
             }
@@ -556,7 +562,7 @@ public static class Conditions
         public void Accept<TValue>(IValue<TValue> value) where TValue : IEquatable<TValue>
         {
             DidReportValue = true;
-            value.VisitConcreteValue(ref this);
+            value.VisitConcreteValueUnsafe(ref this);
         }
 
         public void Accept<TValue>(IType<TValue> type, Optional<TValue> value) where TValue : IEquatable<TValue>

@@ -594,4 +594,7 @@
   <data name="AutoComplete_Desc_Orderfile_Anchor" xml:space="preserve">
     <value>Creates an anchor to {0}.{1}, which allows you to order properties relative to properties in parent types.</value>
   </data>
+  <data name="ArgumentException_PropertyNodeSpan_Contained" xml:space="preserve">
+    <value>Given range must be contained within the node.</value>
+  </data>
 </root>

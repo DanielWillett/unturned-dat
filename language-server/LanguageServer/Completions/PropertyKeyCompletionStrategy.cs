@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -107,10 +107,10 @@ internal sealed class PropertyKeyCompletionStrategy(
 
         IPropertyOrderFile orderfile = ctx.Services.ProjectFileProvider.GetScaffoldedOrderfile(context.File);
 
-        IFileRelationalModel? model = null;
+        FileModel? model = null;
         if (rootBreadcrumbs.IsRoot)
         {
-            model = ctx.Services.RelationalModelProvider.GetProvider(context.File.SourceFile, ctx.PropertyContext);
+            model = ctx.Services.ModelProvider.GetSemanticModel(context.File.SourceFile, ctx.PropertyContext);
         }
 
         (int[] reverseOrder, int altOffset) = orderfile.GetRelativePositions(context.FileType.Type, ctx.PropertyContext);

@@ -2,6 +2,7 @@
 
   <UsingTask AssemblyFile="../MSBuildTasks/bin/DanielWillett.UnturnedDat.MSBuildTasks.dll" TaskName="UnturnedDat.MSBuildTasks.MergeAssetSpecTask" />
   <UsingTask AssemblyFile="../MSBuildTasks/bin/DanielWillett.UnturnedDat.MSBuildTasks.dll" TaskName="UnturnedDat.MSBuildTasks.WriteModeConfigSchema" />
+  <UsingTask AssemblyFile="../MSBuildTasks/bin/DanielWillett.UnturnedDat.MSBuildTasks.dll" TaskName="UnturnedDat.MSBuildTasks.WriteLegacyPlayConfigSchema" />
 
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;netstandard2.1;net9.0</TargetFrameworks>
@@ -20,6 +21,12 @@
     <!--<TreatWarningsAsErrors>True</TreatWarningsAsErrors>-->
   </PropertyGroup>
 
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net9.0'))">
+
+    <DefineConstants>$(DefineConstants);__USE_REF_STRUCTS</DefineConstants>
+
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0' And exists($(StrongNameKeyPath))">
     <DefineConstants>$(DefineConstants);STRONG_NAME</DefineConstants>
     <SignAssembly>True</SignAssembly>
@@ -34,9 +41,9 @@
 
   <ItemGroup>
 
-    <LiveSchemaFile Include="../../live-schemas/*.json"/>
-    <LiveSchemaFile Remove="../../live-schemas/Asset Spec Schema.json"/>
-    <LiveSchemaProjectFile Include="../../live-schemas/*.udatproj"/>
+    <LiveSchemaFile Include="../../live-schemas/*.json" />
+    <LiveSchemaFile Remove="../../live-schemas/Asset Spec Schema.json" />
+    <LiveSchemaProjectFile Include="../../live-schemas/*.udatproj" />
 
   </ItemGroup>
 
@@ -110,31 +117,16 @@
     </EmbeddedResource>
   </ItemGroup>
 
-  <Target Name="MergeAssetSpecFiles"
-          BeforeTargets="BeforeBuild;DispatchToInnerBuilds"
-          Inputs="@(LiveSchemaFile)"
-          Outputs="../../live-schemas/asset-spec.g.bin"
-          Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''">
+  <Target Name="MergeAssetSpecFiles" BeforeTargets="BeforeBuild;DispatchToInnerBuilds" Inputs="@(LiveSchemaFile)" Outputs="../../live-schemas/asset-spec.g.bin" Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''">
 
-    <MergeAssetSpecTask
-      Folder="../../live-schemas"
-      OutputFile="../../live-schemas/asset-spec.g.bin"
-      Blacklist="Asset Spec Schema.json" />
+    <MergeAssetSpecTask Folder="../../live-schemas" OutputFile="../../live-schemas/asset-spec.g.bin" Blacklist="Asset Spec Schema.json" />
 
   </Target>
 
-  <Target Name="BuildJsonSchemas"
-          BeforeTargets="BeforeBuild;DispatchToInnerBuilds"
-          Inputs="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json"
-          Outputs="../../json-schemas/mode-config-override.json"
-          Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''">
+  <Target Name="BuildJsonSchemas" BeforeTargets="BeforeBuild;DispatchToInnerBuilds" Inputs="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json" Outputs="../../json-schemas/mode-config-override.json;../../json-schemas/legacy-play-config.json" Condition="'$(TargetFramework)' == '' or '$(TargetFrameworks)' == ''">
 
-    <WriteModeConfigSchema
-      InputFile="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json"
-      OutputFile="../../json-schemas/mode-config-override.json"
-      Name="Mode Config Override"
-      Description="Includes all keys for mode override config."
-      Id="https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/mode-config-override.json"/>
+    <WriteModeConfigSchema InputFile="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json" OutputFile="../../json-schemas/mode-config-override.json" Name="Unturned Mode Config Override" Description="Includes all keys for mode override config." Id="https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/mode-config-override.json" />
+    <WriteLegacyPlayConfigSchema InputFile="../../live-schemas/sdg.unturned.configdata, assembly-csharp.json" OutputFile="../../json-schemas/legacy-play-config.json" Name="Unturned Play Configuration" Description="Legacy configuration schema for servers and singleplayer worlds." Id="https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/legacy-play-config.json" />
 
   </Target>
 

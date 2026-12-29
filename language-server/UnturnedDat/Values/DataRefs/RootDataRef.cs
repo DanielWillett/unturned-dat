@@ -27,9 +27,9 @@ public abstract class RootDataRef<TSelf> : BaseDataRefTarget, IDataRef
     protected override IDataRef DataRef => this;
 
     /// <inheritdoc />
-    public abstract bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public abstract bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -170,7 +170,7 @@ public abstract class RootDataRef<TSelf> : BaseDataRefTarget, IDataRef
     }
 
     bool IValue.IsNull => false;
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor) => false;
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor) => false;
     IDataRefTarget? IDataRef.Target => null;
 }
 
@@ -198,7 +198,7 @@ public abstract class RootDataRef<TValue, TSelf> : RootDataRef<TSelf>, IValue<TV
     );
 
     /// <inheritdoc />
-    public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public override bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         if (!TryEvaluateValue(ref ctx, out IType<TValue>? type, out Optional<TValue> value))
         {

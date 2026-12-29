@@ -27,7 +27,7 @@ internal class InstallationEnvironmentAssetBundleCache : IDisposable
     private readonly ISpecDatabaseCache? _cache;
 
     private delegate void EditManifest<TState>(ref TState state, FileStream fs)
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         where TState : allows ref struct
 #endif
     ;

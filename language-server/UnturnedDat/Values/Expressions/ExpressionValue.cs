@@ -67,9 +67,9 @@ public class ExpressionValue<TResult> : IValue<TResult>, IEquatable<ExpressionVa
     }
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -81,9 +81,9 @@ public class ExpressionValue<TResult> : IValue<TResult>, IEquatable<ExpressionVa
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -105,7 +105,7 @@ public class ExpressionValue<TResult> : IValue<TResult>, IEquatable<ExpressionVa
         v.WasSuccessful = false;
         v.IsNull = false;
 
-        if (evaluator.Evaluate<TResult, ConvertVisitor<TResult>>(ref v, isConcreteOnly, ref ctx))
+        if (evaluator.EvaluateUnsafe<TResult, ConvertVisitor<TResult>>(ref v, isConcreteOnly, ref ctx))
         {
             value = v.IsNull ? Optional<TResult>.Null : v.Result!;
             return true;

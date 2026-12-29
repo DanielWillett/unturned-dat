@@ -93,7 +93,8 @@ public ref struct DatTokenizer
                             {
                                 Range = new FileRange(lineNum + 1, colNum + 1, _lineNumber, _prevLineEndColumnNumber + 1),
                                 Diagnostic = DatDiagnostics.UNT1001,
-                                Message = DiagnosticResources.UNT1001
+                                Message = DiagnosticResources.UNT1001,
+                                File = null
                             };
                             _diagnostics.AcceptDiagnostic(error);
                         }
@@ -137,7 +138,8 @@ public ref struct DatTokenizer
                     {
                         Range = new FileRange(_lineNumber + 1, _columnNumber + 1, _lineNumber + 1, _columnNumber + 1),
                         Diagnostic = DatDiagnostics.UNT2001,
-                        Message = DiagnosticResources.UNT2001
+                        Message = DiagnosticResources.UNT2001,
+                        File = null
                     });
                     SkipWhitespaceAndComments();
                     Token.Type = DatTokenType.None;
@@ -204,7 +206,8 @@ public ref struct DatTokenizer
                     {
                         Range = new FileRange(_lineNumber + 1, _columnNumber + 1, _lineNumber + 1, _columnNumber + 1),
                         Diagnostic = DatDiagnostics.UNT2002,
-                        Message = DiagnosticResources.UNT2002
+                        Message = DiagnosticResources.UNT2002,
+                        File = null
                     });
                     SkipWhitespaceAndComments();
                     Token.Type = DatTokenType.None;
@@ -395,7 +398,8 @@ public ref struct DatTokenizer
                     {
                         Range = new FileRange(startLine + 1, _columnNumber, startLine + 1, _columnNumber - 1),
                         Diagnostic = DatDiagnostics.UNT1004,
-                        Message = string.Format(DiagnosticResources.UNT1004, new string(_currentChar, 1))
+                        Message = string.Format(DiagnosticResources.UNT1004, new string(_currentChar, 1)),
+                        File = null
                     });
                 }
             }
@@ -429,7 +433,8 @@ public ref struct DatTokenizer
             {
                 Range = new FileRange(_lineNumber + 1, startColumn + 1, _lineNumber + 1, startColumn + length),
                 Diagnostic = DatDiagnostics.UNT1002,
-                Message = DiagnosticResources.UNT1002
+                Message = DiagnosticResources.UNT1002,
+                File = null
             });
         }
 
@@ -461,7 +466,8 @@ public ref struct DatTokenizer
                     {
                         Range = new FileRange(startLine + 1, _columnNumber, startLine + 1, _columnNumber - 1),
                         Diagnostic = DatDiagnostics.UNT1004,
-                        Message = string.Format(DiagnosticResources.UNT1004, new string(_currentChar, 1))
+                        Message = string.Format(DiagnosticResources.UNT1004, new string(_currentChar, 1)),
+                        File = null
                     });
                 }
             }

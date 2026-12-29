@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 
@@ -89,13 +89,13 @@ public enum PropertyInclusionFlags
 
 public abstract class PerPropertyCodeFix<TState> : CodeFix<TState>, IPerPropertyCodeFix
 {
-    private readonly IFileRelationalModelProvider _modelProvider;
+    private readonly ISemanticModelProvider _modelProvider;
     private readonly IParsingServices _parsingServices;
 
     public HashSet<IType>? ValidTypes { get; protected set; }
 
     protected PerPropertyCodeFix(DatDiagnostic diagnostic,
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         IParsingServices parsingServices) : base(diagnostic)
     {
         _modelProvider = modelProvider;
@@ -184,7 +184,7 @@ public abstract class PerPropertyCodeFix<TState> : CodeFix<TState>, IPerProperty
         private readonly IList<CodeFixInstance> _outputList;
         private readonly PerPropertyCodeFix<TState> _codeFix;
 
-        public PerPropertyVisitor(IFileRelationalModelProvider modelProvider,
+        public PerPropertyVisitor(ISemanticModelProvider modelProvider,
             IParsingServices parsingServices,
             IList<CodeFixInstance> outputList,
             PerPropertyCodeFix<TState> codeFix,

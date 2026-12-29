@@ -136,12 +136,11 @@ internal class SkillType : BaseType<SkillReference, SkillType>, ITypeParser<Skil
     }
 
     /// <inheritdoc />
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<SkillReference> value,
         IType<SkillReference> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         switch (json.ValueKind)
         {

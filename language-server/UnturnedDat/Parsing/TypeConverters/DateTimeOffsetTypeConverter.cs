@@ -115,6 +115,13 @@ internal sealed class DateTimeOffsetTypeConverter : ITypeConverter<DateTimeOffse
                     return true;
                 }
 
+                string str = json.GetString()!;
+                if (DateTimeOffset.TryParse(str, CultureInfo.InvariantCulture, DateTimeTypeConverter.ParseStyle, out dto))
+                {
+                    value = dto;
+                    return true;
+                }
+
                 goto default;
 
             default:

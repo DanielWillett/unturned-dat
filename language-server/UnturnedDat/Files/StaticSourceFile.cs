@@ -2,6 +2,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Spec;
 
@@ -12,7 +13,7 @@ namespace UnturnedDat.Data.Files;
 /// </summary>
 public sealed class StaticSourceFile : IWorkspaceFile
 {
-    internal StaticSourceFileWorkspaceEnvironment? Environment;
+    private IWorkspaceEnvironment? _workspaceEnvironment;
 
     private readonly ReadOnlyMemory<char> _fileContent;
     private string? _fileContentStr;
@@ -45,9 +46,10 @@ public sealed class StaticSourceFile : IWorkspaceFile
         string filePath,
         IAssetSpecDatabase database,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
-        return FromAssetFile(filePath, System.IO.File.ReadAllText(filePath, Encoding.UTF8).AsMemory(), database, options, bundle);
+        return FromAssetFile(filePath, System.IO.File.ReadAllText(filePath, Encoding.UTF8).AsMemory(), database, options, bundle, workspace);
     }
 
     /// <summary>
@@ -63,7 +65,8 @@ public sealed class StaticSourceFile : IWorkspaceFile
         ReadOnlyMemory<char> fileContents,
         IAssetSpecDatabase database,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
         if (filePath == null)
             throw new ArgumentNullException(nameof(filePath));
@@ -75,18 +78,19 @@ public sealed class StaticSourceFile : IWorkspaceFile
             SourceNodeTokenizer.RootInfo info = SourceNodeTokenizer.RootInfo.Asset(file, database!);
             using SourceNodeTokenizer tokenizer = new SourceNodeTokenizer(fileContents, options);
             return tokenizer.ReadRootDictionary(info);
-        }, null, bundle);
+        }, null, bundle, workspace);
     }
 
-    /// <inheritdoc cref="FromOtherFile(string,ReadOnlyMemory{char},IAssetSpecDatabase?,SourceNodeTokenizerOptions)"/>
+    /// <inheritdoc cref="FromAssetFile(string,ReadOnlyMemory{char},IAssetSpecDatabase,SourceNodeTokenizerOptions,IBundleProxy?)"/>
     public static StaticSourceFile FromAssetFile(
         string filePath,
         string fileContents,
         IAssetSpecDatabase database,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
-        return FromAssetFile(filePath, fileContents.AsMemory(), database, options, bundle);
+        return FromAssetFile(filePath, fileContents.AsMemory(), database, options, bundle, workspace);
     }
 
     /// <summary>
@@ -110,9 +114,10 @@ public sealed class StaticSourceFile : IWorkspaceFile
         IAssetSpecDatabase database,
         IAssetSourceFile asset,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
-        return FromLocalizationFile(filePath, System.IO.File.ReadAllText(filePath, Encoding.UTF8).AsMemory(), database, asset, options, bundle);
+        return FromLocalizationFile(filePath, System.IO.File.ReadAllText(filePath, Encoding.UTF8).AsMemory(), database, asset, options, bundle, workspace);
     }
 
     /// <summary>
@@ -130,7 +135,8 @@ public sealed class StaticSourceFile : IWorkspaceFile
         IAssetSpecDatabase database,
         IAssetSourceFile asset,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
         if (filePath == null)
             throw new ArgumentNullException(nameof(filePath));
@@ -144,7 +150,7 @@ public sealed class StaticSourceFile : IWorkspaceFile
             SourceNodeTokenizer.RootInfo info = SourceNodeTokenizer.RootInfo.Localization(file, database!, (IAssetSourceFile)state!);
             using SourceNodeTokenizer tokenizer = new SourceNodeTokenizer(fileContents, options);
             return tokenizer.ReadRootDictionary(info);
-        }, asset, bundle);
+        }, asset, bundle, workspace);
     }
 
     /// <inheritdoc cref="FromOtherFile(string,ReadOnlyMemory{char},IAssetSpecDatabase?,SourceNodeTokenizerOptions)"/>
@@ -154,9 +160,10 @@ public sealed class StaticSourceFile : IWorkspaceFile
         IAssetSpecDatabase database,
         IAssetSourceFile asset,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
-        return FromLocalizationFile(filePath, fileContents.AsMemory(), database, asset, options, bundle);
+        return FromLocalizationFile(filePath, fileContents.AsMemory(), database, asset, options, bundle, workspace);
     }
 
     /// <summary>
@@ -178,9 +185,10 @@ public sealed class StaticSourceFile : IWorkspaceFile
         string filePath,
         IAssetSpecDatabase? database,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
-        return FromOtherFile(filePath, System.IO.File.ReadAllText(filePath, Encoding.UTF8).AsMemory(), database, options, bundle);
+        return FromOtherFile(filePath, System.IO.File.ReadAllText(filePath, Encoding.UTF8).AsMemory(), database, options, bundle, workspace);
     }
 
     /// <summary>
@@ -197,7 +205,8 @@ public sealed class StaticSourceFile : IWorkspaceFile
         ReadOnlyMemory<char> fileContents,
         IAssetSpecDatabase? database,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
         if (filePath == null)
             throw new ArgumentNullException(nameof(filePath));
@@ -207,7 +216,7 @@ public sealed class StaticSourceFile : IWorkspaceFile
             SourceNodeTokenizer.RootInfo info = SourceNodeTokenizer.RootInfo.Other(file, database);
             using SourceNodeTokenizer tokenizer = new SourceNodeTokenizer(fileContents, options);
             return tokenizer.ReadRootDictionary(info);
-        }, null, bundle);
+        }, null, bundle, workspace);
     }
 
     /// <inheritdoc cref="FromOtherFile(string,ReadOnlyMemory{char},IAssetSpecDatabase?,SourceNodeTokenizerOptions)"/>
@@ -216,26 +225,29 @@ public sealed class StaticSourceFile : IWorkspaceFile
         string fileContents,
         IAssetSpecDatabase? database,
         SourceNodeTokenizerOptions options = SourceNodeTokenizerOptions.Lazy,
-        IBundleProxy? bundle = null)
+        IBundleProxy? bundle = null,
+        IWorkspaceEnvironment? workspace = null)
     {
         return FromOtherFile(filePath, fileContents.AsMemory(), database, options);
     }
 
-    private StaticSourceFile(string filePath,
+    internal StaticSourceFile(string filePath,
         IAssetSpecDatabase? database,
         ReadOnlyMemory<char> fileContents,
         SourceNodeTokenizerOptions options,
         ReadFile creationCallback,
         object? state,
-        IBundleProxy? bundle)
+        IBundleProxy? bundle,
+        IWorkspaceEnvironment? workspace)
     {
         File = filePath;
         Bundle = bundle ?? IBundleProxy.Null;
         SourceFile = creationCallback(this, database, fileContents, options, state);
         _fileContent = fileContents;
+        _workspaceEnvironment = workspace;
     }
 
-    private delegate ISourceFile ReadFile(
+    internal delegate ISourceFile ReadFile(
         StaticSourceFile file,
         IAssetSpecDatabase? database,
         ReadOnlyMemory<char> fileContents,
@@ -265,6 +277,9 @@ public sealed class StaticSourceFile : IWorkspaceFile
 
     public void Dispose()
     {
-        Environment?.CloseFile(this);
+        if (Interlocked.Exchange(ref _workspaceEnvironment, null) is INotifyWhenClosedWorkspaceEnvironment ws)
+        {
+            ws.NotifyFileClosed(this);
+        }
     }
 }

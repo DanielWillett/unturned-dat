@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
+using UnturnedDat.Data.Utility;
 
 namespace UnturnedDat.Data;
 
@@ -12,7 +13,6 @@ public readonly struct DictionaryPair<TElementType> : IDictionaryPair<Dictionary
     where TElementType : IEquatable<TElementType>?
 {
     public string Key { get; }
-
 
     public TElementType? Value { get; }
 
@@ -52,11 +52,37 @@ public readonly struct DictionaryPair<TElementType> : IDictionaryPair<Dictionary
     /// <inheritdoc />
     public void Visit<TVisitor>(ref TVisitor visitor)
         where TVisitor : IDictionaryPairVisitor
-#if NET9_0_OR_GREATER
-            , allows ref struct
+#if __USE_REF_STRUCTS
+        , allows ref struct
 #endif
     {
         visitor.Accept(in this);
+    }
+
+    /// <inheritdoc />
+    public bool TryVisitKey<TVisitor>(
+        ref TVisitor visitor,
+        string key,
+        EquatableArray<DictionaryPair<TElementType>> array,
+        StringComparison comparison = StringComparison.Ordinal
+    ) where TVisitor : IDictionaryPairVisitor
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    {
+        DictionaryPair<TElementType>[] a = array.Array;
+        for (int i = 0; i < a.Length; ++i)
+        {
+            ref DictionaryPair<TElementType> pair = ref a[i];
+
+            if (!string.Equals(pair.Key, key, comparison))
+                continue;
+
+            visitor.Accept(in pair);
+            return true;
+        }
+
+        return false;
     }
 
     object? IDictionaryPair<DictionaryPair<TElementType>>.Value => Value;
@@ -81,14 +107,22 @@ public interface IDictionaryPair<TSelf> : IEquatable<TSelf>
     object? Value { get; }
 
     /// <summary>
-    /// 
+    /// Visits this dictionary pair in a strongly-typed context.
     /// </summary>
-    /// <typeparam name="TVisitor"></typeparam>
-    /// <param name="visitor"></param>
     void Visit<TVisitor>(ref TVisitor visitor)
         where TVisitor : IDictionaryPairVisitor
-#if NET9_0_OR_GREATER
-            , allows ref struct
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    ;
+
+    /// <summary>
+    /// Visits the matching pair in the given array in a strongly-typed context.
+    /// </summary>
+    bool TryVisitKey<TVisitor>(ref TVisitor visitor, string key, EquatableArray<TSelf> array, StringComparison comparison = StringComparison.Ordinal)
+        where TVisitor : IDictionaryPairVisitor
+#if __USE_REF_STRUCTS
+        , allows ref struct
 #endif
     ;
 }

@@ -72,11 +72,8 @@ public class ParserAndFormatterTests
     public unsafe void ConsistancyTest(string input)
     {
         DataRefs.NilDataRefContext c;
-#if NET7_0_OR_GREATER
+
         using ExpressionNodeParser<DataRefs.NilDataRefContext> parser = new ExpressionNodeParser<DataRefs.NilDataRefContext>(input, _ownerProperty, _parsingServices, ref c, false);
-#else
-        using ExpressionNodeParser<DataRefs.NilDataRefContext> parser = new ExpressionNodeParser<DataRefs.NilDataRefContext>(input, _ownerProperty, _parsingServices, &c, false);
-#endif
 
         IExpressionNode node = parser.Parse<double>();
         Assert.That(node, Is.AssignableTo<IFunctionExpressionNode>());
@@ -89,11 +86,7 @@ public class ParserAndFormatterTests
         string str = sb.ToString();
         Console.WriteLine(str);
 
-#if NET7_0_OR_GREATER
         using ExpressionNodeParser<DataRefs.NilDataRefContext> parser2 = new ExpressionNodeParser<DataRefs.NilDataRefContext>(input, _ownerProperty, _parsingServices, ref c, false);
-#else
-        using ExpressionNodeParser<DataRefs.NilDataRefContext> parser2 = new ExpressionNodeParser<DataRefs.NilDataRefContext>(input, _ownerProperty, _parsingServices, &c, false);
-#endif
 
         IExpressionNode node2 = parser2.Parse<double>();
 

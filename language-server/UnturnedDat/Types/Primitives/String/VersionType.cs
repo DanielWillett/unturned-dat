@@ -3,6 +3,7 @@ using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.Data.Values;
 
@@ -59,12 +60,11 @@ public sealed class VersionType : PrimitiveType<UnturnedVersion, VersionType>, I
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<UnturnedVersion> value,
         IType<UnturnedVersion> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         TypeConverterParseArgs<UnturnedVersion> args = new TypeConverterParseArgs<UnturnedVersion>(this);
         return TypeConverters.Version.TryReadJson(in json, out value, ref args);

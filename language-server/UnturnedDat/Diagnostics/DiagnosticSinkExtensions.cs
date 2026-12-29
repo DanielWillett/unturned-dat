@@ -66,13 +66,14 @@ public static class DiagnosticSinkExtensions
         bool allowLineBreakTag,
         bool allowRichText,
         OneOrMore<Regex> extraRichTextTags,
-        uint maxFormatArguments)
+        uint maxFormatArguments,
+        ISourceFile? file = null)
     {
         string val = valueNode.Value;
-        args.DiagnosticSink!.CheckUNT1024_String(val.Length, ref args, args.ParentNode, minCount, maxCount);
+        args.DiagnosticSink!.CheckUNT1024_String(val.Length, ref args, args.ParentNode, minCount, maxCount, file);
 
         if (!allowRichText)
-            args.DiagnosticSink!.CheckUNT1006(ref args, valueNode);
+            args.DiagnosticSink!.CheckUNT1006(ref args, valueNode, file);
         else
         {
             // todo: args.DiagnosticSink!.CheckWhateverForInvalidRichTextTags(ref args, valueNode, extraRichTextTags)...
@@ -81,9 +82,9 @@ public static class DiagnosticSinkExtensions
 
         // newlines
         if (allowLineBreakTag)
-            args.DiagnosticSink!.CheckUNT1022_UNT106(ref args, valueNode);
+            args.DiagnosticSink!.CheckUNT1022_UNT106(ref args, valueNode, file);
         else
-            args.DiagnosticSink!.CheckUNT1021(ref args, valueNode);
+            args.DiagnosticSink!.CheckUNT1021(ref args, valueNode, file);
 
         if (maxFormatArguments == uint.MaxValue)
         {
@@ -108,7 +109,7 @@ public static class DiagnosticSinkExtensions
                 maxFormatArguments = 0;
         }
 
-        args.DiagnosticSink!.CheckUNT2012_UNT102(ref args, valueNode, maxFormatArguments);
+        args.DiagnosticSink!.CheckUNT2012_UNT102(ref args, valueNode, maxFormatArguments, file);
 
     }
 
@@ -120,14 +121,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT102<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string formattingArg
+            string formattingArg,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT102,
                 Message = string.Format(DiagnosticResources.UNT102, formattingArg),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -136,14 +139,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT103<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string typeName, string baseTypes
+            string typeName,
+            string baseTypes,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT103,
                 Message = string.Format(DiagnosticResources.UNT103, typeName, baseTypes),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -151,14 +157,16 @@ public static class DiagnosticSinkExtensions
         /// Reports the usage of a ContentReference when a MasterBundleReference could've been used instead.
         /// </summary>
         public void UNT104<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider
+            ref TDiagnosticProvider provider,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT104,
                 Message = DiagnosticResources.UNT104,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -166,14 +174,16 @@ public static class DiagnosticSinkExtensions
         /// Reports the usage of an object for a bundle reference.
         /// </summary>
         public void UNT108<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider
+            ref TDiagnosticProvider provider,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT108,
                 Message = DiagnosticResources.UNT108,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -181,14 +191,17 @@ public static class DiagnosticSinkExtensions
         /// Reports a SkillLevel property that wasn't able to figure out what skill index it's referencing.
         /// </summary>
         public void UNT109<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, string skillProperty
+            ref TDiagnosticProvider provider,
+            string skillProperty,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT109,
                 Message = string.Format(DiagnosticResources.UNT109_Skill, skillProperty),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -196,14 +209,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a SkillLevel property that wasn't able to figure out what skill name it's referencing.
         /// </summary>
         public void UNT109<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, string specialityProperty, string skillProperty
+            ref TDiagnosticProvider provider,
+            string specialityProperty,
+            string skillProperty,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT109,
                 Message = string.Format(DiagnosticResources.UNT109_Indices, specialityProperty, skillProperty),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -212,7 +229,8 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1003<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IAnyValueSourceNode node
+            IAnyValueSourceNode node,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             string message = node switch
@@ -226,7 +244,8 @@ public static class DiagnosticSinkExtensions
             {
                 Diagnostic = DatDiagnostics.UNT2003,
                 Message = message,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -235,7 +254,8 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void CheckUNT1006<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IValueSourceNode node
+            IValueSourceNode node,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             if (!KnownTypeValueHelper.ContainsRichText(node.Value))
@@ -245,7 +265,8 @@ public static class DiagnosticSinkExtensions
             {
                 Diagnostic = DatDiagnostics.UNT1006,
                 Message = DiagnosticResources.UNT1006,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -254,7 +275,9 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1007<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode node, string requiredPropertyName
+            ISourceNode node,
+            string requiredPropertyName,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             FileRange range;
@@ -272,7 +295,39 @@ public static class DiagnosticSinkExtensions
             {
                 Diagnostic = DatDiagnostics.UNT1007,
                 Message = string.Format(DiagnosticResources.UNT1007, NodePropertyName(node, ref provider), requiredPropertyName),
-                Range = range
+                Range = range,
+                File = file ?? provider.GetDefaultFile()
+            });
+        }
+
+        /// <summary>
+        /// Reports a related property missing for a property.
+        /// </summary>
+        public void UNT1007<TDiagnosticProvider>(
+            ref TDiagnosticProvider provider,
+            ISourceNode node,
+            DatProperty property,
+            string requiredPropertyName,
+            ISourceFile? file = null
+        ) where TDiagnosticProvider : struct, IDiagnosticProvider
+        {
+            FileRange range;
+            if (node is IPropertySourceNode psn)
+            {
+                range = psn.Range;
+                provider.RegisterFailureDiagnostic();
+            }
+            else
+            {
+                range = provider.GetRangeAndRegisterDiagnostic();
+            }
+
+            diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
+            {
+                Diagnostic = DatDiagnostics.UNT1007,
+                Message = string.Format(DiagnosticResources.UNT1007, property.Key, requiredPropertyName),
+                Range = range,
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -281,14 +336,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1007_Modern<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IDictionarySourceNode dictionary, string requiredPropertyName
+            IDictionarySourceNode dictionary,
+            string requiredPropertyName,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1007,
                 Message = string.Format(DiagnosticResources.UNT1007_Modern, NodePropertyName(dictionary, ref provider), requiredPropertyName),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -297,7 +355,10 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1008<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            CharacterCosmeticKind kind, byte index, int max
+            CharacterCosmeticKind kind,
+            byte index,
+            int max,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
@@ -309,7 +370,8 @@ public static class DiagnosticSinkExtensions
                     CharacterCosmeticKind.Face => DiagnosticResources.UNT1008_Face,
                     _ => DiagnosticResources.UNT1008_Hair
                 }, index, max),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -317,14 +379,16 @@ public static class DiagnosticSinkExtensions
         /// Reports a legacy color with a value outside the range 0-1.
         /// </summary>
         public void UNT1012<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider
+            ref TDiagnosticProvider provider,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1012,
                 Message = DiagnosticResources.UNT1012,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -332,14 +396,17 @@ public static class DiagnosticSinkExtensions
         /// Reports an unsupported achievement ID.
         /// </summary>
         public void UNT1013<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, string achievementId
+            ref TDiagnosticProvider provider,
+            string achievementId,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1013,
                 Message = string.Join(DiagnosticResources.UNT1013, achievementId),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -348,14 +415,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1014<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string enumValue
+            string enumValue,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1014,
                 Message = string.Format(DiagnosticResources.UNT1014, enumValue),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -363,14 +432,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a skill level too large with an unknown skill.
         /// </summary>
         public void UNT1016<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, int level, int maxLevel
+            ref TDiagnosticProvider provider,
+            int level,
+            int maxLevel,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1016,
                 Message = string.Format(DiagnosticResources.UNT1016_Generic, level, maxLevel),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -378,14 +451,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a skill level too large with a known skill.
         /// </summary>
         public void UNT1016<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, int level, SkillInfo skill
+            ref TDiagnosticProvider provider,
+            int level,
+            SkillInfo skill,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1016,
                 Message = string.Format(DiagnosticResources.UNT1016, level, skill.DisplayName ?? skill.Skill),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -393,14 +470,16 @@ public static class DiagnosticSinkExtensions
         /// Reports an unsupported TranslationReference.
         /// </summary>
         public void UNT1018<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider
+            ref TDiagnosticProvider provider,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1018,
                 Message = DiagnosticResources.UNT1018_TranslationReference,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -409,7 +488,8 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void CheckUNT1021<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IValueSourceNode node
+            IValueSourceNode node,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             foreach (Match match in AnyLineBreakTagsMatcher.Matches(node.Value))
@@ -423,7 +503,8 @@ public static class DiagnosticSinkExtensions
                 {
                     Diagnostic = DatDiagnostics.UNT1021,
                     Message = DiagnosticResources.UNT1021,
-                    Range = range
+                    Range = range,
+                    File = file ?? provider.GetDefaultFile()
                 });
             }
         }
@@ -433,7 +514,8 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         internal void CheckUNT1022_UNT106<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IValueSourceNode node
+            IValueSourceNode node,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             string str = node.Value;
@@ -457,7 +539,8 @@ public static class DiagnosticSinkExtensions
                 {
                     Range = range,
                     Diagnostic = DatDiagnostics.UNT106,
-                    Message = DiagnosticResources.UNT106
+                    Message = DiagnosticResources.UNT106,
+                    File = file ?? provider.GetDefaultFile()
                 });
             }
 
@@ -475,7 +558,8 @@ public static class DiagnosticSinkExtensions
                 {
                     Range = range,
                     Diagnostic = DatDiagnostics.UNT1022,
-                    Message = DiagnosticResources.UNT1022
+                    Message = DiagnosticResources.UNT1022,
+                    File = file ?? provider.GetDefaultFile()
                 });
             }
         }
@@ -484,14 +568,16 @@ public static class DiagnosticSinkExtensions
         /// Reports a type reference not using an assembly-qualified name.
         /// </summary>
         public void UNT1023<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider
+            ref TDiagnosticProvider provider,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1023,
                 Message = DiagnosticResources.UNT1023,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -500,14 +586,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1024_Less<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode, int minimum
+            IParentSourceNode parentNode,
+            int minimum,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1024,
                 Message = string.Format(DiagnosticResources.UNT1024_Less, NodePropertyName(parentNode, ref provider), minimum),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -516,14 +605,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1024_More<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode, int maximum
+            IParentSourceNode parentNode,
+            int maximum,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1024,
                 Message = string.Format(DiagnosticResources.UNT1024_More, NodePropertyName(parentNode, ref provider), maximum),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -532,14 +624,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1024_LessString<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode, int minimum
+            IParentSourceNode parentNode,
+            int minimum,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1024,
                 Message = string.Format(DiagnosticResources.UNT1024_LessString, NodePropertyName(parentNode, ref provider), minimum),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -548,14 +643,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1024_MoreString<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode, int maximum
+            IParentSourceNode parentNode,
+            int maximum,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1024,
                 Message = string.Format(DiagnosticResources.UNT1024_MoreString, NodePropertyName(parentNode, ref provider), maximum),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -566,13 +664,15 @@ public static class DiagnosticSinkExtensions
             int length,
             ref TDiagnosticProvider provider,
             IParentSourceNode parentNode,
-            int minCount, int maxCount
+            int minCount,
+            int maxCount,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             if (length < minCount)
-                diagnosticSink.UNT1024_Less(ref provider, parentNode, minCount);
+                diagnosticSink.UNT1024_Less(ref provider, parentNode, minCount, file);
             else if (length < maxCount)
-                diagnosticSink.UNT1024_More(ref provider, parentNode, maxCount);
+                diagnosticSink.UNT1024_More(ref provider, parentNode, maxCount, file);
         }
 
         /// <summary>
@@ -582,13 +682,15 @@ public static class DiagnosticSinkExtensions
             int length,
             ref TDiagnosticProvider provider,
             IParentSourceNode parentNode,
-            int minCount, int maxCount
+            int minCount,
+            int maxCount,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             if (length < minCount)
-                diagnosticSink.UNT1024_LessString(ref provider, parentNode, minCount);
+                diagnosticSink.UNT1024_LessString(ref provider, parentNode, minCount, file);
             else if (length > maxCount)
-                diagnosticSink.UNT1024_MoreString(ref provider, parentNode, maxCount);
+                diagnosticSink.UNT1024_MoreString(ref provider, parentNode, maxCount, file);
         }
 
         /// <summary>
@@ -596,14 +698,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1025<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string property
+            string property,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1025,
                 Message = string.Format(DiagnosticResources.UNT1025, property),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -612,30 +716,38 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1026<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode? property
+            ISourceNode? property,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1026,
                 Message = string.Format(DiagnosticResources.UNT1026, NodePropertyName(property, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
         /// <summary>
-        /// Reports an extra 'A' property on a color that doesn't support alpha.
+        /// Reports a duplicate value in a list.
         /// </summary>
         public void UNT1027<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode? property, int duplicateIndex, int conflictingIndex
+            ISourceNode node,
+            string propertyName,
+            int duplicateIndex,
+            int conflictingIndex,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
+            provider.RegisterFailureDiagnostic();
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1027,
-                Message = string.Format(DiagnosticResources.UNT1027, NodePropertyName(property, ref provider), duplicateIndex, conflictingIndex),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Message = string.Format(DiagnosticResources.UNT1027, propertyName, duplicateIndex, conflictingIndex),
+                Range = node.Range,
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -644,7 +756,10 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1028_MinimumInclusive<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode? property, string? actualValue, string? minimumValue
+            ISourceNode? property,
+            string? actualValue,
+            string? minimumValue,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
@@ -653,7 +768,8 @@ public static class DiagnosticSinkExtensions
                 Message = property != null
                     ? string.Format(DiagnosticResources.UNT1028_Minimum_Inclusive, NodePropertyName(property, ref provider), actualValue, minimumValue)
                     : string.Format(DiagnosticResources.UNT1028_Minimum_Inclusive_Anonymous, actualValue, minimumValue),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -662,7 +778,10 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1028_MinimumExclusive<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode? property, string? actualValue, string? minimumValue
+            ISourceNode? property,
+            string? actualValue,
+            string? minimumValue,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
@@ -671,7 +790,8 @@ public static class DiagnosticSinkExtensions
                 Message = property != null
                     ? string.Format(DiagnosticResources.UNT1028_Minimum_Exclusive, NodePropertyName(property, ref provider), actualValue, minimumValue)
                     : string.Format(DiagnosticResources.UNT1028_Minimum_Exclusive_Anonymous, actualValue, minimumValue),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -680,7 +800,10 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1028_MaximumInclusive<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode? property, string? actualValue, string? maximumValue
+            ISourceNode? property,
+            string? actualValue,
+            string? maximumValue,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
@@ -689,7 +812,8 @@ public static class DiagnosticSinkExtensions
                 Message = property != null
                     ? string.Format(DiagnosticResources.UNT1028_Maximum_Inclusive, NodePropertyName(property, ref provider), actualValue, maximumValue)
                     : string.Format(DiagnosticResources.UNT1028_Maximum_Inclusive_Anonymous, actualValue, maximumValue),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -698,7 +822,10 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1028_MaximumExclusive<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode? property, string? actualValue, string? maximumValue
+            ISourceNode? property,
+            string? actualValue,
+            string? maximumValue,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
@@ -707,7 +834,8 @@ public static class DiagnosticSinkExtensions
                 Message = property != null
                     ? string.Format(DiagnosticResources.UNT1028_Maximum_Exclusive, NodePropertyName(property, ref provider), actualValue, maximumValue)
                     : string.Format(DiagnosticResources.UNT1028_Maximum_Exclusive_Anonymous, actualValue, maximumValue),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -716,7 +844,9 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1029<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode property, string? attemptedUseAccountType
+            ISourceNode property,
+            string? attemptedUseAccountType,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
@@ -725,7 +855,8 @@ public static class DiagnosticSinkExtensions
                 Message = attemptedUseAccountType != null
                     ? string.Format(DiagnosticResources.UNT1029, NodePropertyName(property, ref provider), attemptedUseAccountType)
                     : string.Format(DiagnosticResources.UNT1029_Invalid, NodePropertyName(property, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -734,14 +865,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1030_Property<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode property
+            ISourceNode property,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1030,
                 Message = string.Format(DiagnosticResources.UNT1030_Property, NodePropertyName(property, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -750,14 +883,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1030_RequiredLocal<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string propertyKey
+            string propertyKey,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1030,
                 Message = string.Format(DiagnosticResources.UNT1030_RequiredLocal, propertyKey),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -766,14 +901,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT1030_RequiredAsset<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string propertyKey
+            string propertyKey,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1030,
                 Message = string.Format(DiagnosticResources.UNT1030_RequiredAsset, propertyKey),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -782,14 +919,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2003<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IValueSourceNode node
+            IValueSourceNode node,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2003,
                 Message = string.Format(DiagnosticResources.UNT2003, NodePropertyName(node, ref provider), node.Value),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -798,14 +937,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_Generic<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string original, IType type
+            string original,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004, original, type.DisplayName),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -814,14 +956,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_CanNotDetermineType<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string original
+            string original,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_CanNotDetermineType, original),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -831,14 +975,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_MissingFile<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            ISourceNode referencingNode
+            ISourceNode referencingNode,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_MissingFile, NodePropertyName(referencingNode, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -847,14 +993,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_LegacyFormatExpected<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IDictionarySourceNode valueNode
+            IDictionarySourceNode valueNode,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_LegacyFormatExpected, NodePropertyName(valueNode, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -863,7 +1011,9 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_Regex<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            Exception ex, string original
+            Exception ex,
+            string original,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             string fmt = string.Format(DiagnosticResources.UNT2004_Regex, original);
@@ -883,7 +1033,8 @@ public static class DiagnosticSinkExtensions
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = message,
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -893,7 +1044,9 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_BooleanSingleCharCapitalized<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string original, IType type
+            string original,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             string recommendation = original[0] switch
@@ -909,7 +1062,8 @@ public static class DiagnosticSinkExtensions
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_BooleanSingleCharCapitalized, original, type.DisplayName, recommendation),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -918,14 +1072,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_ValueInsteadOfList<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IValueSourceNode value, IType type
+            IValueSourceNode value,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_ValueInsteadOfList, value.Value, type.DisplayName, NodePropertyName(value, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -934,14 +1091,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_ValueInsteadOfDictionary<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IValueSourceNode value, IType type
+            IValueSourceNode value,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_ValueInsteadOfDictionary, value.Value, type.DisplayName, NodePropertyName(value, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -950,14 +1110,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_ListInsteadOfValue<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IListSourceNode value, IType type
+            IListSourceNode value,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_ListInsteadOfValue, type.DisplayName, NodePropertyName(value, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -966,14 +1129,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_DictionaryInsteadOfValue<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IDictionarySourceNode value, IType type
+            IDictionarySourceNode value,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_DictionaryInsteadOfValue, type.DisplayName, NodePropertyName(value, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -982,14 +1148,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_ListInsteadOfDictionary<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IListSourceNode value, IType type
+            IListSourceNode value,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_ListInsteadOfDictionary, type.DisplayName, NodePropertyName(value, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -998,14 +1167,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_DictionaryInsteadOfList<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IDictionarySourceNode value, IType type
+            IDictionarySourceNode value,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_DictionaryInsteadOfList, type.DisplayName, NodePropertyName(value, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1014,14 +1186,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_NoValue<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode
+            IParentSourceNode parentNode,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_NoValue, NodePropertyName(parentNode, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1030,14 +1204,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_NoList<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode
+            IParentSourceNode parentNode,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_NoList, NodePropertyName(parentNode, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1046,14 +1222,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_NoDictionary<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            IParentSourceNode parentNode
+            IParentSourceNode parentNode,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_NoDictionary, NodePropertyName(parentNode, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1061,14 +1239,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a dictionary value given for a BundleReference type that only supports string values.
         /// </summary>
         public void UNT2004_BundleReferenceStringOnly<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, IType type, IParentSourceNode parent
+            ref TDiagnosticProvider provider,
+            IType type,
+            IParentSourceNode parent,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_BundleReferenceStringOnly, type.DisplayName, NodePropertyName(parent, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
         
@@ -1076,14 +1258,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a dictionary value given for an AssetReference type that only supports string values.
         /// </summary>
         public void UNT2004_AssetReferenceStringOnly<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, IType type, IParentSourceNode parent
+            ref TDiagnosticProvider provider,
+            IType type,
+            IParentSourceNode parent,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_AssetReferenceStringOnly, type.DisplayName, NodePropertyName(parent, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
         
@@ -1091,14 +1277,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a dictionary value given for a BackwardsCompatibleAssetReference type that only supports string values.
         /// </summary>
         public void UNT2004_BackwardsCompatibleAssetReferenceStringOnly<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, IType type, IParentSourceNode parent
+            ref TDiagnosticProvider provider,
+            IType type,
+            IParentSourceNode parent,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_BackwardsCompatibleAssetReferenceStringOnly, type.DisplayName, NodePropertyName(parent, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
         
@@ -1106,14 +1296,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a dictionary value given for a LegacyAssetReference type that only supports string values.
         /// </summary>
         public void UNT2004_LegacyAssetReferenceStringOnly<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, IType type, IParentSourceNode parent
+            ref TDiagnosticProvider provider,
+            IType type,
+            IParentSourceNode parent,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_LegacyAssetReferenceStringOnly, type.DisplayName, NodePropertyName(parent, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1121,14 +1315,18 @@ public static class DiagnosticSinkExtensions
         /// Reports a dictionary value given for an TypeReference type that only supports string values.
         /// </summary>
         public void UNT2004_TypeReferenceStringOnly<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, IType type, IParentSourceNode parent
+            ref TDiagnosticProvider provider,
+            IType type,
+            IParentSourceNode parent,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_TypeReferenceStringOnly, type.DisplayName, NodePropertyName(parent, ref provider)),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1136,14 +1334,21 @@ public static class DiagnosticSinkExtensions
         /// Reports a color that parsed correctly but wouldn't parse correctly in-game under strict rules (<c>Palette.hex(<see cref="string"/>)</c>.
         /// </summary>
         public void UNT2004_StrictColor<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, string original, IType type, ISourceNode? property, bool allowAlpha, string example
+            ref TDiagnosticProvider provider,
+            string original,
+            IType type,
+            ISourceNode? property,
+            bool allowAlpha,
+            string example,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_StrictColor, original, type.DisplayName, NodePropertyName(property, ref provider), allowAlpha ? 9 : 7, example),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1152,14 +1357,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_ThisMissingGuid<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string original, IType type
+            string original,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_ThisMissingGuid, original, type.DisplayName),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1168,14 +1376,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2004_ThisMissingId<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string original, IType type
+            string original,
+            IType type,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2004,
                 Message = string.Format(DiagnosticResources.UNT2004_ThisMissingId, original, type.DisplayName),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1183,14 +1394,17 @@ public static class DiagnosticSinkExtensions
         /// Reports a type that should be available that isn't.
         /// </summary>
         public void UNT2005<TDiagnosticProvider>(
-            ref TDiagnosticProvider provider, string typeName
+            ref TDiagnosticProvider provider,
+            string typeName,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2005,
                 Message = string.Format(DiagnosticResources.UNT2005, typeName),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1200,7 +1414,8 @@ public static class DiagnosticSinkExtensions
         public void UNT2012<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
             string value,
-            FormatException ex
+            FormatException ex,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             string? message;
@@ -1219,7 +1434,8 @@ public static class DiagnosticSinkExtensions
             {
                 Diagnostic = DatDiagnostics.UNT2012,
                 Message = message == null ? DiagnosticResources.UNT2012 : string.Format(DiagnosticResources.UNT2012_WithMessage, message),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1229,7 +1445,8 @@ public static class DiagnosticSinkExtensions
         public void CheckUNT2012_UNT102<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
             IValueSourceNode valueNode,
-            uint maxFormatArguments
+            uint maxFormatArguments,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             string str = valueNode.Value;
@@ -1306,14 +1523,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2014_File<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string property
+            string property,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2014,
                 Message = string.Format(DiagnosticResources.UNT2014_File, property),
-                Range = provider.GetRange()
+                Range = provider.GetRange(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1322,14 +1541,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UNT2014_Object<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string property, string objectBreadcrumbs
+            string property,
+            string objectBreadcrumbs,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT2014,
                 Message = string.Format(DiagnosticResources.UNT2014_Object, property, objectBreadcrumbs),
-                Range = provider.GetRange()
+                Range = provider.GetRange(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1339,14 +1561,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UPROJ1001<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string property, string correctCasing
+            string property,
+            string correctCasing,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UPROJ1001,
                 Message = string.Format(DiagnosticResources.UPROJ1001, property, correctCasing),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1355,14 +1580,17 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UPROJ1002<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string typeName, string correctCasing
+            string typeName,
+            string correctCasing,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UPROJ1002,
                 Message = string.Format(DiagnosticResources.UPROJ1002, typeName, correctCasing),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1371,14 +1599,16 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UPROJ2001<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string property
+            string property,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UPROJ2001,
                 Message = string.Format(DiagnosticResources.UPROJ2001, property),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
 
@@ -1387,17 +1617,18 @@ public static class DiagnosticSinkExtensions
         /// </summary>
         public void UPROJ2002<TDiagnosticProvider>(
             ref TDiagnosticProvider provider,
-            string property
+            string property,
+            ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UPROJ2002,
                 Message = string.Format(DiagnosticResources.UPROJ2002, property),
-                Range = provider.GetRangeAndRegisterDiagnostic()
+                Range = provider.GetRangeAndRegisterDiagnostic(),
+                File = file ?? provider.GetDefaultFile()
             });
         }
-
     }
 }
 
@@ -1407,4 +1638,5 @@ public interface IDiagnosticProvider
     FileRange GetRangeAndRegisterDiagnostic();
     FileRange GetRange();
     void RegisterFailureDiagnostic();
+    ISourceFile? GetDefaultFile();
 }

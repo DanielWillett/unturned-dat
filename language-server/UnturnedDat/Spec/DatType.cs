@@ -5,7 +5,10 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using UnturnedDat.Data.Diagnostics;
+using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -247,6 +250,7 @@ public abstract class DatTypeWithProperties : DatType
     private bool _didSubtypeSwitchCheck;
     private DatProperty[]? _propertyMap;
     private int _propertyMapLength, _localizationPropertyMapLength;
+    private bool _hasCachedTrimmingBehavior;
 
     internal ImmutableArray<DatProperty>.Builder? PropertiesBuilder;
 
@@ -286,7 +290,7 @@ public abstract class DatTypeWithProperties : DatType
     /// An ordered array of all properties, including base types. This includes localization and bundle asset properties.
     /// </summary>
     /// <remarks>Values use a reference to indices in this array.</remarks>
-    internal DatProperty[] AllPropertiesMap
+    public DatProperty[] AllPropertiesMap
     {
         get
         {
@@ -300,7 +304,7 @@ public abstract class DatTypeWithProperties : DatType
     /// <summary>
     /// An ordered array of all asset properties, including base types.
     /// </summary>
-    internal ArraySegment<DatProperty> PropertyMap
+    public ArraySegment<DatProperty> PropertyMap
     {
         get
         {
@@ -314,7 +318,7 @@ public abstract class DatTypeWithProperties : DatType
     /// <summary>
     /// An ordered array of all localization properties, including base types.
     /// </summary>
-    internal ArraySegment<DatProperty> LocalizationPropertyMap
+    public ArraySegment<DatProperty> LocalizationPropertyMap
     {
         get
         {
@@ -328,7 +332,7 @@ public abstract class DatTypeWithProperties : DatType
     /// <summary>
     /// An ordered array of all bundle assets, including base types.
     /// </summary>
-    internal ArraySegment<DatBundleAsset> BundleAssetMap
+    public ArraySegment<DatBundleAsset> BundleAssetMap
     {
         get
         {
@@ -357,6 +361,41 @@ public abstract class DatTypeWithProperties : DatType
             field = FindSubtypeSwitchProperty();
             _didSubtypeSwitchCheck = true;
             return field;
+        }
+    }
+
+    /// <inheritdoc />
+    public override PropertySearchTrimmingBehavior TrimmingBehavior
+    {
+        get
+        {
+            if (_hasCachedTrimmingBehavior)
+                return field;
+
+            PropertySearchTrimmingBehavior behavior = BaseType?.TrimmingBehavior ?? PropertySearchTrimmingBehavior.ExactPropertyOnly;
+            if (behavior < PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+            {
+                foreach (DatProperty property in (IEnumerable<DatProperty>?)PropertiesBuilder ?? Properties)
+                {
+                    behavior = TypeOfType.MergeTrimmingBehavior(behavior, property.Type.TrimmingBehavior);
+                    if (behavior >= PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+                        break;
+                }
+
+                if (this is IDatTypeWithLocalizationProperties lcl && behavior < PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+                {
+                    foreach (DatProperty property in (IEnumerable<DatProperty>?)lcl.LocalizationPropertiesBuilder ?? lcl.LocalizationProperties)
+                    {
+                        behavior = TypeOfType.MergeTrimmingBehavior(behavior, property.Type.TrimmingBehavior);
+                        if (behavior >= PropertySearchTrimmingBehavior.CreatesOtherPropertiesInLinkedFiles)
+                            break;
+                    }
+                }
+            }
+
+            field = behavior;
+            _hasCachedTrimmingBehavior = true;
+            return behavior;
         }
     }
 
@@ -468,6 +507,15 @@ public abstract class DatTypeWithProperties : DatType
             }
         }
 
+#if DEBUG
+        if (bndlIndex != propertyList.Length)
+            throw new Exception($"bndleIndex: {bndlIndex}, expected: {propertyList.Length}.");
+        if (localIndex != mainCount + localCount)
+            throw new Exception($"localIndex: {localIndex}, expected: {mainCount + localCount}.");
+        if (mainIndex != mainCount)
+            throw new Exception($"mainIndex: {mainIndex}, expected: {mainCount}.");
+#endif
+
         _propertyMapLength = mainCount;
         _localizationPropertyMapLength = localCount;
         _propertyMap = propertyList;
@@ -487,6 +535,29 @@ public abstract class DatTypeWithProperties : DatType
             : lcl.LocalizationProperties.FirstOrDefault(x => x.SubtypeSwitchPropertyName != null);
 
         return stSwitch;
+    }
+
+    /// <summary>
+    /// Gets the map for the given context type, including properties from this type and all base types.
+    /// </summary>
+    public ArraySegment<DatProperty> GetPropertyMap(SpecPropertyContext context)
+    {
+        switch (context)
+        {
+            default:
+                return PropertyMap;
+
+            case SpecPropertyContext.Localization:
+            case SpecPropertyContext.CrossReferenceLocalization:
+                return LocalizationPropertyMap;
+
+            case SpecPropertyContext.BundleAsset:
+                if (_propertyMap == null)
+                    CalculatePropertyMap();
+
+                int startIndex = _propertyMapLength + _localizationPropertyMapLength;
+                return new ArraySegment<DatProperty>(_propertyMap, startIndex, _propertyMap.Length - startIndex);
+        }
     }
 }
 
@@ -537,7 +608,7 @@ public interface IDatTypeWithStringParseableType<T>
 /// <summary>
 /// A subclass of <see cref="DatType"/> which is created for non-asset types.
 /// </summary>
-public class DatFileType : DatTypeWithProperties
+public class DatFileType : DatTypeWithProperties, IEquatable<DatFileType>, IType<DatFileValue>, ITypeParser<DatFileValue>
 {
     // allows type properties to reference other types before they're finalized.
     internal ImmutableDictionary<QualifiedType, DatType>.Builder? TypesBuilder;
@@ -547,6 +618,9 @@ public class DatFileType : DatTypeWithProperties
 
     /// <inheritdoc />
     public override DatFileType Owner => this;
+
+    /// <inheritdoc />
+    public ITypeParser<DatFileValue> Parser => this;
 
     /// <summary>
     /// Whether or not this <see cref="DatFileType"/> was generated from the Localization .dat files.
@@ -590,6 +664,50 @@ public class DatFileType : DatTypeWithProperties
 
         type = null;
         return false;
+    }
+
+    public bool Equals(DatFileType? other) => (object)this == other;
+
+    /// <inheritdoc />
+    public IValue<DatFileValue> CreateValue(Optional<DatFileValue> value)
+    {
+        return (IValue<DatFileValue>?)value.Value ?? Value.Null(this);
+    }
+
+    /// <inheritdoc />
+    public bool TryParse(ref TypeParserArgs<DatFileValue> args, ref FileEvaluationContext ctx, out Optional<DatFileValue> value)
+    {
+        if (args.ValueNode is not ISourceFile file)
+        {
+            args.DiagnosticSink?.UNT2004_NoDictionary(ref args, args.ParentNode);
+            value = Optional<DatFileValue>.Null;
+            return false;
+        }
+
+        value = new Optional<DatFileValue>(new DatFileValue(file, args.Type));
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
+        out Optional<DatFileValue> value,
+        IType<DatFileValue> valueType,
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
+    {
+        if (json.ValueKind != JsonValueKind.Object)
+        {
+            value = Optional<DatFileValue>.Null;
+            return false;
+        }
+
+        value = new Optional<DatFileValue>(DatFileValue.FromJsonObject(in json, readContext.Database));
+        return true;
+    }
+
+    public void WriteValueToJson(Utf8JsonWriter writer, DatFileValue value, IType<DatFileValue> valueType, JsonSerializerOptions options)
+    {
+        value.WriteToJson(writer, options);
     }
 }
 

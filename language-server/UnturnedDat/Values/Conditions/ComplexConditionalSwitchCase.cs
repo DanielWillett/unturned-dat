@@ -155,9 +155,9 @@ public class ComplexConditionalSwitchCase : ISwitchCase
     }
 
     /// <inheritdoc />
-    public virtual bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public virtual bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -170,13 +170,13 @@ public class ComplexConditionalSwitchCase : ISwitchCase
             return true;
         }
 
-        return Value.VisitConcreteValue(ref visitor);
+        return Value.VisitConcreteValueUnsafe(ref visitor);
     }
 
     /// <inheritdoc />
-    public virtual bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public virtual bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -189,7 +189,7 @@ public class ComplexConditionalSwitchCase : ISwitchCase
             return true;
         }
 
-        return Value.VisitValue(ref visitor, ref ctx);
+        return Value.VisitValueUnsafe(ref visitor, ref ctx);
     }
 
     /// <inheritdoc />
@@ -353,7 +353,7 @@ public class ComplexConditionalValue : ComplexConditionalSwitchCase<bool>
     }
 
     /// <inheritdoc />
-    public override bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public override bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
     {
         if (!TryCheckConditionsConcrete(out bool doesPassConditions, out bool isInconclusive))
             return false;
@@ -369,7 +369,7 @@ public class ComplexConditionalValue : ComplexConditionalSwitchCase<bool>
     }
 
     /// <inheritdoc />
-    public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public override bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         if (!TryCheckConditions(ref ctx, out bool doesPassConditions, out bool isInconclusive))
             return false;

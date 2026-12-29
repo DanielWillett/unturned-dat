@@ -391,7 +391,7 @@ public struct PropertyReference : IEquatable<PropertyReference>
         v.Owner = owner;
         v.Id = GuidOrId.Empty;
 
-        if (owner.CrossReferenceTarget == null || !owner.CrossReferenceTarget.VisitValue(ref v, ref ctx) || v.Id.IsNull)
+        if (owner.CrossReferenceTarget == null || !owner.CrossReferenceTarget.VisitValueUnsafe(ref v, ref ctx) || v.Id.IsNull)
             return false;
 
         if (target == null || target.IsRemoved || (v.Id.IsId ? target.Id != v.Id.Id || target.Category != v.Id.Category : target.Guid != v.Id.Guid))

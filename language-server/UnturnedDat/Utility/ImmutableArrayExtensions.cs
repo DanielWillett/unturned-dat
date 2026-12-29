@@ -93,4 +93,21 @@ public static class ImmutableArrayExtensions
 
         return ~low;
     }
+
+    /// <summary>
+    /// Adds an entire <see cref="ImmutableArray{T}"/> to a list.
+    /// </summary>
+    /// <param name="list">The list to add elements to.</param>
+    /// <param name="array">The array of elements to add to <paramref name="list"/>.</param>
+    public static void AddImmutableArray<T>(this List<T> list, ImmutableArray<T> array)
+    {
+        int cap = list.Count + array.Length;
+        if (list.Capacity < cap)
+        {
+            list.Capacity = cap;
+        }
+
+        foreach (T v in array)
+            list.Add(v);
+    }
 }

@@ -2,7 +2,6 @@
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using System.Runtime.CompilerServices;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
@@ -305,7 +304,10 @@ public static class DatPropertyExtensions
         SuccessVisitor visitor;
         visitor.Success = false;
 
-        VisitValueTypeVisitor<SuccessVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<SuccessVisitor> v;
         v.Property = property;
         v.ValueNode = propertyNode.Value;
         v.ParentNode = propertyNode;
@@ -317,13 +319,18 @@ public static class DatPropertyExtensions
         v.GetValue = false;
         v.Value = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
-        {
-            v.EvaluationContext = evalCtxPtr;
-            v.Visitor = &visitor;
-            propertyType.Visit(ref v);
-        }
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
+        v.Visitor = &visitor;
 
+        propertyType.Visit(ref v);
+
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         return visitor.Success;
     }
 
@@ -336,8 +343,8 @@ public static class DatPropertyExtensions
         }
     }
 
-    /// <inheritdoc cref="VisitValue{TVisitor}(DatProperty,ref TVisitor,ref FileEvaluationContext,PropertyBreadcrumbs,IDiagnosticSink?,IReferencedPropertySink?,TypeParserMissingValueBehavior,string)"/>
-    public static unsafe bool VisitValue<TVisitor>(
+    /// <inheritdoc cref="VisitValue{TVisitor}(DatProperty,ref TVisitor,ref FileEvaluationContext,PropertyBreadcrumbs,IDiagnosticSink?,IReferencedPropertySink?,TypeParserMissingValueBehavior,string?)"/>
+    public static bool VisitValue<TVisitor>(
         this DatProperty property,
         ref TVisitor visitor,
         ref FileEvaluationContext ctx,
@@ -346,7 +353,27 @@ public static class DatPropertyExtensions
         TypeParserMissingValueBehavior missingValueBahvior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided,
         string? baseKey = null)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    {
+        TVisitor fVisitor = visitor;
+        bool r = property.VisitValueUnsafe(ref visitor, ref ctx, diagnosticSink, referencedPropertySink, missingValueBahvior, baseKey);
+        visitor = fVisitor;
+        return r;
+    }
+
+    /// <inheritdoc cref="VisitValueUnsafe{TVisitor}(DatProperty,ref TVisitor,ref FileEvaluationContext,PropertyBreadcrumbs,IDiagnosticSink?,IReferencedPropertySink?,TypeParserMissingValueBehavior,string?)"/>
+    public static unsafe bool VisitValueUnsafe<TVisitor>(
+        this DatProperty property,
+        ref TVisitor visitor,
+        ref FileEvaluationContext ctx,
+        IDiagnosticSink? diagnosticSink = null,
+        IReferencedPropertySink? referencedPropertySink = null,
+        TypeParserMissingValueBehavior missingValueBahvior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided,
+        string? baseKey = null)
+        where TVisitor : IValueVisitor
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -371,11 +398,14 @@ public static class DatPropertyExtensions
             {
                 return missingValueBahvior != TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided
                        && property.TryEvaluateDefaultValue(false, ref ctx, out IValue? value, out _)
-                       && value.VisitValue(ref visitor, ref ctx);
+                       && value.VisitValueUnsafe(ref visitor, ref ctx);
             }
         }
 
-        VisitValueTypeVisitor<TVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<TVisitor> v;
         v.Property = property;
         v.ValueNode = propertyNode?.Value;
         v.ParentNode = (IParentSourceNode?)propertyNode ?? targetDictionary;
@@ -387,15 +417,44 @@ public static class DatPropertyExtensions
         v.GetValue = false;
         v.Value = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
+
         fixed (TVisitor* visitorPtr = &visitor)
         {
-            v.EvaluationContext = evalCtxPtr;
             v.Visitor = visitorPtr;
             propertyType.Visit(ref v);
         }
 
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         return v.Visited;
+    }
+
+    /// <remarks>Unsafe because <paramref name="visitor"/> must be a fixed variable, such as a local variable.</remarks>
+    /// <inheritdoc cref="VisitValueUnsafe{TVisitor}(DatProperty,ref TVisitor,ref FileEvaluationContext,PropertyBreadcrumbs,IDiagnosticSink?,IReferencedPropertySink?,TypeParserMissingValueBehavior,string?)"/>
+    public static bool VisitValue<TVisitor>(
+        this DatProperty property,
+        ref TVisitor visitor,
+        ref FileEvaluationContext ctx,
+        PropertyBreadcrumbs breadcrumbs,
+        IDiagnosticSink? diagnosticSink = null,
+        IReferencedPropertySink? referencedPropertySink = null,
+        TypeParserMissingValueBehavior missingValueBahvior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided,
+        string? baseKey = null)
+        where TVisitor : IValueVisitor
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    {
+        TVisitor fVisitor = visitor;
+        bool r = property.VisitValueUnsafe(ref visitor, ref ctx, breadcrumbs, diagnosticSink, referencedPropertySink, missingValueBahvior, baseKey);
+        visitor = fVisitor;
+        return r;
     }
 
     /// <summary>
@@ -412,7 +471,7 @@ public static class DatPropertyExtensions
     /// <param name="referencedPropertySink">Object which will receive any other referenced properties.</param>
     /// <param name="baseKey">Optional base key which will be prepended to the key, including the underscore if necessary.</param>
     /// <returns>Whether or not the visitor was invoked.</returns>
-    public static unsafe bool VisitValue<TVisitor>(
+    public static unsafe bool VisitValueUnsafe<TVisitor>(
         this DatProperty property,
         ref TVisitor visitor,
         ref FileEvaluationContext ctx,
@@ -422,7 +481,7 @@ public static class DatPropertyExtensions
         TypeParserMissingValueBehavior missingValueBahvior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided,
         string? baseKey = null)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -479,11 +538,14 @@ public static class DatPropertyExtensions
                     return false;
 
                 IValue? defaultValue = property.DefaultValue;
-                return defaultValue != null && defaultValue.VisitValue(ref visitor, ref ctx);
+                return defaultValue != null && defaultValue.VisitValueUnsafe(ref visitor, ref ctx);
             }
         }
 
-        VisitValueTypeVisitor<TVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<TVisitor> v;
         v.Property = property;
         v.ValueNode = propertyNode?.Value;
         v.ParentNode = (IParentSourceNode?)propertyNode ?? targetDictionary;
@@ -495,14 +557,21 @@ public static class DatPropertyExtensions
         v.GetValue = false;
         v.Value = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
+
         fixed (TVisitor* visitorPtr = &visitor)
         {
-            v.EvaluationContext = evalCtxPtr;
             v.Visitor = visitorPtr;
             propertyType.Visit(ref v);
         }
 
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         return v.Visited;
     }
 
@@ -543,7 +612,10 @@ public static class DatPropertyExtensions
             }
         }
 
-        VisitValueTypeVisitor<SuccessVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<SuccessVisitor> v;
         v.Property = property;
         v.ValueNode = propertyNode?.Value;
         v.ParentNode = (IParentSourceNode?)propertyNode ?? targetDictionary;
@@ -556,12 +628,17 @@ public static class DatPropertyExtensions
         v.Value = null;
         v.Visitor = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
-        {
-            v.EvaluationContext = evalCtxPtr;
-            propertyType.Visit(ref v);
-        }
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
 
+        propertyType.Visit(ref v);
+
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         if (v.Value == null)
         {
             value = null;
@@ -645,7 +722,10 @@ public static class DatPropertyExtensions
             }
         }
 
-        VisitValueTypeVisitor<SuccessVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<SuccessVisitor> v;
         v.Property = property;
         v.ValueNode = propertyNode?.Value;
         v.ParentNode = (IParentSourceNode?)propertyNode ?? targetDictionary;
@@ -658,12 +738,17 @@ public static class DatPropertyExtensions
         v.Value = null;
         v.Visitor = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
-        {
-            v.EvaluationContext = evalCtxPtr;
-            propertyType.Visit(ref v);
-        }
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
 
+        propertyType.Visit(ref v);
+
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         if (v.Value == null)
         {
             value = null;
@@ -684,7 +769,10 @@ public static class DatPropertyExtensions
         TypeParserMissingValueBehavior missingValueBahvior,
         string? baseKey)
     {
-        VisitValueTypeVisitor<SuccessVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<SuccessVisitor> v;
 
         v.Property = property;
         v.ValueNode = targetDictionary;
@@ -698,12 +786,17 @@ public static class DatPropertyExtensions
         v.Value = null;
         v.Visitor = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
-        {
-            v.EvaluationContext = evalCtxPtr;
-            dictType.Visit(ref v);
-        }
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
 
+        dictType.Visit(ref v);
+
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         if (v.Value == null)
         {
             value = null;
@@ -724,11 +817,14 @@ public static class DatPropertyExtensions
         IReferencedPropertySink? referencedPropertySink,
         TypeParserMissingValueBehavior missingValueBahvior,
         string? baseKey) where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
-        VisitValueTypeVisitor<TVisitor> v;
+#if __USE_REF_STRUCTS
+        scoped
+#endif
+            VisitValueTypeVisitor<TVisitor> v;
 
         v.Property = property;
         v.ValueNode = targetDictionary;
@@ -742,24 +838,38 @@ public static class DatPropertyExtensions
         v.Value = null;
         v.Visitor = null;
         v.BaseKey = baseKey;
-        fixed (FileEvaluationContext* evalCtxPtr = &ctx)
+#if __USE_REF_STRUCTS
+        v.EvaluationContext = ref ctx;
+#else
+        v.EvaluationContext = ctx;
+#endif
         fixed (TVisitor* visitorPtr = &visitor)
         {
-            v.EvaluationContext = evalCtxPtr;
             v.Visitor = visitorPtr;
             dictType.Visit(ref v);
         }
 
+#if !__USE_REF_STRUCTS
+        ctx = v.EvaluationContext;
+#endif
         return v.Visited;
     }
 
-    private unsafe struct VisitValueTypeVisitor<TVisitor> : ITypeVisitor
+    private unsafe
+#if __USE_REF_STRUCTS
+        ref
+#endif
+        struct VisitValueTypeVisitor<TVisitor> : ITypeVisitor
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
-        public FileEvaluationContext* EvaluationContext;
+#if __USE_REF_STRUCTS
+        public ref FileEvaluationContext EvaluationContext;
+#else
+        public FileEvaluationContext EvaluationContext;
+#endif
         public TVisitor* Visitor;
         public DatProperty Property;
         public IAnyValueSourceNode? ValueNode;
@@ -788,7 +898,7 @@ public static class DatPropertyExtensions
                 BaseKey = BaseKey
             };
 
-            if (type.Parser.TryParse(ref parseArgs, ref Unsafe.AsRef<FileEvaluationContext>(EvaluationContext), out Optional<TValue> value))
+            if (type.Parser.TryParse(ref parseArgs, ref EvaluationContext, out Optional<TValue> value))
             {
                 if (GetValue)
                 {

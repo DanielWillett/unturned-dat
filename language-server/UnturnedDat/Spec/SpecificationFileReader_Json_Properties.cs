@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
@@ -563,7 +564,7 @@ partial class SpecificationFileReader
 
     private void TryReadAliases(DatProperty property, in JsonElement root, bool isTemplateGroup)
     {
-        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Aliases) == 0)
+        if ((property.SpecificationReadMask & DatPropertySpecificationReadProperties.Aliases) != 0)
             return;
 
         property.SpecificationReadMask |= DatPropertySpecificationReadProperties.Aliases;
@@ -857,6 +858,15 @@ partial class SpecificationFileReader
                 IndexPropertiesForType(type);
             }
         }
+        foreach (DatFileType fileType in fileTypes.Values)
+        {
+            FinalizeTypeIndices(fileType);
+
+            foreach (DatTypeWithProperties type in fileType.Types.Values.OfType<DatTypeWithProperties>())
+            {
+                FinalizeTypeIndices(type);
+            }
+        }
     }
 
     private static void IndexPropertiesForType(DatTypeWithProperties type)
@@ -889,6 +899,28 @@ partial class SpecificationFileReader
 
             tk.IsLocalization = false;
             localizationIndex += props.Length;
+        }
+    }
+
+    private static void FinalizeTypeIndices(DatTypeWithProperties type)
+    {
+        foreach (DatProperty prop in type.Properties)
+        {
+            prop.FinalizeIndex();
+        }
+        if (type is IDatTypeWithLocalizationProperties lcl)
+        {
+            foreach (DatProperty prop in lcl.LocalizationProperties)
+            {
+                prop.FinalizeIndex();
+            }
+        }
+        if (type is IDatTypeWithBundleAssets bndl)
+        {
+            foreach (DatBundleAsset prop in bndl.BundleAssets)
+            {
+                prop.FinalizeIndex();
+            }
         }
     }
 }

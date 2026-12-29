@@ -11,7 +11,8 @@ public ref partial struct SourceNodeTokenizer
         {
             Diagnostic = DatDiagnostics.UNT1002,
             Message = DiagnosticResources.UNT1002,
-            Range = new FileRange(_position, new FilePosition(_position.Line, endCharacter))
+            Range = new FileRange(_position, new FilePosition(_position.Line, endCharacter)),
+            File = null
         });
     }
 
@@ -47,7 +48,8 @@ public ref partial struct SourceNodeTokenizer
         {
             Diagnostic = DatDiagnostics.UNT1004,
             Message = message,
-            Range = range
+            Range = range,
+            File = null
         });
     }
 
@@ -58,7 +60,8 @@ public ref partial struct SourceNodeTokenizer
         {
             Diagnostic = DatDiagnostics.UNT1001,
             Message = DiagnosticResources.UNT1001,
-            Range = new FileRange(_position, _position)
+            Range = new FileRange(_position, _position),
+            File = null
         });
     }
 
@@ -69,7 +72,8 @@ public ref partial struct SourceNodeTokenizer
         {
             Diagnostic = isList ? DatDiagnostics.UNT2002 : DatDiagnostics.UNT2001,
             Message = isList ? DiagnosticResources.UNT2002 : DiagnosticResources.UNT2001,
-            Range = new FileRange(startPos, startPos)
+            Range = new FileRange(startPos, startPos),
+            File = null
         });
     }
 
@@ -80,7 +84,8 @@ public ref partial struct SourceNodeTokenizer
         {
             Diagnostic = DatDiagnostics.UNT1020,
             Message = string.Format(DiagnosticResources.UNT1020, MaxDepth),
-            Range = skipRange
+            Range = skipRange,
+            File = null
         });
     }
 
@@ -91,7 +96,8 @@ public ref partial struct SourceNodeTokenizer
         {
             Diagnostic = DatDiagnostics.UNT105,
             Message = DiagnosticResources.UNT105,
-            Range = new FileRange(commaPos, commaPos)
+            Range = new FileRange(commaPos, commaPos),
+            File = null
         });
     }
 }

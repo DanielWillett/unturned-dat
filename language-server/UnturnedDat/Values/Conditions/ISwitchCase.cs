@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Immutable;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
@@ -155,7 +154,7 @@ internal static class SwitchCase
     /// <param name="switchType">If <see langword="null"/>, indicates that the value should be skipped, otherwise the type of value to read.</param>
     /// <param name="root">The JSON object of the case.</param>
     /// <returns>The case, if it was successfully parsed.</returns>
-    internal static unsafe ISwitchCase? TryRead<TDataRefReadContext>(
+    internal static ISwitchCase? TryRead<TDataRefReadContext>(
         IType? switchType,
         IParsingServices services,
         IDatSpecificationObject owner,
@@ -170,13 +169,12 @@ internal static class SwitchCase
             v.Created = null;
             v.Services = services;
             v.Owner = owner;
-            fixed (JsonElement* elementPtr = &root)
-            fixed (TDataRefReadContext* readCtx = &dataRefContext)
-            {
-                v.Element = elementPtr;
-                v.DataRefReadContext = readCtx;
-                switchType.Visit(ref v);
-            }
+            v.Element = root;
+            v.DataRefReadContext = dataRefContext;
+
+            switchType.Visit(ref v);
+
+            dataRefContext = v.DataRefReadContext;
 
             if (v.Visited)
                 return v.Created;
@@ -249,19 +247,19 @@ internal static class SwitchCase
         return new DefaultSwitchCase(value);
     }
 
-    private unsafe struct CreateTypedSwitchCaseVisitor<TDataRefReadContext> : ITypeVisitor
+    private struct CreateTypedSwitchCaseVisitor<TDataRefReadContext> : ITypeVisitor
         where TDataRefReadContext : IDataRefReadContext?
     {
         public ISwitchCase? Created;
         public bool Visited;
-        public JsonElement* Element;
-        public TDataRefReadContext* DataRefReadContext;
+        public JsonElement Element;
+        public TDataRefReadContext DataRefReadContext;
         public IParsingServices Services;
         public IDatSpecificationObject Owner;
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
         {
             Visited = true;
-            Created = TryRead(type, Services, Owner, in Unsafe.AsRef<JsonElement>(Element), ref Unsafe.AsRef<TDataRefReadContext>(DataRefReadContext));
+            Created = TryRead(type, Services, Owner, in Element, ref DataRefReadContext);
         }
     }
 

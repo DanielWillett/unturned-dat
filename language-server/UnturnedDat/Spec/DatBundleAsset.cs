@@ -100,8 +100,6 @@ public sealed class DatBundleAsset : DatProperty
         }
 
         StringComparison comparison = isCaseInsensitive ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        LegacyExpansionFilter keyFilter = LegacyExpansionFilter.Either;
-        bool hasKeyFilter = false;
 
         Span<int> indices = stackalloc int[_maxTemplateCount];
 
@@ -123,18 +121,7 @@ public sealed class DatBundleAsset : DatProperty
                 continue;
             }
 
-            if (!hasKeyFilter)
-            {
-                keyFilter = ctx.GetKeyFilter();
-                hasKeyFilter = true;
-            }
-
-            if (!SourceNodeExtensions.FilterMatches(key.Filter, keyFilter))
-            {
-                continue;
-            }
-            
-            if (key.Condition != null && (!key.Condition.TryEvaluateValue(out Optional<bool> conditionValue, ref ctx) || !conditionValue.Value))
+            if (!key.IsValidCandidate(ref ctx))
             {
                 continue;
             }

@@ -39,6 +39,17 @@ public interface IWorkspaceEnvironment
 }
 
 /// <summary>
+/// When a <see cref="IWorkspaceEnvironment"/> implements this, they will receive notifications when source files are disposed.
+/// </summary>
+public interface INotifyWhenClosedWorkspaceEnvironment : IWorkspaceEnvironment
+{
+    /// <summary>
+    /// Invoked when a <see cref="IWorkspaceFile"/> is disposed.
+    /// </summary>
+    void NotifyFileClosed(IWorkspaceFile file);
+}
+
+/// <summary>
 /// A file opened in the editor that supports diagnostic operations.
 /// </summary>
 /// <remarks>Workspace files may also be temporarily loaded when evaluating related files.</remarks>

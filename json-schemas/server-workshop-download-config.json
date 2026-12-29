@@ -1,0 +1,71 @@
+{
+    "$schema": "https://json-schema.org/draft-07/schema",
+    "$id": "https://github.com/DanielWillett/unturned-dat/tree/master/json-schemas/server-workshop-download-config.json",
+    "title": "Unturned Workshop Download Configuration",
+    "description": "Configures how servers download and monitor Steam Workshop items.",
+    "type": "object",
+    "properties": {
+        "File_IDs": {
+            "type": "array",
+            "description": "Published workshop file IDs to download.",
+            "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 18446744073709551615
+            },
+            "default": [ ]
+        },
+        "Ignore_Children_File_IDs": {
+            "type": "array",
+            "description": "Published workshop file IDs whose children (dependencies) should be skipped. Useful if workshop author lists dependencies as a way of advertising.",
+            "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 18446744073709551615
+            },
+            "default": [ ]
+        },
+        "Query_Cache_Max_Age_Seconds": {
+            "type": "integer",
+            "description": "Maximum amount of time (in seconds) where mods can be read from the cache without checking for updates from the Steam Workshop.",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "default": 600
+        },
+        "Max_Query_Retries": {
+            "type": "integer",
+            "description": "Maximum number of times to resubmit failed Workshop queries before canceling.",
+            "minimum": 0,
+            "maximum": 4294967295,
+            "default": 2
+        },
+        "Use_Cached_Downloads": {
+            "type": "boolean",
+            "description": "Should items already installed be loaded? If false, mods will be re-downloaded each time the server starts up.",
+            "default": true
+        },
+        "Should_Monitor_Updates": {
+            "type": "boolean",
+            "description": "Should mods be monitored for updates?",
+            "default": true
+        },
+        "Shutdown_Update_Detected_Timer": {
+            "type": "integer",
+            "description": "Time to wait (in seconds) before shutting down after a mod update is detected.",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "default": 600
+        },
+        "Shutdown_Update_Detected_Message": {
+            "type": "string",
+            "description": "Message broadcasted when shutdown timer begins.",
+            "default": "Workshop file update detected, shutdown in: {0}"
+        },
+        "Shutdown_Kick_Message": {
+            "type": "string",
+            "description": "Message sent to players when shutdown timer completes.",
+            "default": "Shutdown for Workshop file update."
+        }
+    },
+    "additionalProperties": false
+}

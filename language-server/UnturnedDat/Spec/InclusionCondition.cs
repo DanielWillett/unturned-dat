@@ -167,7 +167,7 @@ public class InclusionCondition : IInclusionCondition
     /// <inheritdoc />
     public virtual bool VisitValue<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

@@ -34,23 +34,23 @@ public class DefaultSwitchCase : ISwitchCase
     }
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
-        return Value.VisitConcreteValue(ref visitor);
+        return Value.VisitConcreteValueUnsafe(ref visitor);
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
-        return Value.VisitValue(ref visitor, ref ctx);
+        return Value.VisitValueUnsafe(ref visitor, ref ctx);
     }
 
     /// <inheritdoc />

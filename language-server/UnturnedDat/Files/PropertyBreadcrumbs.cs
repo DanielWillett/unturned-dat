@@ -3,10 +3,13 @@ using System.Buffers;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
+using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
+using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Files;
 
@@ -641,7 +644,321 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
             return new PropertyBreadcrumbs(sections);
         }
     }
+    /*
+    public unsafe bool TryVisitContext<TVisitor>(ref FileEvaluationContext ctx, ref TVisitor visitor, DatProperty? finalProperty)
+        where TVisitor : IContextualTypeParserVisitor
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    {
+        if (ctx.FileType.Information == null)
+        {
+            return false;
+        }
 
+        PropertyBreadcrumbs rootBreadcrumbs = ctx.RootBreadcrumbs;
+        if (!ctx.TryGetTargetRoot(out IDictionarySourceNode? rootDict))
+        {
+            return false;
+        }
+
+        int rootSectionCount = rootBreadcrumbs._sections?.Length ?? 0;
+        int ttlLength = rootSectionCount + (_sections?.Length ?? 0);
+
+        if (ttlLength == 0)
+        {
+            TypeParserArgs<DatFileValue> parserArgs = new TypeParserArgs<DatFileValue>
+            {
+                Type = ctx.FileType.Information,
+                ParentNode = rootDict,
+                ValueNode = rootDict,
+                KeyFilter = LegacyExpansionFilter.Either,
+                Result = TypeParserResult.Successful
+            };
+            visitor.Accept(ref parserArgs, ref ctx, null);
+            return true;
+        }
+
+        ref readonly PropertyBreadcrumbSection section = ref Unsafe.NullRef<PropertyBreadcrumbSection>();
+        if (rootSectionCount != 0)
+            section = ref rootBreadcrumbs._sections![0];
+        else
+            section = ref _sections![0];
+        
+        if (!TryGetNextProperty(in section, ctx.FileType.Information, ref ctx, out DatProperty? property))
+        {
+            return false;
+        }
+
+        ctx.CreateSubContext(out FileEvaluationContext subContext, property, section.Index);
+
+        if (!property.Type.TryEvaluateType(out IType? effectiveType, ref subContext))
+        {
+            return false;
+        }
+
+        IParentSourceNode thisParentNode;
+        IAnyValueSourceNode? valueNode = null;
+
+        if (rootDict.TryGetProperty(property, ref subContext, out IPropertySourceNode? propertyNode, section.Filter))
+        {
+            thisParentNode = propertyNode;
+            valueNode = propertyNode.Value;
+        }
+        else if (effectiveType.TrimmingBehavior <= PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
+        {
+            return false;
+        }
+        else
+        {
+            thisParentNode = rootDict;
+        }
+
+        TryVisitContextVisitor<TVisitor> v;
+        v.Index = section.Index;
+        v.SectionIndex = 1;
+        v.RootSections = rootBreadcrumbs._sections;
+        v.Sections = _sections;
+        v.Result = false;
+        v.HasProcessedProperty = true;
+
+#pragma warning disable CS8500
+        fixed (TVisitor* visitorPtr = &visitor)
+        {
+            v.Visitor = visitorPtr;
+            if (!effectiveType.VisitContext(
+                    ref subContext,
+                    ref v,
+                    thisParentNode,
+                    valueNode,
+                    property,
+                    section.Filter,
+                    missingValueBehavior: TypeParserMissingValueBehavior.FallbackToDefaultValue
+                ))
+            {
+                return false;
+            }
+        }
+#pragma warning restore CS8500
+
+        return v.Result;
+    }
+
+    private static bool TryGetNextProperty(
+        in PropertyBreadcrumbSection section,
+        IType type,
+        ref FileEvaluationContext ctx,
+        [NotNullWhen(true)] out DatProperty? property)
+    {
+        switch (section.Property)
+        {
+            case DatProperty prop:
+                property = prop;
+                break;
+
+            case string key:
+                if (type is not DatTypeWithProperties propType || !propType.TryFindPropertyByKey(key, ref ctx, out property, out _))
+                {
+                    property = null;
+                    return false;
+                }
+                break;
+
+            default:
+                property = null;
+                return false;
+        }
+
+        return true;
+    }
+
+    private unsafe struct TryVisitContextVisitor<TVisitor> : IContextualTypeParserVisitor
+        where TVisitor : IContextualTypeParserVisitor
+#if __USE_REF_STRUCTS
+        , allows ref struct
+#endif
+    {
+        public int Index;
+#pragma warning disable CS8500
+        public TVisitor* Visitor;
+#pragma warning restore CS8500
+        public bool Result;
+        public bool HasProcessedProperty;
+        public PropertyBreadcrumbSection[]? RootSections;
+        public PropertyBreadcrumbSection[]? Sections;
+        public int SectionIndex;
+
+        public void Accept<T>(ref TypeParserArgs<T> args, ref FileEvaluationContext ctx, ObjectStackContext? stackContext)
+            where T : IEquatable<T>
+        {
+            scoped ref PropertyBreadcrumbSection section = ref Unsafe.NullRef<PropertyBreadcrumbSection>();
+
+            int c1 = RootSections?.Length ?? 0;
+            int c2 = Sections?.Length ?? 0;
+
+            if (SectionIndex < c1)
+            {
+                section = ref RootSections![SectionIndex];
+            }
+            else if (SectionIndex - c1 < c2)
+            {
+                section = ref Sections![SectionIndex - c1];
+            }
+            else
+            {
+                Visitor->Accept(ref args, ref ctx, stackContext);
+                return;
+            }
+
+            switch (stackContext)
+            {
+                case ObjectStackObjectContext objCtx:
+                    if (HasProcessedProperty)
+                        return;
+
+                    if (!objCtx.TryParse(out DatObjectValue? objValue))
+                        return;
+
+                    if (!TryGetNextProperty(in section, objValue.Type, ref ctx, out DatProperty? property))
+                        return;
+
+                    ctx.CreateSubContext(out FileEvaluationContext subContext, property);
+
+                    if (!property.Type.TryEvaluateType(out IType? valueType, ref subContext))
+                        return;
+
+                    IParentSourceNode parentNode;
+                    IAnyValueSourceNode? valueNode;
+                    if (!objValue.TryGetProperty(property, out DatObjectPropertyValue v))
+                        return;
+
+                    switch (v.Node)
+                    {
+                        case IPropertySourceNode prop:
+                            parentNode = prop;
+                            valueNode = prop.Value;
+                            break;
+
+                        case IValueSourceNode stringVal:
+                            parentNode = stringVal.Parent;
+                            valueNode = null;
+                            break;
+                        
+                        default:
+                            parentNode = v.Node as IParentSourceNode ?? args.ParentNode;
+                            valueNode = v.Node as IAnyValueSourceNode ?? args.ValueNode;
+                            break;
+                    }
+
+                    string? baseKey = null;
+
+                    if (objCtx.Context == PropertyResolutionContext.Legacy)
+                    {
+                        string? parentKey = (parentNode as IPropertySourceNode)?.Key;
+                        if (string.IsNullOrEmpty(parentKey))
+                            baseKey = property.Key ?? args.BaseKey;
+                        else if (string.IsNullOrEmpty(args.BaseKey))
+                            baseKey = parentKey;
+                        else if (parentKey.StartsWith(args.BaseKey, StringComparison.OrdinalIgnoreCase))
+                            baseKey = parentKey.Substring((parentKey.Length > args.BaseKey.Length && parentKey[args.BaseKey.Length] == '_' ? 1 : 0) + args.BaseKey.Length);
+                    }
+
+                    if (section.Index != -1)
+                    {
+                        HasProcessedProperty = true;
+                    }
+                    else
+                    {
+                        HasProcessedProperty = false;
+                        ++SectionIndex;
+                    }
+
+                    valueType.VisitContext(
+                        ref subContext,
+                        ref this,
+                        parentNode,
+                        valueNode,
+                        property,
+                        section.Filter,
+                        baseKey,
+                        TypeParserMissingValueBehavior.FallbackToDefaultValue
+                    );
+                    break;
+
+                case ObjectStackListContext listCtx:
+                    if (!HasProcessedProperty && section.Property != null)
+                        return;
+
+                    int index = PropertyBreadcrumbSection.GetIndexApplyFromEnd(Index, listCtx.Count);
+                    if (index < 0 || index >= listCtx.Count)
+                        return;
+
+                    if (!listCtx.TryParseElement(index, out IValue? value, out ISourceNode? node) || value.GetValueType() is not { } type)
+                        return;
+
+                    property = args.Property;
+                    ctx.CreateSubContext(out subContext, index);
+
+                    IParentSourceNode? parent = node?.Parent ?? node as IParentSourceNode;
+                    if (parent == null)
+                        return;
+
+                    HasProcessedProperty = false;
+                    ++SectionIndex;
+                    type.VisitContext(
+                        ref subContext,
+                        ref this,
+                        parent,
+                        node as IAnyValueSourceNode,
+                        property,
+                        section.Filter,
+                        listCtx.Context == PropertyResolutionContext.Legacy
+                            ? SourceNodeExtensions.CombineKeys(args.BaseKey, index.ToString(CultureInfo.InvariantCulture))
+                            : null,
+                        TypeParserMissingValueBehavior.FallbackToDefaultValue
+                    );
+
+                    break;
+
+                case ObjectStackDictionaryContext dictCtx:
+                    if (HasProcessedProperty || section.Filter == LegacyExpansionFilter.Legacy)
+                        return;
+
+                    if (section.Property is not string propertyName)
+                        return;
+
+                    ctx.CreateSubContext(out subContext, propertyName);
+
+                    if (!dictCtx.TryParseKey(propertyName, out value, out IPropertySourceNode? propertyNode)
+                        || value.GetValueType() is not { } dictValueType)
+                    {
+                        return;
+                    }
+
+                    if (section.Index != -1)
+                    {
+                        HasProcessedProperty = true;
+                    }
+                    else
+                    {
+                        HasProcessedProperty = false;
+                        ++SectionIndex;
+                    }
+
+                    dictValueType.VisitContext(
+                        ref subContext,
+                        ref this,
+                        propertyNode ?? args.ValueNode as IParentSourceNode ?? args.ParentNode,
+                        propertyNode?.Value,
+                        null,
+                        LegacyExpansionFilter.Modern,
+                        missingValueBehavior: TypeParserMissingValueBehavior.FallbackToDefaultValue
+                    );
+                    break;
+            }
+        }
+    }
+    */
     /// <summary>
     /// Find the parent dictionary and value type of a value node referred to by breadcrumbs.
     /// </summary>
@@ -1157,6 +1474,21 @@ public struct PropertyBreadcrumbSection : IEquatable<PropertyBreadcrumbSection>
             IPropertySourceNode prop => prop.Key,
             null => Property as string ?? (Property as DatProperty)?.Key ?? string.Empty,
             _ => string.Empty
+        };
+    }
+
+    public readonly int GetIndex(int count)
+    {
+        return GetIndexApplyFromEnd(Index, count);
+    }
+
+    internal static int GetIndexApplyFromEnd(int index, int count)
+    {
+        return index switch
+        {
+            -1 => -1,
+            >= 0 => index,
+            _ => count - (-index - 1)
         };
     }
 

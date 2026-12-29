@@ -26,7 +26,7 @@ public sealed class SelfDataRef : RootDataRef<SelfDataRef>
     protected override bool IsPropertyNameKeyword => true;
 
     /// <inheritdoc />
-    public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public override bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         // NOTE: it doesn't make sense to return the value of the current property
         //       since that's what's being evaluated in this function.

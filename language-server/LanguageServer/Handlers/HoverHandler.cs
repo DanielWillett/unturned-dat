@@ -1,5 +1,3 @@
-
-using System.ComponentModel;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
@@ -78,7 +76,7 @@ internal class HoverHandler : IHoverHandler
             metadataVisitor.Appended = false;
             metadataVisitor.PropertyNode = propertyNode;
 
-            property.VisitValue(
+            property.VisitValueUnsafe(
                 ref metadataVisitor,
                 ref ctx,
                 missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue
@@ -114,7 +112,7 @@ internal class HoverHandler : IHoverHandler
         {
             Appended = true;
 
-            if (type is IDictionaryType dictType && PropertyNode?.Value is not IDictionarySourceNode && PropertyNode.Parent is IDictionarySourceNode dict)
+            if (type is IDictionaryType dictType && PropertyNode?.Value is not IDictionarySourceNode && PropertyNode?.Parent is IDictionarySourceNode dict)
             {
                 // hovering over a child of a literal dictionary value
                 DictionaryMetadataVisitor v;

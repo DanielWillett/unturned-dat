@@ -40,7 +40,26 @@ public struct LocalizationFileEnumerator : IEnumerator<string>
             try
             {
                 string[] files = Directory.GetFiles(dirName, "*.dat", SearchOption.TopDirectoryOnly);
-                FileCount = files.Length - (assetFilePath.EndsWith(".dat", OSPathHelper.PathComparison) ? 1 : 0);
+
+                if (OSPathHelper.IsExtension(assetFilePath, ".dat"))
+                {
+                    int sub = 0;
+                    for (int i = 0; i < files.Length; ++i)
+                    {
+                        if (!OSPathHelper.PathsEqual(files[i], assetFilePath))
+                            continue;
+
+                        sub = 1;
+                        break;
+                    }
+
+                    FileCount = files.Length - sub;
+                }
+                else
+                {
+                    FileCount = files.Length;
+                }
+
                 _files = files;
                 return;
             }
@@ -55,23 +74,20 @@ public struct LocalizationFileEnumerator : IEnumerator<string>
         while (true)
         {
             if (_files.Length <= _fileIndex)
+            {
+                _currentFile = null;
                 return false;
+            }
 
             string localFile = _files[_fileIndex];
             ++_fileIndex;
 
-            if (localFile.Equals(_assetFilePath, OSPathHelper.PathComparison))
+            if (OSPathHelper.PathsEqual(localFile, _assetFilePath))
                 continue;
 
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
-            ReadOnlySpan<char> langName = Path.GetFileNameWithoutExtension(localFile.AsSpan());
+            ReadOnlySpan<char> langName = OSPathHelper.GetFileNameWithoutExtension(localFile.AsSpan());
             if (langName.IsWhiteSpace() || !char.IsUpper(langName[0]))
                 continue;
-#else
-            string langName = Path.GetFileNameWithoutExtension(localFile);
-            if (string.IsNullOrWhiteSpace(langName) || !char.IsUpper(langName[0]))
-                continue;
-#endif
 
             _currentFile = localFile;
             return true;

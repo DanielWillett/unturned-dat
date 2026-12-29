@@ -163,8 +163,6 @@ public sealed class TypeReferenceType :
                     break;
                 }
 
-                args.ReferencedPropertySink?.AcceptReferencedProperty(typeNode);
-
                 args.CreateSubTypeParserArgs(out TypeParserArgs<QualifiedType> typeArgs, typeNode.Value, typeNode, this, LegacyExpansionFilter.Modern);
                 switch (typeNode.Value)
                 {
@@ -299,14 +297,13 @@ public sealed class TypeReferenceType :
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<QualifiedType> value,
         IType<QualifiedType> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.QualifiedType.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.QualifiedType.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, QualifiedType value, IType<QualifiedType> valueType, JsonSerializerOptions options)

@@ -30,7 +30,7 @@ public static class OrderFileSortingExtensions
             SpecPropertyContext context,
             Func<T, DatProperty> selector
         ) where T : notnull
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
             , allows ref struct
 #endif
         {
@@ -105,7 +105,7 @@ internal class OrderFileComparer : IComparer<DatProperty>
 }
 
 internal class OrderFileComparer<T> : OrderFileComparer, IComparer<T>
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         where T : allows ref struct
 #endif
 {

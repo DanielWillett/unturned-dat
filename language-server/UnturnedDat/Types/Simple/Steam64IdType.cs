@@ -218,14 +218,13 @@ public sealed class Steam64IdType : BaseType<ulong, Steam64IdType>, ITypeParser<
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<ulong> value,
         IType<ulong> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.UInt64.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.UInt64.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, ulong value, IType<ulong> valueType, JsonSerializerOptions options)

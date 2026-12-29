@@ -6,7 +6,7 @@ using UnturnedDat.Data.CodeFixes;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.LanguageServer.Files;
@@ -18,14 +18,14 @@ namespace UnturnedDat.LanguageServer.Handlers;
 internal class CodeActionRequestHandler : CodeActionHandlerBase
 {
     private readonly GlobalCodeFixes _codeFixes;
-    private readonly IFileRelationalModelProvider _modelProvider;
+    private readonly ISemanticModelProvider _modelProvider;
     private readonly IParsingServices _parsingServices;
     private readonly OpenedFileTracker _fileTracker;
     private readonly StartupWaitUtility _startupWait;
 
     public CodeActionRequestHandler(
         GlobalCodeFixes codeFixes,
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         IParsingServices parsingServices,
         OpenedFileTracker fileTracker,
         StartupWaitUtility startupWait)
@@ -233,7 +233,7 @@ internal class CodeActionRequestHandler : CodeActionHandlerBase
         private readonly IMutableWorkspaceFile _file;
 
         public InvokePerPropertyCodeFixesVisitor(
-            IFileRelationalModelProvider modelProvider,
+            ISemanticModelProvider modelProvider,
             IParsingServices parsingServices,
             List<IPerPropertyCodeFix> perPropertyFixes,
             List<CommandOrCodeAction> actions,

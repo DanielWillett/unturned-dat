@@ -20,7 +20,7 @@ public interface IValue : IEquatable<IValue?>
     bool IsNull { get; }
 
     /// <summary>
-    /// Attempts to reduce this value into a value that can be accessed using <see cref="VisitConcreteValue{TVisitor}"/>.
+    /// Attempts to reduce this value into a value that can be accessed using <see cref="VisitConcreteValueUnsafe{TVisitor}"/>.
     /// </summary>
     /// <param name="ctx">File context.</param>
     /// <param name="value">The new value, or <see langword="this"/> if this value is already able to be accessed concretely.</param>
@@ -35,9 +35,10 @@ public interface IValue : IEquatable<IValue?>
     /// <summary>
     /// Attempts to invoke <see cref="IValueVisitor.Accept"/> on the current value, but only when the value can be determined without context.
     /// </summary>
-    bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    /// <remarks>Unsafe because <paramref name="visitor"/> must be a fixed variable, such as a local variable.</remarks>
+    bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -45,9 +46,10 @@ public interface IValue : IEquatable<IValue?>
     /// <summary>
     /// Attempts to invoke <see cref="IValueVisitor.Accept"/> on the current value, evaluating with context if necessary.
     /// </summary>
-    bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    /// <remarks>Unsafe because <paramref name="visitor"/> must be a fixed variable, such as a local variable.</remarks>
+    bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -75,12 +77,12 @@ public interface IValue<TValue> : IValue where TValue : IEquatable<TValue>
 }
 
 /// <summary>
-/// Used by <see cref="IValue.VisitConcreteValue"/> and <see cref="IValue.VisitValue"/> to enter a strongly typed context.
+/// Used by <see cref="IValue.VisitConcreteValueUnsafe{TVisitor}"/> and <see cref="IValue.VisitValueUnsafe{TVisitor}"/> to enter a strongly typed context.
 /// </summary>
 public interface IValueVisitor
 {
     /// <summary>
-    /// Invoked by <see cref="IValue.VisitConcreteValue"/> and <see cref="IValue.VisitValue"/>.
+    /// Invoked by <see cref="IValue.VisitConcreteValueUnsafe{TVisitor}"/> and <see cref="IValue.VisitValueUnsafe{TVisitor}"/>.
     /// </summary>
     void Accept<TValue>(IType<TValue> type, Optional<TValue> value) where TValue : IEquatable<TValue>;
 }
@@ -103,9 +105,23 @@ public static class ValueExtensions
         /// <remarks>If the value is <see langword="null"/>, the visitor will be invoked using a <see langword="null"/> <see cref="string"/> value.</remarks>
         /// <param name="visitor">Visitor which will accept the result.</param>
         /// <returns><see langword="false"/> if the visitor didn't get invoked, otherwise <see langword="true"/>.</returns>
-        public unsafe bool VisitConcreteValueGeneric<TVisitor>(ref TVisitor visitor)
+        public bool VisitConcreteValueGeneric<TVisitor>(ref TVisitor visitor)
             where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
+            , allows ref struct
+#endif
+        {
+            TVisitor fVisitor = visitor;
+            bool r = value.VisitConcreteValueGenericUnsafe(ref fVisitor);
+            visitor = fVisitor;
+            return r;
+        }
+
+        /// <remarks>Unsafe because <paramref name="visitor"/> must be a fixed variable, such as a local variable.</remarks>
+        /// <inheritdoc cref="ValueExtensions.VisitConcreteValueGeneric{TVisitor}"/>
+        public unsafe bool VisitConcreteValueGenericUnsafe<TVisitor>(ref TVisitor visitor)
+            where TVisitor : IGenericVisitor
+#if __USE_REF_STRUCTS
             , allows ref struct
 #endif
         {
@@ -119,7 +135,7 @@ public static class ValueExtensions
             fixed (TVisitor* visitorPtr = &visitor)
             {
                 v.Visitor = visitorPtr;
-                v.Visited &= value.VisitConcreteValue(ref v);
+                v.Visited &= value.VisitConcreteValueUnsafe(ref v);
             }
 
             return v.Visited;
@@ -132,9 +148,23 @@ public static class ValueExtensions
         /// <param name="visitor">Visitor which will accept the result.</param>
         /// <param name="ctx">Workspace context.</param>
         /// <returns><see langword="false"/> if the visitor didn't get invoked, otherwise <see langword="true"/>.</returns>
-        public unsafe bool VisitValueGeneric<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+        public bool VisitValueGeneric<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
             where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
+            , allows ref struct
+#endif
+        {
+            TVisitor fVisitor = visitor;
+            bool r = value.VisitValueGenericUnsafe(ref fVisitor, ref ctx);
+            visitor = fVisitor;
+            return r;
+        }
+
+        /// <remarks>Unsafe because <paramref name="visitor"/> must be a fixed variable, such as a local variable.</remarks>
+        /// <inheritdoc cref="ValueExtensions.VisitValueGeneric{TVisitor}"/>
+        public unsafe bool VisitValueGenericUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+            where TVisitor : IGenericVisitor
+#if __USE_REF_STRUCTS
             , allows ref struct
 #endif
         {
@@ -148,7 +178,7 @@ public static class ValueExtensions
             fixed (TVisitor* visitorPtr = &visitor)
             {
                 v.Visitor = visitorPtr;
-                v.Visited &= value.VisitValue(ref v, ref ctx);
+                v.Visited &= value.VisitValueUnsafe(ref v, ref ctx);
             }
 
             return v.Visited;
@@ -164,7 +194,7 @@ public static class ValueExtensions
         {
             ValueConvertVisitor<TResult> v = default;
 
-            if (value == null || !value.VisitConcreteValue(ref v))
+            if (value == null || !value.VisitConcreteValueUnsafe(ref v))
             {
                 result = Optional<TResult>.Null;
                 return false;
@@ -186,7 +216,7 @@ public static class ValueExtensions
         {
             ValueConvertVisitor<TResult> v = default;
 
-            if (value == null || !value.VisitValue(ref v, ref ctx))
+            if (value == null || !value.VisitValueUnsafe(ref v, ref ctx))
             {
                 result = Optional<TResult>.Null;
                 return false;
@@ -254,7 +284,7 @@ public static class ValueExtensions
 
             TypeVisitor v;
             v.Type = null;
-            value.VisitConcreteValue(ref v);
+            value.VisitConcreteValueUnsafe(ref v);
 
             if (v.Type == null)
             {
@@ -265,6 +295,42 @@ public static class ValueExtensions
             }
 
             return v.Type;
+        }
+
+        /// <summary>
+        /// Attempts to invoke <see cref="IValueVisitor.Accept"/> on the current value, but only when the value can be determined without context.
+        /// </summary>
+        public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+            where TVisitor : IValueVisitor
+#if __USE_REF_STRUCTS
+            , allows ref struct
+#endif
+        {
+            if (value == null)
+                throw new ArgumentNullException(nameof(value));
+
+            TVisitor fVisitor = visitor;
+            bool r = value.VisitConcreteValueUnsafe(ref visitor);
+            visitor = fVisitor;
+            return r;
+        }
+
+        /// <summary>
+        /// Attempts to invoke <see cref="IValueVisitor.Accept"/> on the current value, evaluating with context if necessary.
+        /// </summary>
+        public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+            where TVisitor : IValueVisitor
+#if __USE_REF_STRUCTS
+            , allows ref struct
+#endif
+        {
+            if (value == null)
+                throw new ArgumentNullException(nameof(value));
+
+            TVisitor fVisitor = visitor;
+            bool r = value.VisitValueUnsafe(ref visitor, ref ctx);
+            visitor = fVisitor;
+            return r;
         }
     }
 
@@ -279,7 +345,7 @@ public static class ValueExtensions
 
     private unsafe struct ValueVisitor<TVisitor> : IValueVisitor
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

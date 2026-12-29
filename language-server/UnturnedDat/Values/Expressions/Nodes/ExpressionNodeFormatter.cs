@@ -65,7 +65,7 @@ internal readonly struct ExpressionNodeFormatter
                 visitor.ValueString = null;
                 visitor.ValueSuffix = null;
                 // calls Accept below
-                value.VisitConcreteValue(ref visitor);
+                value.VisitConcreteValueUnsafe(ref visitor);
                 string? valueStr = visitor.ValueString;
                 if (valueStr == null && prefix is not false)
                 {

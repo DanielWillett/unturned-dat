@@ -193,8 +193,6 @@ public sealed class AssetReferenceType :
                     return false;
                 }
 
-                args.ReferencedPropertySink?.AcceptReferencedProperty(guidNode);
-
                 args.CreateSubTypeParserArgs(out TypeParserArgs<Guid> guidArgs, guidNode.Value, guidNode, this, LegacyExpansionFilter.Modern);
                 switch (guidNode.Value)
                 {
@@ -229,14 +227,13 @@ public sealed class AssetReferenceType :
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<Guid> value,
         IType<Guid> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.Guid.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.Guid.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, Guid value, IType<Guid> valueType, JsonSerializerOptions options)

@@ -259,8 +259,6 @@ public sealed class BackwardsCompatibleAssetReferenceType :
                 if (d.TryGetProperty("GUID", out IPropertySourceNode? guidNode))
                 {
                     // Parse GUID dictionary
-                    args.ReferencedPropertySink?.AcceptReferencedProperty(guidNode);
-
                     args.CreateSubTypeParserArgs(out TypeParserArgs<Guid> guidArgs, guidNode.Value, guidNode, GuidType.Instance, LegacyExpansionFilter.Modern);
                     if (!TypeParsers.Guid.TryParse(ref guidArgs, ref ctx, out Optional<Guid> guid))
                     {
@@ -277,7 +275,6 @@ public sealed class BackwardsCompatibleAssetReferenceType :
 
                 if (hasType)
                 {
-                    args.ReferencedPropertySink?.AcceptReferencedProperty(typeNode!);
                     if (!hasId)
                     {
                         args.DiagnosticSink?.UNT1007(ref args, d, "ID");
@@ -285,8 +282,6 @@ public sealed class BackwardsCompatibleAssetReferenceType :
                     else
                     {
                         // Parse Type + ID dictionary
-                        args.ReferencedPropertySink?.AcceptReferencedProperty(idNode!);
-
                         args.CreateSubTypeParserArgs(out TypeParserArgs<string> guidArgs, typeNode!.Value, typeNode, StringType.Instance, LegacyExpansionFilter.Modern);
                         if (!TypeParsers.String.TryParse(ref guidArgs, ref ctx, out Optional<string> typeString))
                         {
@@ -314,7 +309,6 @@ public sealed class BackwardsCompatibleAssetReferenceType :
                 }
                 else if (hasId)
                 {
-                    args.ReferencedPropertySink?.AcceptReferencedProperty(idNode!);
                     args.DiagnosticSink?.UNT1007(ref args, d, "Type");
                 }
                 else
@@ -330,14 +324,13 @@ public sealed class BackwardsCompatibleAssetReferenceType :
 
     #region JSON
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<GuidOrId> value,
         IType<GuidOrId> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.GuidOrId.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.GuidOrId.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, GuidOrId value, IType<GuidOrId> valueType, JsonSerializerOptions options)

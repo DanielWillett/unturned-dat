@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -16,6 +17,7 @@ namespace UnturnedDat.Data.Values;
 /// </summary>
 /// <remarks>Create using <see cref="Value.Create"/>.</remarks>
 /// <typeparam name="TValue">The type of value.</typeparam>
+[DebuggerDisplay("{(IsNull ? \"<null>\" : Value.ToString()),nq}")]
 public sealed class ConcreteValue<TValue>
     : IValue<TValue>,
       IEquatable<ConcreteValue<TValue>?>,
@@ -67,9 +69,9 @@ public sealed class ConcreteValue<TValue>
     }
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -78,9 +80,9 @@ public sealed class ConcreteValue<TValue>
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -122,7 +124,7 @@ public sealed class ConcreteValue<TValue>
                 visitor.IsEqual = false;
                 visitor.CaseInsensitive = false;
                 visitor.Success = false;
-                value.VisitConcreteValue(ref visitor);
+                value.VisitConcreteValueUnsafe(ref visitor);
                 return visitor.IsEqual;
 
             default:
@@ -218,22 +220,19 @@ public sealed class ConcreteValue<TValue>
                 break;
 
             case IEquatableArray<TValue> array:
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
                 scoped
 #endif
                     EquatableArrayReduceVisitor<TValue> visitor = default;
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
                 visitor.EvalContext = ref ctx;
                 array.Visit(ref visitor);
 #else
-                unsafe
-                {
-                    fixed (FileEvaluationContext* ctxPtr = &ctx)
-                    {
-                        visitor.EvalContext = ctxPtr;
-                        array.Visit(ref visitor);
-                    }
-                }
+                visitor.EvalContext = ctx;
+
+                array.Visit(ref visitor);
+
+                ctx = visitor.EvalContext;
 #endif
                 if (visitor.Success)
                 {
@@ -248,31 +247,27 @@ public sealed class ConcreteValue<TValue>
     }
 }
 
-#if NET9_0_OR_GREATER
-file ref struct EquatableArrayReduceVisitor<TArrayType> : IEquatableArrayVisitor
-#else
-file unsafe struct EquatableArrayReduceVisitor<TArrayType> : IEquatableArrayVisitor
+
+file
+#if __USE_REF_STRUCTS
+    ref
 #endif
+    struct EquatableArrayReduceVisitor<TArrayType> : IEquatableArrayVisitor
 {
     public TArrayType ReducedValue;
     public bool Success;
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
     public ref FileEvaluationContext EvalContext;
 #else
-    public FileEvaluationContext* EvalContext;
+    public FileEvaluationContext EvalContext;
 #endif
 
     public void Accept<T>(EquatableArray<T> array) where T : IEquatable<T>
     {
-#if NET9_0_OR_GREATER
-        ref FileEvaluationContext ctx = ref EvalContext;
-#else
-        ref FileEvaluationContext ctx = ref Unsafe.AsRef<FileEvaluationContext>(EvalContext);
-#endif
         T[] newArray = new T[array.Array.Length];
         for (int i = 0; i < array.Array.Length; ++i)
         {
-            if (!ConcreteValue<T>.TryCreateConcreteValue(array.Array[i], out newArray[i]!, ref ctx))
+            if (!ConcreteValue<T>.TryCreateConcreteValue(array.Array[i], out newArray[i], ref EvalContext))
                 return;
         }
 

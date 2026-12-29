@@ -136,7 +136,7 @@ public readonly struct IndicesProperty : IIndexableDataRefProperty, IEquatable<I
 
     internal static bool TryGetCurrentIndices<TVisitor>(DatProperty? currentProperty, in IndicesProperty property, ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

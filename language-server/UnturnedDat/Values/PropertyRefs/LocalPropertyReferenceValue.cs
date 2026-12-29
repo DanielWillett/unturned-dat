@@ -51,9 +51,9 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
         _propertyReference.WriteToJson(writer);
     }
 
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -63,7 +63,7 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
 
         if (!PropertyReference.TryFindPropertyOwnerFromContext(Property, out ObjectStackObjectContext? context))
         {
-            return Property.VisitValue(
+            return Property.VisitValueUnsafe(
                 ref visitor,
                 ref ctx,
                 _propertyReference.Breadcrumbs,
@@ -74,7 +74,7 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
         if (context == null)
         {
             ctx.CreateRootContext(out FileEvaluationContext rootCtx);
-            return Property.VisitValue(
+            return Property.VisitValueUnsafe(
                 ref visitor,
                 ref rootCtx,
                 missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue
@@ -85,7 +85,7 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
         {
             if (_propertyReference.Breadcrumbs.IsRoot)
             {
-                return value.VisitValue(ref visitor, ref ctx);
+                return value.VisitValueUnsafe(ref visitor, ref ctx);
             }
 
             // todo not implemented
@@ -121,7 +121,7 @@ public class LocalPropertyReferenceValue : IPropertyReferenceValue
     /// <inheritdoc />
     public override string ToString() => _propertyReference.ToString();
 
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor) => false;
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor) => false;
     bool IValue.IsNull => false;
     IPropertyReferenceValue IPropertyReferenceExpressionNode.Value => this;
 }
@@ -149,7 +149,7 @@ public class PropertyReferenceValue<TReferencedValue> : LocalPropertyReferenceVa
         visitor.Value = Optional<TReferencedValue>.Null;
         visitor.Success = false;
 
-        VisitValue(ref visitor, ref ctx);
+        VisitValueUnsafe(ref visitor, ref ctx);
         if (visitor.Success)
         {
             value = visitor.Value;

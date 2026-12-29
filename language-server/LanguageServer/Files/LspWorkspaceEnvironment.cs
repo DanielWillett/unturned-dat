@@ -5,11 +5,9 @@ using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using OmniSharp.Extensions.LanguageServer.Protocol.Workspace;
-using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
@@ -23,7 +21,7 @@ using FileSystemWatcher = OmniSharp.Extensions.LanguageServer.Protocol.Models.Fi
 
 namespace UnturnedDat.LanguageServer.Files;
 
-internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<WorkspaceFolderChange>, IDisposable, IDidChangeWatchedFilesHandler
+internal class LspWorkspaceEnvironment : INotifyWhenClosedWorkspaceEnvironment, IObserver<WorkspaceFolderChange>, IDisposable, IDidChangeWatchedFilesHandler
 {
     private readonly OpenedFileTracker _tracker;
     private readonly UnturnedAssetFileSyncHandler? _fileSync;
@@ -78,12 +76,6 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
 
         _folderTrackers = new Dictionary<DocumentUri, WorkspaceFolderTracker>();
         WorkspaceFolders = new ReadOnlyDictionary<DocumentUri, WorkspaceFolderTracker>(_folderTrackers);
-
-        if (fileSync != null)
-        {
-            //fileSync.FileAdded += OnFileOpened;
-            fileSync.FileRemoved += OnFileClosed;
-        }
 
         if (workspaceFolderManager != null && languageServer != null)
         {
@@ -173,14 +165,10 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
         }
     }
 
-    //private void OnFileOpened(OpenedFile obj)
-    //{
-    //    
-    //}
-
-    private void OnFileClosed(OpenedFile obj)
+    void INotifyWhenClosedWorkspaceEnvironment.NotifyFileClosed(IWorkspaceFile file)
     {
-        _difficultyCache.RemoveCachedFile(obj.File);
+        _difficultyCache.RemoveCachedFile(file.File);
+        _parsingServices.Value.ModelProvider.RemoveSemanticModelFromCache(file.File);
     }
 
     private void OnFileCreated(WorkspaceFolderTracker tracker, string fullPath)
@@ -192,6 +180,7 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
     {
         FileDeleted?.Invoke(tracker, fullPath);
         TryUpdateProjectFile(fullPath, tracker);
+        _parsingServices.Value.ModelProvider.RemoveSemanticModelFromCache(fullPath);
     }
     private void OnFileUpdated(WorkspaceFolderTracker tracker, string fullPath)
     {
@@ -202,6 +191,7 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
     {
         FileRenamed?.Invoke(tracker, oldFullPath, newFullPath);
         TryUpdateProjectFile(newFullPath, tracker, oldFullPath);
+        _parsingServices.Value.ModelProvider.RemoveSemanticModelFromCache(oldFullPath);
     }
     
     private void TryUpdateProjectFile(string fullPath, WorkspaceFolderTracker tracker, string? oldFullPath = null)
@@ -614,7 +604,7 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
 
         try
         {
-            return StaticSourceFile.FromAssetFile(filePath, _database, SourceNodeTokenizerOptions.Lazy);
+            return StaticSourceFile.FromAssetFile(filePath, _database, SourceNodeTokenizerOptions.Lazy, workspace: this);
         }
         catch (Exception ex)
         {
@@ -650,12 +640,6 @@ internal class LspWorkspaceEnvironment : IWorkspaceEnvironment, IObserver<Worksp
 
     public void Dispose()
     {
-        if (_fileSync != null)
-        {
-            //_fileSync.FileAdded -= OnFileOpened;
-            _fileSync.FileRemoved -= OnFileClosed;
-        }
-
         _workspaceFoldersUnsubscriber?.Dispose();
 
         lock (WorkspaceFoldersLock)

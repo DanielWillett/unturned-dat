@@ -38,6 +38,7 @@ public abstract class BaseVectorType<TVector, TSelf> :
 
     private bool TryParseLegacy(
         ref TypeParserArgs<TVector> args,
+        ref FileEvaluationContext ctx,
         IDictionarySourceNode dictionary,
         DatProperty property,
         [NotNullWhen(true)] out TVector? value,
@@ -46,10 +47,10 @@ public abstract class BaseVectorType<TVector, TSelf> :
         ImmutableArray<DatPropertyKey> keys = property.Keys;
         if (keys.IsDefaultOrEmpty)
         {
-            return TryParseLegacy(ref args, dictionary, property.Key, out value, out hadOneComp);
+            return TryParseLegacy(ref args, dictionary, SourceNodeExtensions.CombineKeys(args.BaseKey, property.Key), out value, out hadOneComp);
         }
 
-        int index = -1;
+        string? baseKey = null;
         
         IDiagnosticSink? diagSink = args.DiagnosticSink;
         IReferencedPropertySink? refSink = args.ReferencedPropertySink;
@@ -57,32 +58,48 @@ public abstract class BaseVectorType<TVector, TSelf> :
         value = default!;
         hadOneComp = false;
 
+        // test each key without diagnostics before running diagnostics if needed
+        bool singleKey = keys.Length == 1;
+
         try
         {
-            args.DiagnosticSink = null;
-            args.ReferencedPropertySink = null;
+            if (!singleKey)
+            {
+                args.DiagnosticSink = null;
+                args.ReferencedPropertySink = null;
+            }
+
             for (int i = 0; i < keys.Length; i++)
             {
                 DatPropertyKey key = keys[i];
-                if (!SourceNodeExtensions.FilterMatches(key.Filter, args.KeyFilter))
+                if (!key.IsValidCandidate(ref ctx))
                 {
                     continue;
                 }
 
-                if (TryParseLegacy(ref args, dictionary, key.Key, out value, out hadOneComp))
+                baseKey = SourceNodeExtensions.CombineKeys(args.BaseKey, key.Key);
+                if (TryParseLegacy(ref args, dictionary, baseKey, out value, out hadOneComp))
                 {
-                    index = i;
+                    if (singleKey)
+                        return true;
                     break;
+                }
+                else
+                {
+                    baseKey = null;
                 }
             }
         }
         finally
         {
-            args.DiagnosticSink = diagSink;
-            args.ReferencedPropertySink = refSink;
+            if (!singleKey)
+            {
+                args.DiagnosticSink = diagSink;
+                args.ReferencedPropertySink = refSink;
+            }
         }
 
-        if (index == -1)
+        if (baseKey == null)
         {
             value = default;
             hadOneComp = false;
@@ -94,7 +111,7 @@ public abstract class BaseVectorType<TVector, TSelf> :
             return true;
         }
 
-        return TryParseLegacy(ref args, dictionary, keys[index].Key, out value, out hadOneComp);
+        return TryParseLegacy(ref args, dictionary, baseKey, out value, out hadOneComp);
     }
 
     protected abstract bool TryParseLegacy(ref TypeParserArgs<TVector> args, IDictionarySourceNode dictionary, string baseKey, out TVector value, out bool hadOneComp);
@@ -127,7 +144,7 @@ public abstract class BaseVectorType<TVector, TSelf> :
 
         bool sendNullMsg = true;
         IAnyValueSourceNode? n = args.ValueNode;
-        if (n != null && args.Property != null && n.Parent is IPropertySourceNode propParent && !IsPropertyKeyNode(propParent, args.Property, args.KeyFilter))
+        if (n != null && args.Property != null && n.Parent is IPropertySourceNode propParent && !IsPropertyKeyNode(propParent, args.Property, args.KeyFilter, args.BaseKey))
         {
             n = null;
         }
@@ -140,7 +157,7 @@ public abstract class BaseVectorType<TVector, TSelf> :
                     && (args.ParentNode as IDictionarySourceNode ?? (args.ParentNode as IPropertySourceNode)?.Parent as IDictionarySourceNode) is { } dictionary
                     && args.Property != null)
                 {
-                    if (TryParseLegacy(ref args, dictionary, args.Property, out parsed, out bool hadOneComp))
+                    if (TryParseLegacy(ref args, ref ctx, dictionary, args.Property, out parsed, out bool hadOneComp))
                     {
                         if (args.ParentNode is IPropertySourceNode prop)
                             args.ReferencedPropertySink?.AcceptDereferencedProperty(prop);
@@ -263,17 +280,19 @@ public abstract class BaseVectorType<TVector, TSelf> :
         return false;
     }
 
-    private static bool IsPropertyKeyNode(IPropertySourceNode propertyNode, DatProperty property, LegacyExpansionFilter filter)
+    private static bool IsPropertyKeyNode(IPropertySourceNode propertyNode, DatProperty property, LegacyExpansionFilter filter, string? baseKey)
     {
         ImmutableArray<DatPropertyKey> keys = property.Keys;
         if (keys.IsDefaultOrEmpty)
         {
-            return string.Equals(propertyNode.Key, property.Key, StringComparison.OrdinalIgnoreCase);
+            string k = SourceNodeExtensions.CombineKeys(baseKey, property.Key);
+            return string.Equals(propertyNode.Key, k, StringComparison.OrdinalIgnoreCase);
         }
 
         foreach (DatPropertyKey key in keys)
         {
-            if (!string.Equals(propertyNode.Key, key.Key, StringComparison.OrdinalIgnoreCase))
+            string k = SourceNodeExtensions.CombineKeys(baseKey, key.Key);
+            if (!string.Equals(propertyNode.Key, k, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -289,12 +308,11 @@ public abstract class BaseVectorType<TVector, TSelf> :
         return false;
     }
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<TVector> value,
         IType<TVector> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         return TryReadValueFromJson(in json, out value, valueType);
     }

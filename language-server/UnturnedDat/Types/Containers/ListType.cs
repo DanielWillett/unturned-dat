@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
@@ -175,8 +178,15 @@ public sealed class ListType : ITypeFactory
                         )
                     );
                 }
-            }
 
+                elementContext = elementContext switch
+                {
+                    SpecPropertyContext.CrossReferenceLocalization => SpecPropertyContext.Localization,
+                    SpecPropertyContext.CrossReferenceProperty => SpecPropertyContext.Property,
+                    SpecPropertyContext.CrossReferenceUnspecified => SpecPropertyContext.Unspecified,
+                    _ => elementContext
+                };
+            }
 
             Optional<TCountType> minValue = Optional<TCountType>.Null, maxValue = Optional<TCountType>.Null;
             if (Json.TryGetProperty("MinimumCount"u8, out element) && element.ValueKind != JsonValueKind.Null)
@@ -345,7 +355,7 @@ public sealed class ListType : ITypeFactory
 public class ListType<TCountType, TElementType>
     : BaseType<EquatableArray<TElementType>,
         ListType<TCountType, TElementType>>,
-        IContextualTypeParser<EquatableArray<TElementType>>,
+        ISemanticTypeParser<EquatableArray<TElementType>>,
         IReferencingType,
         IListType,
         IAutoCompleteProviderType,
@@ -510,12 +520,11 @@ public class ListType<TCountType, TElementType>
         writer.WriteEndObject();
     }
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<EquatableArray<TElementType>> value,
         IType<EquatableArray<TElementType>> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         value = Optional<EquatableArray<TElementType>>.Null;
         switch (json.ValueKind)
@@ -531,7 +540,7 @@ public class ListType<TCountType, TElementType>
                 for (int i = 0; i < len; ++i)
                 {
                     JsonElement element = json[i];
-                    if (!_subType.Parser.TryReadValueFromJson(in element, out o, _subType, ref dataRefContext) || !o.HasValue)
+                    if (!_subType.Parser.TryReadValueFromJson(in element, out o, _subType, readContext, ref dataRefContext) || !o.HasValue)
                     {
                         return false;
                     }
@@ -543,7 +552,7 @@ public class ListType<TCountType, TElementType>
                 return true;
 
             default:
-                if (!_subType.Parser.TryReadValueFromJson(in json, out o, _subType, ref dataRefContext) || !o.HasValue)
+                if (!_subType.Parser.TryReadValueFromJson(in json, out o, _subType, readContext, ref dataRefContext) || !o.HasValue)
                 {
                     return false;
                 }
@@ -583,29 +592,80 @@ public class ListType<TCountType, TElementType>
     {
         return _subType.Equals(other._subType) && Options.Equals(in other.Options);
     }
-
-    /// <inheritdoc />
-    public bool VisitContext<TVisitor>(
+    
+    public bool TryParse(
         ref TypeParserArgs<EquatableArray<TElementType>> args,
         ref FileEvaluationContext ctx,
-        ref TVisitor visitor
-    ) where TVisitor : IContextualTypeParserVisitor<EquatableArray<TElementType>>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
+        out Optional<EquatableArray<TElementType>> value)
+    {
+        ReadResult result = default;
+        CreateModelOrGetValue(ref args, ref ctx, ref result);
+        value = result.Value;
+        return result.Success;
+    }
+
+    /// <inheritdoc />
+    public FileModelValue TryParseSemantic(ref TypeParserArgs<EquatableArray<TElementType>> args, ref FileEvaluationContext ctx, out Optional<EquatableArray<TElementType>> value)
+    {
+        ReadResult result = default;
+        result.ReadModel = true;
+        CreateModelOrGetValue(ref args, ref ctx, ref result);
+        if (result.Model == null)
+            GetFailedValue(ref args, ref result);
+        value = result.Value;
+        return result.Model!;
+    }
+
+    internal struct ReadResult
+    {
+        public FileModelValue? Model;
+        public Optional<EquatableArray<TElementType>> Value;
+        public bool Success;
+        public bool ReadModel;
+    }
+
+    private void GetFailedValue(ref TypeParserArgs<EquatableArray<TElementType>> args, ref ReadResult result)
+    {
+        if (!result.ReadModel)
+            return;
+
+        result.Model = new FileModelNonSemanticValue
+        {
+            Type = this,
+            IsIncluded = false,
+            ValueNode = null,
+            Location = Options.ElementContext == SpecPropertyContext.Unspecified ? (args.Property?.Context ?? SpecPropertyContext.Unspecified) : Options.ElementContext,
+            Result = args.Result == TypeParserResult.Successful ? TypeParserResult.Failed : args.Result,
+            Value = null
+        };
+    }
+
+    private void CreateModelOrGetValue(ref TypeParserArgs<EquatableArray<TElementType>> args, ref FileEvaluationContext ctx, ref ReadResult result)
     {
         bool legacy = (Options.Mode & ListMode.Legacy) != 0 && args.KeyFilter != LegacyExpansionFilter.Modern;
         bool modern = (Options.Mode & ListMode.Modern) != 0 && args.KeyFilter != LegacyExpansionFilter.Legacy;
         if (!modern && !legacy) modern = true;
 
-        ObjectStackListContext<TCountType, TElementType> context;
+        ObjectStackListContext context;
 
         if (legacy && (Options.Mode & ListMode.LegacySingle) == ListMode.LegacySingle)
         {
-            context = new ObjectStackListContext<TCountType, TElementType>(
-                PropertyResolutionContext.Legacy, 0, 1, this, ref args, ref ctx, ObjectStackListContext.ListContextType.SingleValue
+            context = new ObjectStackListContext(
+                PropertyResolutionContext.Legacy, 0, 1, this, ObjectStackListContext.ListContextType.SingleValue
             );
-            return VisitWithContext(context, ref args, ref ctx, ref visitor);
+
+            DatObjectStack.Push(context);
+            try
+            {
+                if (TryParseLegacySingleValue(ref args, ref ctx, ref result))
+                {
+                    return;
+                }
+            }
+            finally
+            {
+                DatObjectStack.Pop();
+            }
         }
 
         switch (args.ValueNode)
@@ -619,73 +679,99 @@ public class ListType<TCountType, TElementType>
                     int count = _legacyMinCount.Value;
 
                     IDictionarySourceNode? defaultDictionary = args.ParentNode as IDictionarySourceNode ?? (args.ParentNode as IPropertySourceNode)?.Parent as IDictionarySourceNode;
-                    return TryVisitLegacyList(count, ref args, ref ctx, ref visitor, defaultDictionary);
+                    TryReadLegacyList(count, ref args, ref ctx, ref result, defaultDictionary, args.ParentNode as IPropertySourceNode);
+                    return;
                 }
 
                 if (args.MissingValueBehavior == TypeParserMissingValueBehavior.FallbackToDefaultValue)
                 {
-                    context = new ObjectStackListContext<TCountType, TElementType>(
-                        args.KeyFilter.ToResolutionContext(), 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.DefaultValue
-                    );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                    if (!TypeParsers.TryApplyMissingValueBehaviorToNullValue(ref args, ref ctx, out Optional<EquatableArray<TElementType>> value))
+                    {
+                        return;
+                    }
+
+                    result.Success = true;
+                    result.Value = value;
+                    if (result.ReadModel)
+                    {
+                        result.Model = new FileModelNonSemanticValue
+                        {
+                            Type = this,
+                            Value = CreateValue(value),
+                            IsIncluded = false,
+                            Location = args.KeyFilter == LegacyExpansionFilter.Legacy ? Options.ElementContext : SpecPropertyContext.Unspecified,
+                            Result = args.Result,
+                            ValueNode = null
+                        };
+                    }
+
+                    return;
                 }
 
-                context = new ObjectStackListContext<TCountType, TElementType>(
-                    args.KeyFilter.ToResolutionContext(), 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.NoValueGiven
-                );
-                return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                if ((Options.Mode & ListMode.LegacyList) == ListMode.LegacyList)
+                    args.DiagnosticSink?.UNT2004_NoValue(ref args, args.ParentNode);
+                else
+                    args.DiagnosticSink?.UNT2004_NoList(ref args, args.ParentNode);
+                args.Result = TypeParserResult.Failed;
+                return;
 
-            case IDictionarySourceNode:
-
+            case IDictionarySourceNode dictNode:
                 if (modern && (Options.Mode & ListMode.ModernSingle) == ListMode.ModernSingle)
                 {
-                    context = new ObjectStackListContext<TCountType, TElementType>(
-                        PropertyResolutionContext.Modern, 0, 1, this, ref args, ref ctx, ObjectStackListContext.ListContextType.SingleValue
+                    context = new ObjectStackListContext(
+                        PropertyResolutionContext.Modern, 0, 1, this, ObjectStackListContext.ListContextType.SingleValue
                     );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+
+                    DatObjectStack.Push(context);
+                    try
+                    {
+                        TryParseModernSingleValue(ref args, ref ctx, ref result);
+                    }
+                    finally
+                    {
+                        DatObjectStack.Pop();
+                    }
+                    return;
                 }
 
                 // wrong type of value
-                context = new ObjectStackListContext<TCountType, TElementType>(
-                    PropertyResolutionContext.Legacy, 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.UnexpectedDictionaryNode
-                );
-                return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                if (!modern)
+                    args.DiagnosticSink?.UNT2004_DictionaryInsteadOfValue(ref args, dictNode, this);
+                else
+                    args.DiagnosticSink?.UNT2004_DictionaryInsteadOfList(ref args, dictNode, this);
+                args.Result = TypeParserResult.Failed;
+                return;
 
             case IListSourceNode listNode:
                 if (args.KeyFilter != LegacyExpansionFilter.Modern
                     && (Options.Mode & ListMode.LegacySingle) == ListMode.LegacySingle
                     && (Options.Mode & ListMode.Modern) == 0)
                 {
-                    context = new ObjectStackListContext<TCountType, TElementType>(
-                        PropertyResolutionContext.Modern, 0, 1, this, ref args, ref ctx, ObjectStackListContext.ListContextType.SingleValue
-                    );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                    if (TryParseLegacySingleValue(ref args, ref ctx, ref result))
+                    {
+                        return;
+                    }
                 }
 
                 if ((Options.Mode & ListMode.ModernList) != ListMode.ModernList)
                 {
                     // wrong type of value
-                    context = new ObjectStackListContext<TCountType, TElementType>(
-                        PropertyResolutionContext.Legacy, 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.UnexpectedListNode
-                    );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                    args.DiagnosticSink?.UNT2004_ListInsteadOfValue(ref args, listNode, this);
+                    args.Result = TypeParserResult.Failed;
+                    return;
                 }
 
-                int ct = listNode.Count;
-                context = new ObjectStackListContext<TCountType, TElementType>(
-                    PropertyResolutionContext.Modern, -1, ct, this, ref args, ref ctx, ObjectStackListContext.ListContextType.List
-                );
-                return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                TryReadModernList(ref args, ref ctx, ref result, listNode);
+                return;
 
             case IValueSourceNode valueNode:
                 bool couldBeModernSingle = modern && (Options.Mode & ListMode.ModernSingle) == ListMode.ModernSingle && args.KeyFilter != LegacyExpansionFilter.Either;
                 bool couldBeLegacyCount = legacy && (Options.Mode & ListMode.LegacyList) == ListMode.LegacyList && args.KeyFilter != LegacyExpansionFilter.Modern;
                 if (!couldBeLegacyCount && !couldBeModernSingle)
                 {
-                    context = new ObjectStackListContext<TCountType, TElementType>(
-                        PropertyResolutionContext.Legacy, 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.UnexpectedValueNode
-                    );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                    args.DiagnosticSink?.UNT2004_ValueInsteadOfList(ref args, valueNode, this);
+                    args.Result = TypeParserResult.Failed;
+                    return;
                 }
 
                 if (couldBeLegacyCount && _countConverter != null && _countType != null)
@@ -699,10 +785,9 @@ public class ListType<TCountType, TElementType>
                         count = newCount.Value;
                         if (count < 0)
                         {
-                            context = new ObjectStackListContext<TCountType, TElementType>(
-                                PropertyResolutionContext.Legacy, 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.InvalidCount
-                            );
-                            return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                            args.DiagnosticSink?.UNT1024_Less(ref args, args.ParentNode, 0);
+                            args.Result = TypeParserResult.Failed;
+                            return;
                         }
                     }
 
@@ -720,114 +805,757 @@ public class ListType<TCountType, TElementType>
                             defaultDictionary = dictionary;
                         }
 
-                        return TryVisitLegacyList(count, ref args, ref ctx, ref visitor, defaultDictionary);
+                        TryReadLegacyList(count, ref args, ref ctx, ref result, defaultDictionary, valueNode.Parent as IPropertySourceNode);
+                        return;
                     }
 
                     if (!couldBeModernSingle)
                     {
-                        context = new ObjectStackListContext<TCountType, TElementType>(
-                            PropertyResolutionContext.Legacy, 0, 0, this, ref args, ref ctx, ObjectStackListContext.ListContextType.InvalidCount
-                        )
+                        if (!parseArgs.ShouldIgnoreFailureDiagnostic)
                         {
-                            IgnoreInvalidCountDiagnostic = parseArgs.ShouldIgnoreFailureDiagnostic
-                        };
-                        return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                            args.DiagnosticSink?.UNT2004_Generic(ref args, valueNode.Value, (IType?)_countType ?? Int32Type.Instance);
+                        }
+                        args.Result = TypeParserResult.Failed;
+                        return;
                     }
                 }
 
                 if (couldBeModernSingle)
                 {
-                    context = new ObjectStackListContext<TCountType, TElementType>(
-                        PropertyResolutionContext.Modern, 0, 1, this, ref args, ref ctx, ObjectStackListContext.ListContextType.SingleValue
+                    context = new ObjectStackListContext(
+                        PropertyResolutionContext.Modern, 0, 1, this, ObjectStackListContext.ListContextType.SingleValue
                     );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+
+                    DatObjectStack.Push(context);
+                    try
+                    {
+                        TryParseModernSingleValue(ref args, ref ctx, ref result);
+                    }
+                    finally
+                    {
+                        DatObjectStack.Pop();
+                    }
+                    return;
                 }
 
-                break;
+                args.Result = TypeParserResult.Failed;
+                return;
         }
-
-        args.Result = TypeParserResult.Failed;
-        return false;
     }
 
-    private bool TryVisitLegacyList<TVisitor>(
+    private bool TryParseLegacySingleValue(
+        ref TypeParserArgs<EquatableArray<TElementType>> args,
+        ref FileEvaluationContext ctx,
+        ref ReadResult result)
+    {
+        string? singlePropertyName = Options.LegacySingleKey;
+        if (string.IsNullOrEmpty(singlePropertyName))
+            singlePropertyName = Options.LegacySingularKey;
+
+        if (string.IsNullOrEmpty(singlePropertyName))
+        {
+            if (args.ParentNode is IPropertySourceNode property)
+            {
+                singlePropertyName = property.Key;
+            }
+            else
+            {
+                singlePropertyName = args.Property?.Key ?? string.Empty;
+            }
+
+            // trim 's' from end by default
+            if (singlePropertyName.Length > 1 && singlePropertyName[^1] is 's' or 'S')
+            {
+                singlePropertyName = singlePropertyName[..^1];
+            }
+        }
+
+        singlePropertyName = SourceNodeExtensions.CombineKeys(args.BaseKey, singlePropertyName);
+
+#pragma warning disable IDE0018 // inline out
+        // ReSharper disable once TooWideLocalVariableScope
+        FileEvaluationContext altContext;
+#pragma warning restore IDE0018
+        scoped ref FileEvaluationContext activeContext = ref ctx;
+
+        IDictionarySourceNode? parentDictionary;
+
+        if (Options.ElementContext != SpecPropertyContext.Unspecified && Options.ElementContext != ctx.PropertyContext)
+        {
+            if (ctx.CreateInNewContext(Options.ElementContext, out altContext))
+            {
+                activeContext = ref altContext;
+                parentDictionary = activeContext.File;
+            }
+            else
+            {
+                args.Result = TypeParserResult.Failed;
+                args.DiagnosticSink?.UNT1030_Property(ref args, (ISourceNode?)args.ValueNode ?? args.ParentNode);
+                return true;
+            }
+        }
+        else if (args.ParentNode is IPropertySourceNode { Parent: IDictionarySourceNode dictionary })
+        {
+            parentDictionary = dictionary;
+        }
+        else
+        {
+            parentDictionary = args.ParentNode as IDictionarySourceNode;
+        }
+
+        if (parentDictionary == null || !parentDictionary.TryGetProperty(singlePropertyName, out IPropertySourceNode? singularProperty))
+        {
+            return false;
+        }
+
+        if (singularProperty != args.ParentNode)
+        {
+            args.ReferencedPropertySink?.AcceptReferencedProperty(args.CreateSubKeySpan(singularProperty));
+        }
+
+        args.CreateSubTypeParserArgs(out TypeParserArgs<TElementType> parseArgs, singularProperty.Value, args.ParentNode, _subType, LegacyExpansionFilter.Modern);
+
+        ObjectStackListContext context = new ObjectStackListContext(
+            PropertyResolutionContext.Legacy, 0, 1, this, ObjectStackListContext.ListContextType.SingleValue
+        );
+        DatObjectStack.Push(context);
+        try
+        {
+            if (_subType.Parser.TryParseSemanticOptional(ref parseArgs, ref activeContext, out Optional<TElementType> value, result.ReadModel, out FileModelValue? subTypeValue))
+            {
+                if (!value.HasValue)
+                {
+                    result.Value = Optional<EquatableArray<TElementType>>.Null;
+                }
+                else
+                {
+                    TElementType[] array = new TElementType[1];
+                    array[0] = value.Value!;
+                    result.Value = new Optional<EquatableArray<TElementType>>(new EquatableArray<TElementType>(array));
+                }
+
+                args.Result = TypeParserResult.Successful;
+                result.Success = true;
+                if (result.ReadModel)
+                {
+                    result.Model = new FileModelListValue
+                    {
+                        Context = PropertyResolutionContext.Legacy,
+                        Elements = ImmutableArray.Create(
+                            new FileModelListElement
+                            {
+                                Value = subTypeValue!,
+                                Index = 0
+                            }
+                        ),
+                        CountProperty = null,
+                        Type = this,
+                        Value = CreateValue(result.Value),
+                        Result = TypeParserResult.Successful,
+                        ValueNode = subTypeValue!.ValueNode,
+                        IsIncluded = true,
+                        IsSingleValue = true,
+                        Location = activeContext.PropertyContext == ctx.PropertyContext ? SpecPropertyContext.Unspecified : activeContext.PropertyContext
+                    };
+                }
+            }
+            else
+            {
+                if (!parseArgs.ShouldIgnoreFailureDiagnostic)
+                {
+                    args.DiagnosticSink?.UNT2004_Generic(ref args, singularProperty.Value == null ? "-" : singularProperty.Value.ToString()!, _subType);
+                }
+
+                args.Result = TypeParserResult.Failed;
+            }
+        }
+        finally
+        {
+            DatObjectStack.Pop();
+        }
+
+        return true;
+
+    }
+
+    private void TryParseModernSingleValue(
+        ref TypeParserArgs<EquatableArray<TElementType>> args,
+        ref FileEvaluationContext ctx,
+        ref ReadResult result)
+    {
+        args.CreateSubTypeParserArgs(out TypeParserArgs<TElementType> parseArgs, args.ValueNode, args.ParentNode, _subType, LegacyExpansionFilter.Modern);
+
+        // ElementContext doesn't apply to modern values
+
+        if (_subType.Parser.TryParseSemanticOptional(ref parseArgs, ref ctx, out Optional<TElementType> value, result.ReadModel, out FileModelValue? subTypeValue))
+        {
+            if (!value.HasValue)
+            {
+                result.Value = Optional<EquatableArray<TElementType>>.Null;
+            }
+            else
+            {
+                TElementType[] array = new TElementType[1];
+                array[0] = value.Value!;
+                result.Value = new Optional<EquatableArray<TElementType>>(new EquatableArray<TElementType>(array));
+            }
+
+            args.Result = TypeParserResult.Successful;
+            result.Success = true;
+            if (result.ReadModel)
+            {
+                result.Model = new FileModelListValue
+                {
+                    Context = PropertyResolutionContext.Modern,
+                    Elements = ImmutableArray.Create(
+                        new FileModelListElement
+                        {
+                            Value = subTypeValue!,
+                            Index = 0
+                        }
+                    ),
+                    CountProperty = null,
+                    Type = this,
+                    Value = CreateValue(result.Value),
+                    Result = TypeParserResult.Successful,
+                    ValueNode = subTypeValue!.ValueNode,
+                    IsIncluded = true,
+                    IsSingleValue = true,
+                    Location = SpecPropertyContext.Unspecified
+                };
+            }
+        }
+        else
+        {
+            if (!parseArgs.ShouldIgnoreFailureDiagnostic)
+            {
+                string valueStr = args.ValueNode switch
+                {
+                    IValueSourceNode v => v.Value,
+                    not null => args.ValueNode.ToString()!,
+                    _ => "null"
+                };
+                args.DiagnosticSink?.UNT2004_Generic(ref args, valueStr, _subType);
+            }
+
+            args.Result = TypeParserResult.Failed;
+        }
+    }
+
+    private void CheckCount(ref int ct, ref TypeParserArgs<EquatableArray<TElementType>> args)
+    {
+        if (ct < MinimumCount)
+        {
+            args.DiagnosticSink?.UNT1024_Less(ref args, args.ParentNode, MinimumCount.Value);
+        }
+
+        if (ct > MaximumCount)
+        {
+            args.DiagnosticSink?.UNT1024_More(ref args, args.ParentNode, MaximumCount.Value);
+            ct = MaximumCount.Value;
+        }
+    }
+
+    private void TryReadModernList(
+        ref TypeParserArgs<EquatableArray<TElementType>> args,
+        ref FileEvaluationContext ctx,
+        ref ReadResult result,
+        IListSourceNode listNode
+    )
+    {
+        int count = listNode.Count;
+        ObjectStackListContext context = new ObjectStackListContext(
+            PropertyResolutionContext.Modern, -1, count, this, ObjectStackListContext.ListContextType.List
+        );
+
+        DatObjectStack.Push(context);
+        try
+        {
+            CheckCount(ref count, ref args);
+
+            if (count == 0)
+            {
+                result.Value = new Optional<EquatableArray<TElementType>>(EquatableArray<TElementType>.Empty);
+                args.Result = TypeParserResult.Successful;
+                result.Success = true;
+                if (result.ReadModel)
+                {
+                    result.Model = new FileModelListValue
+                    {
+                        Context = PropertyResolutionContext.Modern,
+                        Elements = ImmutableArray<FileModelListElement>.Empty,
+                        Type = this,
+                        Value = CreateValue(result.Value),
+                        Result = TypeParserResult.Successful,
+                        IsIncluded = args.ValueNode is IValueSourceNode,
+                        ValueNode = args.ValueNode,
+                        Location = SpecPropertyContext.Unspecified
+                    };
+                }
+                return;
+            }
+
+            TElementType[] array = new TElementType[count];
+            ImmutableArray<FileModelListElement>.Builder? elements = null;
+            if (result.ReadModel)
+            {
+                elements = ImmutableArray.CreateBuilder<FileModelListElement>(count);
+                elements.Count = count;
+            }
+
+            int index = 0;
+
+            bool allFailed = true;
+            foreach (ISourceNode node in listNode.Children)
+            {
+                if (node is not IAnyValueSourceNode valueNode)
+                    continue;
+
+                context.Index = index;
+
+                args.CreateSubTypeParserArgs(out TypeParserArgs<TElementType> elementParseArgs, valueNode, listNode, _subType, LegacyExpansionFilter.Modern);
+
+                bool failed;
+                if (_subType.Parser.TryParseSemanticOptional(ref elementParseArgs, ref ctx, out Optional<TElementType> elementType, result.ReadModel, out FileModelValue? modelValue))
+                {
+                    if (result.ReadModel)
+                    {
+                        elements![index] = new FileModelListElement
+                        {
+                            Value = modelValue!,
+                            Index = index
+                        };
+                    }
+
+                    failed = !elementType.HasValue && typeof(TElementType).IsValueType;
+                    if (!failed)
+                    {
+                        array[index] = elementType.Value!;
+                        if (Options.RequireUniqueValues)
+                        {
+                            CheckUniqueValue(ref args, valueNode, array, index);
+                        }
+
+                        allFailed = false;
+                    }
+                }
+                else
+                {
+                    failed = true;
+                }
+
+                if (failed && !elementParseArgs.ShouldIgnoreFailureDiagnostic)
+                {
+                    elementParseArgs.DiagnosticSink?.UNT2004_Generic(ref elementParseArgs, valueNode.ToString()!, _subType);
+                }
+
+                ++index;
+            }
+
+            context.Index = -1;
+
+            args.Result = allFailed ? TypeParserResult.Failed : TypeParserResult.Successful;
+            result.Value = new Optional<EquatableArray<TElementType>>(new EquatableArray<TElementType>(array));
+            result.Success = !allFailed;
+            if (!result.ReadModel)
+                return;
+
+            result.Model = new FileModelListValue
+            {
+                Elements = elements!.MoveToImmutable(),
+                Context = PropertyResolutionContext.Modern,
+                Type = this,
+                Value = CreateValue(result.Value),
+                Result = args.Result,
+                ValueNode = listNode,
+                IsIncluded = true,
+                Location = SpecPropertyContext.Unspecified
+            };
+        }
+        finally
+        {
+            DatObjectStack.Pop();
+        }
+    }
+
+    private void TryReadLegacyList(
         int count,
         ref TypeParserArgs<EquatableArray<TElementType>> args,
         ref FileEvaluationContext ctx,
-        ref TVisitor visitor,
-        IDictionarySourceNode? defaultDictionary
-    ) where TVisitor : IContextualTypeParserVisitor<EquatableArray<TElementType>>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
+        ref ReadResult result,
+        IDictionarySourceNode? defaultDictionary,
+        IPropertySourceNode? countProperty
+    )
     {
-        ObjectStackListContext<TCountType, TElementType> context = new ObjectStackListContext<TCountType, TElementType>(
-            PropertyResolutionContext.Legacy, -1, count, this, ref args, ref ctx, ObjectStackListContext.ListContextType.List
-        )
+        ObjectStackListContext context = new ObjectStackListContext(
+            PropertyResolutionContext.Legacy, -1, count, this, ObjectStackListContext.ListContextType.List
+        );
+        DatObjectStack.Push(context);
+        try
         {
-            DefaultDictionary = defaultDictionary
+            string singularPropertyName = GetLegacySingularPropertyName(ref args, out int propertySpanOffset);
+
+            IDictionarySourceNode? dictionaryNode = GetLegacyRootDictionaryNode(ref args, ref ctx, defaultDictionary);
+
+            if (dictionaryNode == null)
+            {
+                args.DiagnosticSink?.UNT2004_MissingFile(ref args, (ISourceNode?)args.ValueNode ?? args.ParentNode);
+                args.Result = TypeParserResult.Failed;
+                return;
+            }
+
+            CheckCount(ref count, ref args);
+
+            if (count == 0)
+            {
+                result.Value = new Optional<EquatableArray<TElementType>>(EquatableArray<TElementType>.Empty);
+                args.Result = TypeParserResult.Successful;
+                result.Success = true;
+                if (result.ReadModel)
+                {
+                    result.Model = new FileModelListValue
+                    {
+                        Context = PropertyResolutionContext.Legacy,
+                        Elements = ImmutableArray<FileModelListElement>.Empty,
+                        Type = this,
+                        Value = CreateValue(result.Value),
+                        Result = TypeParserResult.Successful,
+                        IsIncluded = args.ValueNode is IValueSourceNode,
+                        ValueNode = args.ValueNode,
+                        Location = Options.ElementContext,
+                        CountProperty = countProperty
+                    };
+                }
+                return;
+            }
+
+            TElementType[] array = new TElementType[count];
+            ImmutableArray<FileModelListElement>.Builder? elements = null;
+            if (result.ReadModel)
+            {
+                elements = ImmutableArray.CreateBuilder<FileModelListElement>(count);
+                elements.Count = count;
+            }
+
+            bool allFailed = true;
+
+            for (int i = 0; i < count; ++i)
+            {
+                context.Index = i;
+                if (ParseLegacyElement(
+                        ref args, ref ctx, i, dictionaryNode, singularPropertyName, propertySpanOffset, elements, out Optional<TElementType> element, out IPropertySourceNode? node
+                    ))
+                {
+                    allFailed = false;
+                    if (Options.RequireUniqueValues)
+                    {
+                        CheckUniqueValue(ref args, node ?? args.ParentNode, array, i);
+                    }
+
+                    array[i] = element.Value!;
+                }
+                else
+                {
+                    array[i] = default!;
+                }
+            }
+
+            context.Index = -1;
+
+            if (!allFailed)
+            {
+                args.Result = TypeParserResult.Successful;
+                result.Success = true;
+            }
+
+            result.Value = new Optional<EquatableArray<TElementType>>(new EquatableArray<TElementType>(array));
+
+            if (!result.ReadModel)
+                return;
+
+            bool included = countProperty?.Value != null;
+            if (!included)
+            {
+                for (int i = 0; i < elements!.Count; ++i)
+                {
+                    if (!elements[i].Value.IsIncluded)
+                        continue;
+
+                    included = true;
+                    break;
+                }
+            }
+
+            result.Model = new FileModelListValue
+            {
+                Elements = elements!.MoveToImmutable(),
+                Type = this,
+                CountProperty = countProperty,
+                Context = PropertyResolutionContext.Legacy,
+                Value = CreateValue(result.Value),
+                IsIncluded = included,
+                Result = args.Result,
+                Location = Options.ElementContext,
+                ValueNode = null
+            };
+        }
+        finally
+        {
+            DatObjectStack.Pop();
+        }
+    }
+
+    private bool ParseLegacyElement(
+        ref TypeParserArgs<EquatableArray<TElementType>> args,
+        ref FileEvaluationContext ctx,
+        int index,
+        IDictionarySourceNode dictionaryNode,
+        string singularPropertyName,
+        int propertySpanOffset,
+        ImmutableArray<FileModelListElement>.Builder? elements,
+        out Optional<TElementType> element,
+        out IPropertySourceNode? node
+    )
+    {
+        IValueSourceNode? valueNode = args.ValueNode as IValueSourceNode;
+
+        string newKey = CreateLegacyKey(singularPropertyName, index, out int extraCharsLength);
+        bool needsDefault, wasIncluded = false;
+
+        if (!dictionaryNode.TryGetProperty(newKey, out IPropertySourceNode? property)
+            && _subType.TrimmingBehavior <= PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
+        {
+            node = null;
+
+            if (!Options.LegacyNoWarnOnMissingElement)
+                args.DiagnosticSink?.UNT1007(ref args, (ISourceNode?)valueNode ?? args.ParentNode, newKey);
+
+            needsDefault = true;
+            element = Optional<TElementType>.Null;
+        }
+        else
+        {
+            node = property;
+
+            wasIncluded = true;
+            TypeParserArgs<TElementType> elementParseArgs;
+            if (property != null)
+            {
+                args.ReferencedPropertySink?.AcceptReferencedProperty(new PropertyNodeSpan(property, propertySpanOffset));
+                args.CreateSubTypeParserArgs(out elementParseArgs, property.Value, property, _subType, LegacyExpansionFilter.Either);
+            }
+            else
+            {
+                args.CreateSubTypeParserArgs(out elementParseArgs, null, dictionaryNode, _subType, LegacyExpansionFilter.Legacy);
+                elementParseArgs.BaseKey = newKey;
+            }
+
+            // legacy list properties should be referenced
+            // elementParseArgs.ReferencedPropertySink = args.ReferencedPropertySink.ApplyOffset(extraCharsLength);
+            elementParseArgs.ReferencedPropertySink = args.ReferencedPropertySink;
+
+            if (_subType.Parser.TryParseSemanticOptional(ref elementParseArgs, ref ctx, out element, elements != null, out FileModelValue? modelValue))
+            {
+                elements?[index] = new FileModelListElement
+                {
+                    Value = modelValue!,
+                    Index = index
+                };
+
+                needsDefault = typeof(TElementType).IsValueType && !element.HasValue;
+            }
+            else
+            {
+                needsDefault = true;
+            }
+
+            if (needsDefault && !elementParseArgs.ShouldIgnoreFailureDiagnostic)
+            {
+                elementParseArgs.DiagnosticSink?.UNT2004_Generic(ref elementParseArgs, property?.Value == null ? "-" : property.Value.ToString()!, _subType);
+            }
+        }
+
+        if (!needsDefault)
+            return true;
+
+        IValue<TElementType>? defaultValue = wasIncluded
+            ? Options.LegacyIncludedDefaultElementTypeValue ?? Options.LegacyDefaultElementTypeValue
+            : Options.LegacyDefaultElementTypeValue;
+
+        element = Optional<TElementType>.Null;
+        bool success = defaultValue == null || !defaultValue.TryEvaluateValue(out element, ref ctx);
+
+        TypeParserResult r;
+        if (success)
+        {
+            r = ReferenceEquals(defaultValue, Options.LegacyIncludedDefaultElementTypeValue) ? TypeParserResult.UsedIncludedDefaultValue : TypeParserResult.UsedDefaultValue;
+        }
+        else
+        {
+            r = defaultValue == null ? wasIncluded ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable : TypeParserResult.UsedDefaultValueNoneAvailable : TypeParserResult.Failed;
+        }
+
+        elements?[index] = new FileModelListElement
+        {
+            Value = new FileModelNonSemanticValue
+            {
+                Type = _subType,
+                Value = _subType.CreateValue(element),
+                ValueNode = elements[index]?.Value.ValueNode,
+                Result = r,
+                IsIncluded = elements[index]?.Value.IsIncluded ?? false,
+                Location = ctx.PropertyContext
+            },
+            Index = index
         };
-        DatObjectStack.Push(context);
-        try
-        {
-            visitor.Accept(ref args, ref ctx, context);
-            return true;
-        }
-        finally
-        {
-            DatObjectStack.Pop();
-        }
+
+        return success;
     }
 
-    private static bool VisitWithContext<TVisitor>(
-        ObjectStackListContext<TCountType, TElementType> context,
-        ref TypeParserArgs<EquatableArray<TElementType>> args,
-        ref FileEvaluationContext ctx,
-        ref TVisitor visitor
-    ) where TVisitor : IContextualTypeParserVisitor<EquatableArray<TElementType>>
-#if NET9_0_OR_GREATER
-        , allows ref struct
+    private IDictionarySourceNode? GetLegacyRootDictionaryNode(ref TypeParserArgs<EquatableArray<TElementType>> args, ref FileEvaluationContext ctx, IDictionarySourceNode? defaultDictionary)
+    {
+        return Options.ElementContext switch
+        {
+            SpecPropertyContext.Localization or SpecPropertyContext.CrossReferenceLocalization
+                => args.ParentNode.File is IAssetSourceFile asset
+                    ? asset.GetDefaultLocalizationFile(ctx.Services)
+                    : defaultDictionary,
+
+            SpecPropertyContext.Property or SpecPropertyContext.CrossReferenceProperty
+                => args.ParentNode.File is ILocalizationSourceFile lcl
+                    ? lcl.Asset
+                    : defaultDictionary,
+
+            _ => defaultDictionary
+        };
+    }
+
+    private string GetLegacySingularPropertyName(ref TypeParserArgs<EquatableArray<TElementType>> args, out int propertySpanOffset)
+    {
+        string? singularPropertyName = Options.LegacySingularKey;
+
+        if (string.IsNullOrEmpty(singularPropertyName))
+        {
+            if (args.Property == null && args.ParentNode is IPropertySourceNode property)
+            {
+                singularPropertyName = property.Key;
+                propertySpanOffset = 0;
+            }
+            else
+            {
+                singularPropertyName = SourceNodeExtensions.CombineKeys(
+                    args.BaseKey,
+                    args.Property?.GetFirstKey(LegacyExpansionFilter.Legacy) ?? string.Empty
+                );
+                propertySpanOffset = args.GetBaseKeyOffset(singularPropertyName);
+            }
+
+            // trim 's' from end by default
+            if (singularPropertyName.Length > 1 && singularPropertyName[^1] is 's' or 'S')
+            {
+                singularPropertyName = singularPropertyName[..^1];
+            }
+        }
+        else
+        {
+            singularPropertyName = SourceNodeExtensions.CombineKeys(args.BaseKey, singularPropertyName);
+            propertySpanOffset = args.GetBaseKeyOffset(singularPropertyName);
+        }
+
+        return singularPropertyName;
+    }
+
+    private string CreateLegacyKey(string baseKey, int i, out int extraCharsLength)
+    {
+        if (string.IsNullOrEmpty(baseKey))
+        {
+            string str = i.ToString(CultureInfo.InvariantCulture);
+            extraCharsLength = str.Length;
+            return str;
+        }
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
+        int digitCt = StringHelper.CountDigits(i);
+        int l = baseKey.Length + digitCt;
+        CreateLegacyKeyState state;
+        state.BaseKey = baseKey;
+        state.Index = i;
+        if (Options.SkipUnderscoreInLegacyKey || (baseKey.Length > 0 && baseKey[^1] == '_'))
+        {
+            extraCharsLength = digitCt;
+            return string.Create(l, state, static (span, state) =>
+            {
+                state.BaseKey.AsSpan().CopyTo(span);
+                state.Index.TryFormat(span.Slice(state.BaseKey.Length), out _, provider: CultureInfo.InvariantCulture);
+            });
+        }
+
+        ++l;
+        extraCharsLength = digitCt + 1;
+        return string.Create(l, state, static (span, state) =>
+        {
+            state.BaseKey.AsSpan().CopyTo(span);
+            span[state.BaseKey.Length] = '_';
+            state.Index.TryFormat(span.Slice(state.BaseKey.Length + 1), out _, provider: CultureInfo.InvariantCulture);
+        });
+#else
+        string numStr = i.ToString(CultureInfo.InvariantCulture);
+        if (Options.SkipUnderscoreInLegacyKey)
+        {
+            extraCharsLength = numStr.Length;
+            return baseKey + numStr;
+        }
+
+        extraCharsLength = numStr.Length + 1;
+        return SourceNodeExtensions.CombineKeys(baseKey, numStr);
 #endif
-    {
-        DatObjectStack.Push(context);
-        try
-        {
-            visitor.Accept(ref args, ref ctx, context);
-            return true;
-        }
-        finally
-        {
-            DatObjectStack.Pop();
-        }
     }
 
-    public bool TryParse(
-        ref TypeParserArgs<EquatableArray<TElementType>> args,
-        ref FileEvaluationContext ctx,
-        out Optional<EquatableArray<TElementType>> value)
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
+    private struct CreateLegacyKeyState
     {
-        TryParseVisitor v = default;
-        VisitContext(ref args, ref ctx, ref v);
-        value = v.Value;
-        return v.Result;
+        public string BaseKey;
+        public int Index;
     }
+#endif
 
-    private struct TryParseVisitor : IContextualTypeParserVisitor<EquatableArray<TElementType>>
+    private static void CheckUniqueValue(ref TypeParserArgs<EquatableArray<TElementType>> args, ISourceNode node, TElementType?[] array, int index)
     {
-        public bool Result;
-        public Optional<EquatableArray<TElementType>> Value;
+        if (args.DiagnosticSink == null)
+            return;
 
-        public void Accept(
-            ref TypeParserArgs<EquatableArray<TElementType>> args,
-            ref FileEvaluationContext ctx,
-            ObjectStackContext? stackContext
-        )
+        TElementType? value = array[index];
+
+        EqualityVisitor<TElementType> visitor = default;
+        visitor.Value = value;
+        visitor.IsNull = value == null;
+
+        bool oldShouldIgnoreArgs = args.ShouldIgnoreFailureDiagnostic;
+        for (int i = 0; i < index; ++i)
         {
-            ObjectStackListContext<TCountType, TElementType> context = (ObjectStackListContext<TCountType, TElementType>)stackContext!;
-            Result = context.TryParse(out TElementType[]? array);
-            context.ApplyEvaluationContextChanges(ref ctx, ref args);
-            Value = array == null ? Optional<EquatableArray<TElementType>>.Null : new EquatableArray<TElementType>(array);
+            TElementType? other = array[i];
+
+            visitor.Accept(other);
+
+            if (!visitor.Success)
+                continue;
+
+            visitor.Success = false;
+
+            if (!visitor.IsEqual)
+                continue;
+
+            visitor.IsEqual = false;
+
+            args.DiagnosticSink?.UNT1027(
+                ref args,
+                node,
+                args.Property?.Key ?? args.BaseKey ?? (node as IPropertySourceNode)?.Key ?? args.ParentNode.ToString()!,
+                index,
+                i
+            );
         }
+
+        args.ShouldIgnoreFailureDiagnostic = oldShouldIgnoreArgs;
     }
 
     public override int GetHashCode()

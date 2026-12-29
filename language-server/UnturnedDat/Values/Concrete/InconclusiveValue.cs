@@ -55,13 +55,13 @@ internal sealed class InconclusiveValue<TValue> : IInconclusiveValue, IValue<TVa
         return true;
     }
 
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
     {
         visitor.Accept(Type, Optional<TValue>.Null);
         return true;
     }
 
-    bool IValue.VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    bool IValue.VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         visitor.Accept(Type, Optional<TValue>.Null);
         return true;

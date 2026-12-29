@@ -595,8 +595,6 @@ public class DatProperty : IDatSpecificationObject
             return true;
         }
 
-        LegacyExpansionFilter keyFilter = LegacyExpansionFilter.Either;
-        bool hasKeyFilter = false;
         for (int i = 0; i < Keys.Length; i++)
         {
             DatPropertyKey key = Keys[i];
@@ -605,19 +603,7 @@ public class DatProperty : IDatSpecificationObject
                 continue;
             }
 
-            if (!hasKeyFilter)
-            {
-                keyFilter = ctx.GetKeyFilter();
-                hasKeyFilter = true;
-            }
-
-            if (!SourceNodeExtensions.FilterMatches(key.Filter, keyFilter))
-            {
-                continue;
-            }
-
-            if (key.Condition != null && (!key.Condition.TryEvaluateValue(out Optional<bool> conditionValue, ref ctx) ||
-                                          !conditionValue.Value))
+            if (!key.IsValidCandidate(ref ctx))
             {
                 continue;
             }
@@ -680,6 +666,17 @@ public class DatPropertyKey
 
     /// <inheritdoc />
     public override string ToString() => Key;
+
+    /// <summary>
+    /// Determines whether or not this key's conditions are met.
+    /// </summary>
+    public bool IsValidCandidate(ref FileEvaluationContext ctx)
+    {
+        if (!ctx.MatchesKeyFilter(Filter))
+            return false;
+
+        return Condition == null || (Condition.TryEvaluateValue(out Optional<bool> v, ref ctx) && v.Value);
+    }
 }
 
 /// <summary>

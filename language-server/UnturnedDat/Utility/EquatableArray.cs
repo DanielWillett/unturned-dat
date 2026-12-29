@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -53,7 +54,7 @@ public readonly struct EquatableArray<T> : IEquatableArray<EquatableArray<T>> wh
     /// <inheritdoc />
     public void Visit<TVisitor>(ref TVisitor visitor)
         where TVisitor : IEquatableArrayVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -88,6 +89,12 @@ public readonly struct EquatableArray<T> : IEquatableArray<EquatableArray<T>> wh
 
         return hash;
     }
+
+    /// <inheritdoc />
+    public override string ToString()
+    {
+        return Array == null ? string.Empty : $"[ n = {Array.Length} ]";
+    }
 }
 
 /// <summary>
@@ -108,7 +115,7 @@ public interface IEquatableArray<TSelf> : IEquatable<TSelf>
     /// </summary>
     void Visit<TVisitor>(ref TVisitor visitor)
         where TVisitor : IEquatableArrayVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;

@@ -35,7 +35,7 @@ public interface IExpressionFunction
     bool Evaluate<TOut, TVisitor>(ref TVisitor visitor)
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -47,7 +47,7 @@ public interface IExpressionFunction
         where TIn : IEquatable<TIn>
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -60,7 +60,7 @@ public interface IExpressionFunction
         where TIn2 : IEquatable<TIn2>
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -74,7 +74,7 @@ public interface IExpressionFunction
         where TIn3 : IEquatable<TIn3>
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;
@@ -113,7 +113,7 @@ public abstract class ExpressionFunction : IExpressionFunction
     public virtual bool Evaluate<TOut, TVisitor>(ref TVisitor visitor)
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -124,7 +124,7 @@ public abstract class ExpressionFunction : IExpressionFunction
         where TIn : IEquatable<TIn>
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -136,7 +136,7 @@ public abstract class ExpressionFunction : IExpressionFunction
         where TIn2 : IEquatable<TIn2>
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -149,7 +149,7 @@ public abstract class ExpressionFunction : IExpressionFunction
         where TIn3 : IEquatable<TIn3>
         where TOut : IEquatable<TOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

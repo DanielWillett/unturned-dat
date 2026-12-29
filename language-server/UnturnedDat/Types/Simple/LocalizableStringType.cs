@@ -1,10 +1,10 @@
 ﻿using System;
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Utility;
@@ -138,7 +138,7 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
 
                 if (args.ReferencedPropertySink != null)
                 {
-                    args.ReferencedPropertySink.AcceptReferencedProperty(propertyNode);
+                    args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(propertyNode));
                     if (args.ValueNode is { Parent: IPropertySourceNode parentProperty })
                         args.ReferencedPropertySink.AcceptDereferencedProperty(parentProperty);
                 }
@@ -361,14 +361,13 @@ public sealed class LocalizableStringType : BaseType<string, LocalizableStringTy
     }
 
 
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<string> value,
         IType<string> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
-        return TypeParsers.String.TryReadValueFromJson(in json, out value, valueType, ref dataRefContext);
+        return TypeParsers.String.TryReadValueFromJson(in json, out value, valueType, readContext, ref dataRefContext);
     }
 
     public void WriteValueToJson(Utf8JsonWriter writer, string value, IType<string> valueType, JsonSerializerOptions options)

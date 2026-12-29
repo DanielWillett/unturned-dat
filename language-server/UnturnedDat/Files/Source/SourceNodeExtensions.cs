@@ -78,10 +78,7 @@ public static class SourceNodeExtensions
             {
                 foreach (DatPropertyKey key in property.Keys)
                 {
-                    if (!FilterMatches(key.Filter, filter))
-                        continue;
-
-                    if (key.Condition != null && !key.Condition.TryEvaluateValue(out Optional<bool> passesCondition, ref ctx) && !passesCondition.GetValueOrDefault(false))
+                    if (!key.IsValidCandidate(ref ctx))
                         continue;
 
                     if (node.TryGetProperty(CombineKeys(baseKey, key.Key), out propertyNode))
@@ -94,7 +91,7 @@ public static class SourceNodeExtensions
         }
 
         /// <summary>
-        /// Gets a property of this asset from the root level of the asset data. This properly handles 'Metadata' properties.
+        /// Gets a property of this asset from the root level of the asset data. This properly handles 'Metadata' properties. Updates the <see cref="FileEvaluationContext.RootPosition"/> property as needed.
         /// </summary>
         /// <remarks>Also will look for localization properties in the corresponding localization files, and vice versa with asset properties.</remarks>
         public bool TryResolveProperty(DatProperty property, ref FileEvaluationContext ctx, [NotNullWhen(true)] out IPropertySourceNode? propertyNode, LegacyExpansionFilter context = LegacyExpansionFilter.Either)
@@ -103,10 +100,14 @@ public static class SourceNodeExtensions
                 node = local.Asset;
 
             if (node is not IAssetSourceFile asset)
+            {
+                ctx.RootPosition = AssetDatPropertyPosition.Root;
                 return node.TryGetProperty(property, ref ctx, out propertyNode, context);
+            }
 
             if (property.Context == SpecPropertyContext.Localization)
             {
+                ctx.RootPosition = AssetDatPropertyPosition.Root;
                 foreach (ILocalizationSourceFile localFile in asset.Localization)
                 {
                     if (localFile.TryResolveProperty(property, ref ctx, out propertyNode, context))
@@ -122,35 +123,64 @@ public static class SourceNodeExtensions
             switch (property.AssetPosition)
             {
                 default:
-                    return (assetData ?? asset).TryGetProperty(property, ref ctx, out propertyNode, context);
-
-                case AssetDatPropertyPositionExpectation.MetadataOnlyIfExistsOtherwiseRoot:
-                    return (metadata ?? asset).TryGetProperty(property, ref ctx, out propertyNode, context);
-                
-                case AssetDatPropertyPositionExpectation.MetadataOnlyIfExistsOtherwiseAssetData:
-                    return (metadata ?? (assetData ?? asset)).TryGetProperty(property, ref ctx, out propertyNode, context);
-
-                case AssetDatPropertyPositionExpectation.MetadataOrAssetData:
-                    if (metadata != null && metadata.TryGetProperty(property, ref ctx, out propertyNode, context))
+                    if (assetData != null)
                     {
-                        return true;
+                        ctx.RootPosition = AssetDatPropertyPosition.Asset;
+                        return assetData.TryGetProperty(property, ref ctx, out propertyNode, context);
                     }
 
-                    return (assetData ?? asset).TryGetProperty(property, ref ctx, out propertyNode, context);
+                    ctx.RootPosition = AssetDatPropertyPosition.Root;
+                    return asset.TryGetProperty(property, ref ctx, out propertyNode, context);
+
+                case AssetDatPropertyPositionExpectation.MetadataOnlyIfExistsOtherwiseRoot:
+                    if (metadata != null)
+                    {
+                        ctx.RootPosition = AssetDatPropertyPosition.Metadata;
+                        return metadata.TryGetProperty(property, ref ctx, out propertyNode, context);
+                    }
+
+                    ctx.RootPosition = AssetDatPropertyPosition.Root;
+                    return asset.TryGetProperty(property, ref ctx, out propertyNode, context);
                 
+                case AssetDatPropertyPositionExpectation.MetadataOnlyIfExistsOtherwiseAssetData:
+                    if (metadata != null)
+                    {
+                        ctx.RootPosition = AssetDatPropertyPosition.Metadata;
+                        return metadata.TryGetProperty(property, ref ctx, out propertyNode, context);
+                    }
+
+                    goto default;
+
+                case AssetDatPropertyPositionExpectation.MetadataOrAssetData:
+                    if (metadata != null)
+                    {
+                        ctx.RootPosition = AssetDatPropertyPosition.Metadata;
+                        if (metadata.TryGetProperty(property, ref ctx, out propertyNode, context))
+                            return true;
+                    }
+
+                    goto default;
+
                 case AssetDatPropertyPositionExpectation.Root:
+                    ctx.RootPosition = AssetDatPropertyPosition.Root;
                     return asset.TryGetProperty(property, ref ctx, out propertyNode, context);
 
                 case AssetDatPropertyPositionExpectation.Asset:
                     if (assetData != null)
+                    {
+                        ctx.RootPosition = AssetDatPropertyPosition.Asset;
                         return assetData.TryGetProperty(property, ref ctx, out propertyNode, context);
+                    }
 
                     propertyNode = null;
                     return false;
 
                 case AssetDatPropertyPositionExpectation.Metadata:
                     if (metadata != null)
+                    {
+                        ctx.RootPosition = AssetDatPropertyPosition.Metadata;
                         return metadata.TryGetProperty(property, ref ctx, out propertyNode, context);
+                    }
 
                     propertyNode = null;
                     return false;

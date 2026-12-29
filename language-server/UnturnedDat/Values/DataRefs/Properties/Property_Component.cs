@@ -224,7 +224,7 @@ public readonly struct ComponentProperty : IConfigurableDataRefProperty, IEquata
     /// <returns>Whether or not the visitor was invoked.</returns>
     public unsafe bool GetValue<TVisitor>(DatBundleAsset bundleAsset, ref FileEvaluationContext ctx, ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -288,7 +288,7 @@ public readonly struct ComponentProperty : IConfigurableDataRefProperty, IEquata
 
     private unsafe struct ValueVisitor<TVisitor> : IGenericVisitor
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -310,7 +310,7 @@ public readonly struct ComponentProperty : IConfigurableDataRefProperty, IEquata
 
     private bool VisitFallback<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

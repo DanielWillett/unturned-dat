@@ -28,7 +28,7 @@ public interface IInclusionExclusionCondition
     /// <returns>Whether or not the visitor was invoked. If there is not a value for this condition it will not be invoked and <see langword="false"/> will be returned.</returns>
     bool VisitValue<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;

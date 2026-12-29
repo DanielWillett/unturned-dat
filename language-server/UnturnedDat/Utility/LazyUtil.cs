@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading;
 
 namespace UnturnedDat.Data.Utility;
 
@@ -13,7 +12,7 @@ internal static class LazyUtil
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_0_OR_GREATER
         Lazy<T> lazy = new Lazy<T>(value);
 #else
-        Lazy<T> lazy = new Lazy<T>(() => value, LazyThreadSafetyMode.None);
+        Lazy<T> lazy = new Lazy<T>(() => value, System.Threading.LazyThreadSafetyMode.None);
         // instantiate it now to avoid thread-safety issues but also prevent needing a lock later
         _ = lazy.Value;
 #endif

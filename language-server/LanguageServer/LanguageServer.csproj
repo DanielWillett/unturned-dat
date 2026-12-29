@@ -14,6 +14,8 @@
 
     <AssemblyName>DanielWillett.UnturnedDat.LanguageServer</AssemblyName>
     <!--<TreatWarningsAsErrors>True</TreatWarningsAsErrors>-->
+
+    <DefineConstants>$(DefineConstants);LSP_INTERNAL</DefineConstants>
   </PropertyGroup>
 
   <PropertyGroup Condition="exists($(StrongNameKeyPath))">
@@ -50,6 +52,13 @@
   <ItemGroup>
 
     <Content Include="../IconHandler/x64/$(Configuration)/Build/**" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+
+    <Compile Include="../UnturnedDat/Utility/FileHelper.cs" Link="Utility/FileHelper.cs"/>
+    <Compile Include="../UnturnedDat/Utility/LightweightBitArray.cs" Link="Utility/LightweightBitArray.cs"/>
 
   </ItemGroup>
 

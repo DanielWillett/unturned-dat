@@ -4,6 +4,9 @@ using System.Runtime.InteropServices;
 
 namespace UnturnedDat.Data.Utility;
 
+#if LSP_INTERNAL
+[Microsoft.CodeAnalysis.Embedded]
+#endif
 internal static class FileHelper
 {
     // wtf microsoft

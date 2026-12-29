@@ -105,7 +105,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     /// <summary>
     /// Attempts to read an untyped switch value from a JSON array.
     /// </summary>
-    public static unsafe bool TryRead<TDataRefReadContext>(
+    public static bool TryRead<TDataRefReadContext>(
         in JsonElement element,
         IPropertyType type,
         IParsingServices services,
@@ -121,13 +121,12 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
             v.Created = null;
             v.Services = services;
             v.Owner = owner;
-            fixed (JsonElement* elementPtr = &element)
-            fixed (TDataRefReadContext* contextPtr = &dataRefContext)
-            {
-                v.Element = elementPtr;
-                v.DataRefReadContext = contextPtr;
-                actualType.Visit(ref v);
-            }
+            v.Element = element;
+            v.DataRefReadContext = dataRefContext;
+
+            actualType.Visit(ref v);
+
+            dataRefContext = v.DataRefReadContext;
 
             if (v.Visited)
             {
@@ -179,19 +178,19 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
         return true;
     }
 
-    private unsafe struct CreateTypedSwitchValueVisitor<TDataRefReadContext> : ITypeVisitor
+    private struct CreateTypedSwitchValueVisitor<TDataRefReadContext> : ITypeVisitor
         where TDataRefReadContext : IDataRefReadContext?
     {
         public SwitchValue? Created;
         public bool Visited;
-        public JsonElement* Element;
-        public TDataRefReadContext* DataRefReadContext;
+        public JsonElement Element;
+        public TDataRefReadContext DataRefReadContext;
         public IParsingServices Services;
         public IDatSpecificationObject Owner;
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
         {
             Visited = true;
-            if (TryRead(in Unsafe.AsRef<JsonElement>(Element), type, Services, Owner, out SwitchValue<TValue>? value, ref Unsafe.AsRef<TDataRefReadContext>(DataRefReadContext)))
+            if (TryRead(in Element, type, Services, Owner, out SwitchValue<TValue>? value, ref DataRefReadContext))
             {
                 Created = value;
             }
@@ -670,9 +669,9 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
 
 
     /// <inheritdoc />
-    public bool VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    public bool VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -690,7 +689,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
             if (!doesPassConditions)
                 continue;
 
-            c.Value.VisitConcreteValue(ref visitor);
+            c.Value.VisitConcreteValueUnsafe(ref visitor);
             return true;
         }
 
@@ -698,9 +697,9 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -718,7 +717,7 @@ public class SwitchValue : IValue, IEquatable<SwitchValue?>
             if (!doesPassConditions)
                 continue;
 
-            c.Value.VisitValue(ref visitor, ref ctx);
+            c.Value.VisitValueUnsafe(ref visitor, ref ctx);
             return true;
         }
 

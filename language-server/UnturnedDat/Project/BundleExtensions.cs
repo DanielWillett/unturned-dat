@@ -57,13 +57,7 @@ public static class BundleExtensions
 
             foreach (DatPropertyKey key in keys)
             {
-                LegacyExpansionFilter filter = ctx.GetKeyFilter();
-                if (!SourceNodeExtensions.FilterMatches(key.Filter, filter))
-                {
-                    continue;
-                }
-
-                if (key.Condition != null && !(key.Condition.TryEvaluateValue(out Optional<bool> b, ref ctx) && b.Value))
+                if (!key.IsValidCandidate(ref ctx))
                 {
                     continue;
                 }

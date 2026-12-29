@@ -1,12 +1,16 @@
 ﻿using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Threading;
+using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -17,7 +21,7 @@ namespace UnturnedDat.Data.Spec;
 /// <summary>
 /// A type referenced by a file type.
 /// </summary>
-public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, IContextualTypeParser<DatObjectValue>, IDatTypeWithStringParseableType<DatObjectValue>, IDisposable
+public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ISemanticTypeParser<DatObjectValue>, IDatTypeWithStringParseableType<DatObjectValue>, IDisposable
 {
     internal readonly IParsingServices Services;
     internal bool StringParserNoFallback;
@@ -142,130 +146,262 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
     /// <inheritdoc />
     public bool TryParse(ref TypeParserArgs<DatObjectValue> args, ref FileEvaluationContext ctx, out Optional<DatObjectValue> value)
     {
-        TryParseVisitor v = default;
-        VisitContext(ref args, ref ctx, ref v);
-        value = v.Value;
-        return v.Result;
-    }
-
-    private struct TryParseVisitor : IContextualTypeParserVisitor<DatObjectValue>
-    {
-        public Optional<DatObjectValue> Value;
-        public bool Result;
-        public void Accept(ref TypeParserArgs<DatObjectValue> args, ref FileEvaluationContext ctx, ObjectStackContext? stackContext)
-        {
-            ObjectStackObjectContext context = (ObjectStackObjectContext)stackContext!;
-            Result = context.TryParse(out DatObjectValue? parsedObject);
-            context.ApplyEvaluationContextChanges(ref ctx, ref args);
-            Value = Result ? new Optional<DatObjectValue>(parsedObject) : Optional<DatObjectValue>.Null;
-        }
+        ReadResult result = default;
+        CreateModelOrGetValue(ref args, ref ctx, ref result);
+        value = result.Value;
+        return result.Success;
     }
 
     /// <inheritdoc />
-    public bool VisitContext<TVisitor>(ref TypeParserArgs<DatObjectValue> args, ref FileEvaluationContext ctx, ref TVisitor visitor)
-        where TVisitor : IContextualTypeParserVisitor<DatObjectValue>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
+    public FileModelValue TryParseSemantic(ref TypeParserArgs<DatObjectValue> args, ref FileEvaluationContext ctx, out Optional<DatObjectValue> value)
+    {
+        ReadResult r = default;
+        r.ReadModel = true;
+        CreateModelOrGetValue(ref args, ref ctx, ref r);
+        value = r.Value;
+        return r.Model ?? new FileModelObjectValue
+        {
+            Context = args.KeyFilter == LegacyExpansionFilter.Legacy ? PropertyResolutionContext.Legacy : PropertyResolutionContext.Modern,
+            Type = this,
+            Properties = ImmutableArray<FileModelProperty?>.Empty,
+            IsIncluded = false,
+            ValueNode = null,
+            Location = SpecPropertyContext.Unspecified,
+            Result = TypeParserResult.Failed,
+            Value = null
+        };
+    }
+
+    internal struct ReadResult
+    {
+        public FileModelValue? Model;
+        public Optional<DatObjectValue> Value;
+        public bool Success;
+        public bool ReadModel;
+    }
+
+    private void GetFailedValue(ref TypeParserArgs<DatObjectValue> args, ref ReadResult result)
+    {
+        if (!result.ReadModel)
+            return;
+
+        result.Model = new FileModelObjectValue
+        {
+            Value = null,
+            Result = args.Result == TypeParserResult.Successful ? TypeParserResult.Failed : args.Result,
+            Context = PropertyResolutionContext.Modern,
+            Properties = ImmutableArray<FileModelProperty?>.Empty,
+            Type = this,
+            ValueNode = null,
+            IsIncluded = false,
+            Location = args.Property?.Context ?? SpecPropertyContext.Unspecified
+        };
+    }
+
+    private void CreateModelOrGetValue(ref TypeParserArgs<DatObjectValue> args, ref FileEvaluationContext ctx, ref ReadResult result)
     {
         ObjectStackObjectContext context;
         switch (args.ValueNode)
         {
             default:
                 if (args.KeyFilter != LegacyExpansionFilter.Modern)
-                    return TryVisitLegacyObjectContext(ref args, ref ctx, ref visitor);
+                {
+                    ReadLegacyObject(ref args, ref ctx, ref result);
+                    return;
+                }
 
                 if (args.MissingValueBehavior != TypeParserMissingValueBehavior.FallbackToDefaultValue)
                 {
-                    context = new ObjectStackObjectContext(
-                        PropertyResolutionContext.Modern, this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.NoValueGiven
-                    );
+                    args.DiagnosticSink?.UNT2004_NoDictionary(ref args, args.ParentNode);
+
                 }
                 else
                 {
                     context = new ObjectStackObjectContext(
                         PropertyResolutionContext.Modern, this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.DefaultValue
                     );
+                    DatObjectStack.Push(context);
+
+                    Optional<DatObjectValue> objValue;
+
+                    try
+                    {
+                        if (args.Property == null
+                            || !args.Property.TryEvaluateDefaultValue(args.ParentNode is IPropertySourceNode, ref ctx, out objValue, out args.Result)
+                            || !objValue.HasValue)
+                        {
+                            return;
+                        }
+                    }
+                    finally
+                    {
+                        DatObjectStack.Pop();
+                    }
+
+                    result.Value = objValue;
+                    result.Success = true;
+
+                    if (result.ReadModel)
+                    {
+                        result.Model = new FileModelNonSemanticValue
+                        {
+                            Value = objValue.Value,
+                            Result = args.Result,
+                            Type = this,
+                            ValueNode = null,
+                            IsIncluded = false,
+                            Location = args.Property?.Context ?? SpecPropertyContext.Unspecified
+                        };
+                    }
                 }
+                return;
 
-                return VisitWithContext(context, ref args, ref ctx, ref visitor);
-
-
-            case IValueSourceNode:
-                if (StringParser != null)
+            case IValueSourceNode valueNode:
+                ITypeConverter<DatObjectValue>? stringParser = StringParser;
+                if (stringParser != null)
                 {
+                    string value = valueNode.Value;
                     context = new ObjectStackObjectContext(
                         args.KeyFilter == LegacyExpansionFilter.Legacy ? PropertyResolutionContext.Legacy : PropertyResolutionContext.Modern,
                         this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.StringParsableValue
                     );
-
-                    TypeParserResult oldResult = args.Result;
-                    args.Result = (TypeParserResult)(-1);
-                    bool s = VisitWithContext(context, ref args, ref ctx, ref visitor);
-                    if (args.Result != (TypeParserResult)(-1))
+                    DatObjectStack.Push(context);
+                    try
                     {
-                        return s;
-                    }
+                        args.CreateTypeConverterParseArgs(out TypeConverterParseArgs<DatObjectValue> parseArgs, value);
+                        if (!stringParser.TryParse(value, ref parseArgs, out DatObjectValue? stringParsedValue))
+                        {
+                            if (args.KeyFilter == LegacyExpansionFilter.Modern)
+                            {
+                                args.Result = TypeParserResult.Failed;
+                                args.DiagnosticSink?.UNT2004_ValueInsteadOfDictionary(ref args, valueNode, this);
+                                return;
+                            }
 
-                    args.Result = oldResult;
+                            if (args.KeyFilter == LegacyExpansionFilter.Modern)
+                            {
+                                args.Result = TypeParserResult.Failed;
+                                if (!args.ShouldIgnoreFailureDiagnostic)
+                                    args.DiagnosticSink?.UNT2004_Generic(ref args, valueNode.Value, this);
+                                return;
+                            }
+                        }
+                        else
+                        {
+                            result.Value = stringParsedValue;
+                            if (result.ReadModel)
+                            {
+                                result.Model = new FileModelNonSemanticValue
+                                {
+                                    ValueNode = valueNode,
+                                    IsIncluded = true,
+                                    Type = this,
+                                    Location = SpecPropertyContext.Unspecified,
+                                    Result = TypeParserResult.Successful,
+                                    Value = stringParsedValue
+                                };
+                            }
+
+                            args.Result = TypeParserResult.Successful;
+                            result.Success = true;
+                            return;
+                        }
+                    }
+                    finally
+                    {
+                        DatObjectStack.Pop();
+                    }
                 }
 
-                if (StringDefaultValue != null)
+                IValue<DatObjectValue>? stringDefValue = StringDefaultValue;
+                if (stringDefValue != null)
                 {
+                    context = new ObjectStackObjectContext(
+                        args.KeyFilter == LegacyExpansionFilter.Legacy ? PropertyResolutionContext.Legacy : PropertyResolutionContext.Modern,
+                        this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.StringDefaultValue
+                    );
+                    DatObjectStack.Push(context);
                     ValueParseInfo.Value = args;
                     try
                     {
-                        context = new ObjectStackObjectContext(
-                            args.KeyFilter == LegacyExpansionFilter.Legacy ? PropertyResolutionContext.Legacy : PropertyResolutionContext.Modern,
-                            this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.StringDefaultValue
-                        );
-                        return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                        if (!stringDefValue.TryEvaluateValue(out Optional<DatObjectValue> objValue, ref ctx) || !objValue.HasValue)
+                        {
+                            args.DiagnosticSink?.UNT2004_Generic(ref args, valueNode.Value, this);
+                            goto default;
+                        }
+
+                        DatObjectValue? parsedObject = objValue.Value.TryCreateConcreteValue(ref ctx, out DatObjectValue? concreteVal) ? concreteVal : objValue.Value;
+
+                        args.Result = TypeParserResult.Successful;
+                        result.Value = parsedObject;
+                        result.Success = true;
+                        if (result.ReadModel)
+                        {
+                            result.Model = new FileModelNonSemanticValue
+                            {
+                                ValueNode = valueNode,
+                                IsIncluded = true,
+                                Type = this,
+                                Location = SpecPropertyContext.Unspecified,
+                                Result = TypeParserResult.Successful,
+                                Value = parsedObject
+                            };
+                        }
                     }
                     finally
                     {
                         ValueParseInfo.Value = default;
+                        DatObjectStack.Pop();
                     }
+                    return;
                 }
 
                 if (args.KeyFilter == LegacyExpansionFilter.Modern)
                 {
-                    context = new ObjectStackObjectContext(
-                        PropertyResolutionContext.Modern, this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.UnexpectedValueNode
-                    );
-                    return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                    args.DiagnosticSink?.UNT2004_ValueInsteadOfDictionary(ref args, valueNode, this);
+                    GetFailedValue(ref args, ref result);
+                }
+                else
+                {
+                    ReadLegacyObject(ref args, ref ctx, ref result);
                 }
 
-                return TryVisitLegacyObjectContext(ref args, ref ctx, ref visitor);
+                return;
 
-            case IListSourceNode:
-                context = new ObjectStackObjectContext(
-                    args.KeyFilter == LegacyExpansionFilter.Legacy ? PropertyResolutionContext.Legacy : PropertyResolutionContext.Modern,
-                    this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.UnexpectedListNode
-                );
-                return VisitWithContext(context, ref args, ref ctx, ref visitor);
+            case IListSourceNode listNode:
+                if (args.KeyFilter != LegacyExpansionFilter.Legacy)
+                    args.DiagnosticSink?.UNT2004_ListInsteadOfDictionary(ref args, listNode, this);
+                else
+                    args.DiagnosticSink?.UNT2004_Generic(ref args, $"[ n = {listNode.Count} ]", this);
+
+                GetFailedValue(ref args, ref result);
+                return;
 
             case IDictionarySourceNode dictNode:
                 if (args.KeyFilter != LegacyExpansionFilter.Legacy)
                 {
-                    return TryVisitModernObjectContext(ref args, ref ctx, dictNode, ref visitor);
+                    ReadModernObject(ref args, ref ctx, dictNode, ref result);
+                }
+                else if (Properties.Any(x => x.Key.Length == 0 || x.Keys.Any(k => k.Key.Length == 0 && k.Filter != LegacyExpansionFilter.Modern)))
+                {
+                    ReadLegacyObject(ref args, ref ctx, ref result);
+                }
+                else
+                {
+                    args.DiagnosticSink?.UNT2004_LegacyFormatExpected(ref args, dictNode);
+                    GetFailedValue(ref args, ref result);
                 }
 
-                context = new ObjectStackObjectContext(
-                    PropertyResolutionContext.Legacy, this, ref ctx, ref args, ObjectStackObjectContext.ObjectContextType.UnexpectedDictionaryNode
-                );
-                return VisitWithContext(context, ref args, ref ctx, ref visitor);
+                break;
         }
     }
 
-    private bool TryVisitModernObjectContext<TVisitor>(
+    private void ReadModernObject(
         ref TypeParserArgs<DatObjectValue> args,
         ref FileEvaluationContext ctx,
         IDictionarySourceNode dictionary,
-        ref TVisitor visitor
-    ) where TVisitor : IContextualTypeParserVisitor<DatObjectValue>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
+        ref ReadResult result
+    )
     {
         FileEvaluationContext context;
         switch (dictionary.Parent)
@@ -292,43 +428,130 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
                 break;
         }
 
-        DatCustomType type = ResolveSubType(ref context);
-
-        ObjectStackObjectContext objectContext = new ObjectStackObjectContext(
-            PropertyResolutionContext.Modern,
-            type,
-            ref context,
-            ref args,
-            ObjectStackObjectContext.ObjectContextType.Object
-        );
-
-        return VisitWithContext(objectContext, ref args, ref context, ref visitor);
+        ReadObjectIntl(ref args, ref context, ref result, PropertyResolutionContext.Modern);
     }
 
-    private bool TryVisitLegacyObjectContext<TVisitor>(
+    private void ReadLegacyObject(
         ref TypeParserArgs<DatObjectValue> args,
         ref FileEvaluationContext ctx,
-        ref TVisitor visitor
-    ) where TVisitor : IContextualTypeParserVisitor<DatObjectValue>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
+        ref ReadResult result)
     {
-        if (!args.TryGetBaseKey(out string? baseKey))
+        string? baseKey = args.BaseKey;
+
+        FileModelValue? modelValue = null;
+
+        if (baseKey == null)
         {
-            return false;
+            if (args.ParentNode is IPropertySourceNode propertyNode)
+            {
+                baseKey = propertyNode.Key;
+            }
+            else if (args.Property == null)
+            {
+                return;
+            }
+            else
+            {
+                ImmutableArray<DatPropertyKey> keys = args.Property.Keys;
+                if (keys.IsDefaultOrEmpty)
+                {
+                    baseKey = args.Property.Key;
+                }
+                else
+                {
+                    bool didReset = false;
+                    IDiagnosticSink? diagSink = args.DiagnosticSink;
+                    IReferencedPropertySink? propSink = args.ReferencedPropertySink;
+                    TypeParserMissingValueBehavior behavior = args.MissingValueBehavior;
+                    try
+                    {
+                        foreach (DatPropertyKey key in keys)
+                        {
+                            if (!key.IsValidCandidate(ref ctx))
+                                continue;
+
+                            if (baseKey == null)
+                            {
+                                baseKey = key.Key;
+                                continue;
+                            }
+
+                            args.DiagnosticSink = null;
+                            args.ReferencedPropertySink = null;
+                            args.MissingValueBehavior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided;
+                            didReset = true;
+                            ReadResult r = default;
+                            r.ReadModel = false;
+                            ReadObjectIntl(ref args, ref ctx, ref r, PropertyResolutionContext.Legacy, key.Key);
+                            if (!r.Success)
+                                continue;
+
+                            if (diagSink == null && propSink == null)
+                            {
+                                result = r;
+                                return;
+                            }
+
+                            modelValue = r.Model;
+                            baseKey = key.Key;
+                            break;
+                        }
+                    }
+                    finally
+                    {
+                        if (didReset)
+                        {
+                            args.DiagnosticSink = diagSink;
+                            args.ReferencedPropertySink = propSink;
+                            args.MissingValueBehavior = behavior;
+                        }
+                    }
+                }
+            }
         }
 
+        if (modelValue != null)
+        {
+            result.ReadModel = false;
+        }
+
+        ReadObjectIntl(ref args, ref ctx, ref result, PropertyResolutionContext.Legacy, baseKey);
+
+        if (modelValue != null)
+        {
+            result.ReadModel = true;
+            result.Model = modelValue;
+        }
+    }
+
+    private void ReadObjectIntl(
+        ref TypeParserArgs<DatObjectValue> args,
+        ref FileEvaluationContext ctx,
+        ref ReadResult result,
+        PropertyResolutionContext context,
+        string? baseKey = null
+    )
+    {
         DatCustomType type = ResolveSubType(ref ctx, baseKey);
 
         ObjectStackObjectContext objectContext = new ObjectStackObjectContext(
-            PropertyResolutionContext.Legacy,
+            context,
             type,
             ref ctx,
             ref args,
             ObjectStackObjectContext.ObjectContextType.Object
         );
-        return VisitWithContext(objectContext, ref args, ref ctx, ref visitor);
+
+        DatObjectStack.Push(objectContext);
+        try
+        {
+            objectContext.ParseObjectIntl(ref result);
+            objectContext.ApplyEvaluationContextChanges(ref ctx, ref args);
+        }
+        finally
+        {
+            DatObjectStack.Pop();
+        }
     }
 
     // check for subtype switch used in rewards and conditions
@@ -363,28 +586,6 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
         return type as DatCustomType ?? this;
     }
 
-    private static bool VisitWithContext<TVisitor>(
-        ObjectStackObjectContext context,
-        ref TypeParserArgs<DatObjectValue> args,
-        ref FileEvaluationContext ctx,
-        ref TVisitor visitor
-    ) where TVisitor : IContextualTypeParserVisitor<DatObjectValue>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
-    {
-        DatObjectStack.Push(context);
-        try
-        {
-            visitor.Accept(ref args, ref ctx, context);
-            return true;
-        }
-        finally
-        {
-            DatObjectStack.Pop();
-        }
-    }
-
     public override void Visit<TVisitor>(ref TVisitor visitor)
     {
         visitor.Accept(this);
@@ -393,12 +594,11 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
     #region JSON
 
     /// <inheritdoc />
-    public bool TryReadValueFromJson<TDataRefReadContext>(
-        in JsonElement json,
+    public bool TryReadValueFromJson<TDataRefReadContext>(in JsonElement json,
         out Optional<DatObjectValue> value,
         IType<DatObjectValue> valueType,
-        ref TDataRefReadContext dataRefContext
-    ) where TDataRefReadContext : IDataRefReadContext?
+        IDatSpecificationReadContext readContext,
+        ref TDataRefReadContext dataRefContext) where TDataRefReadContext : IDataRefReadContext?
     {
         if (!StringParseableType.IsNull && StringParser is { } stringParser)
         {
@@ -421,7 +621,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
 
         int capacity = Properties.Length;
 
-        DatCustomAssetType? assetType = this as DatCustomAssetType;
+        IDatTypeWithLocalizationProperties? assetType = this as IDatTypeWithLocalizationProperties;
         if (assetType != null
             && json.TryGetProperty("$udat-localization"u8, out JsonElement localizationProperties)
             && localizationProperties.ValueKind == JsonValueKind.Object)
@@ -436,13 +636,13 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
         ImmutableArray<DatObjectPropertyValue>.Builder propertyArrayBuilder = ImmutableArray.CreateBuilder<DatObjectPropertyValue>(capacity);
 
         value = Optional<DatObjectValue>.Null;
-        if (!TryReadAllProperties(Properties, in json, propertyArrayBuilder, ref dataRefContext))
+        if (!TryReadAllProperties(Properties, PropertiesBuilder, in json, propertyArrayBuilder, ref dataRefContext))
         {
             return false;
         }
 
         if (localizationProperties.ValueKind == JsonValueKind.Object
-            && !TryReadAllProperties(assetType!.LocalizationProperties, in localizationProperties, propertyArrayBuilder, ref dataRefContext))
+            && !TryReadAllProperties(assetType!.LocalizationProperties, assetType!.LocalizationPropertiesBuilder, in localizationProperties, propertyArrayBuilder, ref dataRefContext))
         {
             return false;
         }
@@ -453,12 +653,13 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
 
     private bool TryReadAllProperties<TDataRefReadContext>(
         ImmutableArray<DatProperty> properties,
+        ImmutableArray<DatProperty>.Builder? propertiesBuilder,
         in JsonElement root,
         ImmutableArray<DatObjectPropertyValue>.Builder propertyArrayBuilder,
         ref TDataRefReadContext dataRefContext
     ) where TDataRefReadContext : IDataRefReadContext?
     {
-        foreach (DatProperty property in properties)
+        foreach (DatProperty property in (IEnumerable<DatProperty>?)propertiesBuilder ?? properties)
         {
             if (!root.TryGetProperty(property.Key, out JsonElement element))
                 continue;
@@ -578,14 +779,14 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
             Owner = owner;
         }
 
-        public virtual bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+        public virtual bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
             where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
             , allows ref struct
 #endif
         {
             IValue? value = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services, Owner);
-            return value != null && value.VisitValue(ref visitor, ref ctx);
+            return value != null && value.VisitValueUnsafe(ref visitor, ref ctx);
         }
 
         bool IValue.IsNull => false;
@@ -604,7 +805,7 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
 
         void IValue.WriteToJson(Utf8JsonWriter writer, JsonSerializerOptions options) => Element.WriteTo(writer);
         bool IEquatable<IValue?>.Equals(IValue? other) => (object)this == other;
-        bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor) => false;
+        bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor) => false;
     }
 
     private class UnresolvedNonConcreteTypeObjectPropertyValue<TDataRefReadContext> : UnresolvedNonConcreteTypeObjectPropertyValue
@@ -622,11 +823,11 @@ public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ICont
             _context = context;
         }
 
-        public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+        public override bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         {
             TDataRefReadContext context = _context;
             IValue? value = Value.TryReadValueFromJson(in Element, ValueReadOptions.Default, PropertyType, ctx.Services, Owner, ref context);
-            return value != null && value.VisitValue(ref visitor, ref ctx);
+            return value != null && value.VisitValueUnsafe(ref visitor, ref ctx);
         }
     }
 }

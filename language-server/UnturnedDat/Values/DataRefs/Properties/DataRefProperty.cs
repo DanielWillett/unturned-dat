@@ -136,9 +136,9 @@ public class DataRefProperty<TProperty> : IDataRef, IEquatable<DataRefProperty<T
     }
 
     /// <inheritdoc />
-    public bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -186,7 +186,7 @@ public class DataRefProperty<TProperty> : IDataRef, IEquatable<DataRefProperty<T
         return _property.Equals(other._property) && (Target?.Equals(other.Target) ?? other.Target == null);
     }
 
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor) => false;
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor) => false;
     IDataRef IDataRefExpressionNode.DataRef => this;
     bool IValue.IsNull => false;
 
@@ -217,7 +217,7 @@ public class DataRefProperty<TProperty, TValue> : DataRefProperty<TProperty>, ID
     public bool TryEvaluateValue(out Optional<TValue> value, ref FileEvaluationContext ctx)
     {
         ConvertVisitor<TValue> conv = default;
-        VisitValue(ref conv, ref ctx);
+        VisitValueUnsafe(ref conv, ref ctx);
         value = conv.IsNull ? Optional<TValue>.Null : new Optional<TValue>(conv.Result);
         return conv.WasSuccessful;
     }

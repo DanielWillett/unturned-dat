@@ -1,13 +1,14 @@
 ﻿using Microsoft.Extensions.FileSystemGlobbing;
 using Microsoft.Extensions.FileSystemGlobbing.Abstractions;
+using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
 using System.Collections.Concurrent;
-using Microsoft.Extensions.Logging;
+using UnturnedDat.Data.Analyzers;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Utility;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Handlers;
@@ -24,7 +25,7 @@ internal class DiagnosticsManager : IDisposable
     private readonly UnturnedAssetFileSyncHandler _fileSync;
     private readonly LspWorkspaceEnvironment _workspaceEnvironment;
     private readonly ILanguageServerFacade _languageServer;
-
+    private readonly StartupWaitUtility _startupWait;
     private readonly ConcurrentQueue<DiagnosticsWorkItem> _workQueue;
     private readonly Lock _workerThreadLock = new Lock();
     private Thread? _diagnosticProcessorThread;
@@ -35,20 +36,22 @@ internal class DiagnosticsManager : IDisposable
 
     private ConcurrentQueue<FileDiagnostics>? _startupQueue;
 
+
     internal IParsingServices Services;
-    private readonly StartupWaitUtility _startupWait;
-    private readonly ILogger<DiagnosticsManager> _logger;
-    internal IFileRelationalModelProvider RelationalModelProvider;
+    internal readonly ILogger<DiagnosticsManager> Logger;
+    internal GlobalAnalyzers Analyzers;
+    internal ISemanticModelProvider ModelProvider;
 
     public DiagnosticsManager(
         OpenedFileTracker fileTracker,
         UnturnedAssetFileSyncHandler fileSync,
         LspWorkspaceEnvironment workspaceEnvironment,
-        IFileRelationalModelProvider relationalModelProvider,
+        ISemanticModelProvider modelProvider,
         ILanguageServerFacade languageServer,
         IParsingServices parsingServices,
         StartupWaitUtility startupWait,
-        ILogger<DiagnosticsManager> logger)
+        ILogger<DiagnosticsManager> logger,
+        GlobalAnalyzers analyzers)
     {
         _workQueue = new ConcurrentQueue<DiagnosticsWorkItem>();
         _diagnostics = new ConcurrentDictionary<string, FileDiagnostics>(OSPathHelper.PathComparer);
@@ -58,10 +61,11 @@ internal class DiagnosticsManager : IDisposable
         _workspaceEnvironment = workspaceEnvironment;
         _languageServer = languageServer;
 
-        RelationalModelProvider = relationalModelProvider;
+        ModelProvider = modelProvider;
         Services = parsingServices;
         _startupWait = startupWait;
-        _logger = logger;
+        Logger = logger;
+        Analyzers = analyzers;
 
         _workspaceEnvironment.FileCreated += OnFileCreated;
         _workspaceEnvironment.FileDeleted += OnFileDeleted;
@@ -110,18 +114,18 @@ internal class DiagnosticsManager : IDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diag.FilePath);
+                Logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diag.FilePath);
             }
         }
     }
 
     private void OnFileOpened(OpenedFile obj)
     {
-        ReclaculateDiagnostics(obj.File);
         if (_diagnostics.TryGetValue(obj.File, out FileDiagnostics? file))
         {
             file.SetOpenedFile(obj);
         }
+        ReclaculateDiagnostics(obj.File);
     }
 
     private void OnFileClosed(OpenedFile obj)
@@ -176,13 +180,24 @@ internal class DiagnosticsManager : IDisposable
         if (_diagnostics.TryGetValue(filePath, out FileDiagnostics? d))
             return d;
 
-        FileDiagnostics newDiagnostics = new FileDiagnostics(filePath, uri ?? DocumentUri.File(filePath), this, Services.Database);
+        FileDiagnostics newDiagnostics = new FileDiagnostics(filePath, uri ?? DocumentUri.File(filePath), this, Services);
         d = _diagnostics.GetOrAdd(filePath, newDiagnostics);
-        if (ReferenceEquals(d, newDiagnostics) && _fileTracker.TryGetFile(newDiagnostics.Uri, out OpenedFile? openedFile))
+        if (ReferenceEquals(d, newDiagnostics))
         {
-            newDiagnostics.SetOpenedFile(openedFile, null);
-            if (!_fileTracker.TryGetFile(newDiagnostics.Uri, out _))
-                newDiagnostics.SetOpenedFile(null, openedFile);
+            if (_fileTracker.TryGetFile(newDiagnostics.Uri, out OpenedFile? openedFile))
+            {
+                newDiagnostics.SetOpenedFile(openedFile, null);
+                if (!_fileTracker.TryGetFile(newDiagnostics.Uri, out _))
+                    newDiagnostics.SetOpenedFile(null, openedFile);
+            }
+            else if (Services.Installation.FindFile(filePath, matchLocalizationAlso: true) is { } discoveredFile)
+            {
+                newDiagnostics.SetDiscoveredFile(discoveredFile);
+            }
+        }
+        else
+        {
+            (newDiagnostics as IDisposable).Dispose();
         }
 
         return d;
@@ -190,10 +205,9 @@ internal class DiagnosticsManager : IDisposable
 
     private void RemoveDiagnosticsForFiles(string directoryPath)
     {
-        StringComparison c = OSPathHelper.PathComparison;
         foreach (string key in _diagnostics.Keys)
         {
-            if (!key.StartsWith(directoryPath, c))
+            if (!OSPathHelper.Contains(directoryPath, key))
                 continue;
 
             RemoveDiagnostics(key);
@@ -216,9 +230,6 @@ internal class DiagnosticsManager : IDisposable
 
     private void ReclaculateDiagnostics(string filePath)
     {
-        if (Path.DirectorySeparatorChar == '\\')
-            filePath = filePath.Replace('/', '\\');
-
         RecalculateOrQueue(GetOrAddFile(filePath, null));
     }
 
@@ -232,7 +243,7 @@ internal class DiagnosticsManager : IDisposable
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diagnostics.FilePath);
+                Logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diagnostics.FilePath);
             }
         }
         else
@@ -339,7 +350,7 @@ internal class DiagnosticsManager : IDisposable
             {
                 // try to quickly process a small amout of items without spinning up a new thread
                 // only spin up a new thread when there are a lot of items added
-                if (_workQueue.Count <= maxInlineProcessCt && (DateTime.UtcNow - _lastInlineProcess).TotalSeconds > 0.5)
+                if (_workQueue.Count <= maxInlineProcessCt && (DateTime.UtcNow - _lastInlineProcess).TotalSeconds > 0.05)
                 {
                     _lastInlineProcess = DateTime.UtcNow;
                     _workerThreadLock.Exit();
@@ -402,8 +413,7 @@ internal class DiagnosticsManager : IDisposable
             return;
         }
 
-        if (workItem.Type == DiagnosticsWorkItemType.Delete
-            || workItem.Type != DiagnosticsWorkItemType.DiscoverAll && !File.Exists(workItem.FilePath))
+        if (workItem.Type == DiagnosticsWorkItemType.Delete)
         {
             RemoveDiagnostics(workItem.FilePath);
             return;
@@ -434,6 +444,12 @@ internal class DiagnosticsManager : IDisposable
 
             if (!isInWorkerThread)
                 MaybeStartWorkerThread();
+            return;
+        }
+
+        if (!File.Exists(workItem.FilePath))
+        {
+            RemoveDiagnostics(workItem.FilePath);
             return;
         }
 

@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -32,6 +33,7 @@ public interface ITypeParser<T> where T : IEquatable<T>
         in JsonElement json,
         out Optional<T> value,
         IType<T> valueType,
+        IDatSpecificationReadContext readContext,
         ref TDataRefReadContext dataRefContext
     ) where TDataRefReadContext : IDataRefReadContext?;
 
@@ -39,46 +41,6 @@ public interface ITypeParser<T> where T : IEquatable<T>
     /// Write a value to a <see cref="Utf8JsonWriter"/>.
     /// </summary>
     void WriteValueToJson(Utf8JsonWriter writer, T value, IType<T> valueType, JsonSerializerOptions options);
-}
-
-/// <summary>
-/// Variation of <see cref="ITypeParser{T}"/> that has the ability to load context and invoke a callback with that context.
-/// </summary>
-/// <typeparam name="T">The type being parsed.</typeparam>
-public interface IContextualTypeParser<T> : ITypeParser<T> where T : IEquatable<T>
-{
-    /// <summary>
-    /// Visits the static context of a value's parse stack, such as <see cref="DatObjectStack"/>.
-    /// </summary>
-    /// <remarks>The visitor may be invoked multiple times in cases where there may be multiple ways to parse a value. To break, assign any value to <see cref="TypeParserArgs{T}.Result"/>.</remarks>
-    /// <param name="args">Other arguments passed to all parsers.</param>
-    /// <param name="ctx">Workspace context.</param>
-    /// <param name="visitor">Object which <see cref="IContextualTypeParserVisitor.Accept"/> will be called on.</param>
-    /// <returns>Whether or not the visitor was invoked.</returns>
-    bool VisitContext<TVisitor>(ref TypeParserArgs<T> args, ref FileEvaluationContext ctx, ref TVisitor visitor)
-        where TVisitor : IContextualTypeParserVisitor<T>
-#if NET9_0_OR_GREATER
-        , allows ref struct
-#endif
-    ;
-}
-
-/// <summary>
-/// Visitor that accepts context from <see cref="IContextualTypeParser{T}.VisitContext"/>.
-/// </summary>
-public interface IContextualTypeParserVisitor<T>
-    where T : IEquatable<T>
-{
-    /// <summary>
-    /// Called by <see cref="IContextualTypeParser{T}.VisitContext"/> to run code with static context.
-    /// </summary>
-    /// <param name="args">Other arguments passed to all parsers.</param>
-    /// <param name="context">Workspace context.</param>
-    /// <param name="stackContext">
-    /// The context that was used to call this visitor, if any.
-    /// This will be <see langword="null"/> when parsing values that don't create a context like strings or basic built-in objects like vectors.
-    /// </param>
-    void Accept(ref TypeParserArgs<T> args, ref FileEvaluationContext context, ObjectStackContext? stackContext);
 }
 
 /// <summary>
@@ -94,35 +56,11 @@ public static class TypeParserExtensions
         public bool TryReadValueFromJson(
             in JsonElement json,
             out Optional<T> value,
-            IType<T> valueType)
+            IType<T> valueType,
+            IDatSpecificationReadContext readContext)
         {
             DataRefs.NilDataRefContext c;
-            return typeParser.TryReadValueFromJson(in json, out value, valueType, ref c);
-        }
-
-        /// <summary>
-        /// Visits the static context of a value's parse stack, such as <see cref="DatObjectStack"/>.
-        /// </summary>
-        /// <remarks>The visitor will always be invoked, even on parsers without context.</remarks>
-        /// <param name="args">Other arguments passed to all parsers.</param>
-        /// <param name="ctx">Workspace context.</param>
-        /// <param name="visitor">Object which <see cref="IContextualTypeParserVisitor{TState}.Accept"/> will be called on.</param>
-        public void VisitContext<TVisitor>(ref TypeParserArgs<T> args, ref FileEvaluationContext ctx, ref TVisitor visitor)
-            where TVisitor : IContextualTypeParserVisitor<T>
-#if NET9_0_OR_GREATER
-            , allows ref struct
-#endif
-        {
-            bool invoked = false;
-            if (typeParser is IContextualTypeParser<T> ctxParser)
-            {
-                invoked = ctxParser.VisitContext(ref args, ref ctx, ref visitor);
-            }
-
-            if (!invoked)
-            {
-                visitor.Accept(ref args, ref ctx, null);
-            }
+            return typeParser.TryReadValueFromJson(in json, out value, valueType, readContext, ref c);
         }
     }
 }
@@ -164,7 +102,7 @@ public struct TypeParserArgs<T> : IDiagnosticProvider where T : IEquatable<T>
 
     /// <summary>
     /// Set to <see langword="true"/> when a diagnostic is reported by a parser,
-    /// meaning the fallback 'failed to parse' diagnostic shouldn't be emitted.
+    /// meaning the fallback UNT2004 'failed to parse' diagnostic shouldn't be emitted.
     /// </summary>
     public bool ShouldIgnoreFailureDiagnostic;
 
@@ -207,30 +145,42 @@ public struct TypeParserArgs<T> : IDiagnosticProvider where T : IEquatable<T>
     internal ISourceNode ReferenceNode => (ISourceNode?)ValueNode ?? ParentNode;
 
     /// <summary>
-    /// Attempts to figure out the base key of the operation from the given information.
+    /// Gets the offset in characters where the current property's keys start given its <paramref name="key"/>, taking <see cref="BaseKey"/> into account.
     /// </summary>
-    public bool TryGetBaseKey([NotNullWhen(true)] out string? baseKey)
+    public int GetBaseKeyOffset(string key)
     {
-        if (BaseKey != null)
+        if (BaseKey == null || !key.StartsWith(BaseKey, StringComparison.OrdinalIgnoreCase))
         {
-            baseKey = BaseKey;
-            return true;
+            return 0;
         }
 
-        if (ParentNode is IPropertySourceNode prop)
+        if (BaseKey.Length == key.Length || key[BaseKey.Length] != '_')
         {
-            baseKey = prop.Key;
-            return true;
+            return BaseKey.Length;
         }
 
-        if (Property != null)
+        return BaseKey.Length + 1;
+    }
+
+    /// <summary>
+    /// Gets the offset in characters where the current property's keys start, taking <see cref="BaseKey"/> into account.
+    /// </summary>
+    public int GetDefaultBaseKeyOffset()
+    {
+        if (string.IsNullOrEmpty(BaseKey))
         {
-            baseKey = Property.Key;
-            return true;
+            return 0;
         }
 
-        baseKey = null;
-        return false;
+        return BaseKey[^1] != '_' ? BaseKey.Length + 1 : BaseKey.Length;
+    }
+
+    /// <summary>
+    /// Creates a <see cref="PropertyNodeSpan"/> using <see cref="BaseKey"/> as the starting point.
+    /// </summary>
+    public PropertyNodeSpan CreateSubKeySpan(IPropertySourceNode node)
+    {
+        return new PropertyNodeSpan(node, GetBaseKeyOffset(node.Key));
     }
 
     /// <summary>
@@ -254,7 +204,7 @@ public struct TypeParserArgs<T> : IDiagnosticProvider where T : IEquatable<T>
         args.Type = type;
         args.ShouldIgnoreFailureDiagnostic = false;
         args.DiagnosticSink = DiagnosticSink;
-        args.ReferencedPropertySink = ReferencedPropertySink;
+        args.ReferencedPropertySink = null;
         args.KeyFilter = filter;
         args.Property = Property;
         args.MissingValueBehavior = MissingValueBehavior;
@@ -267,26 +217,10 @@ public struct TypeParserArgs<T> : IDiagnosticProvider where T : IEquatable<T>
     /// </summary>
     /// <param name="parseArgs">Arguments to pass to <see cref="ITypeConverter{T}.TryParse"/>.</param>
     /// <param name="text">The text being read.</param>
-    public void CreateTypeConverterParseArgs([UnscopedRef] out TypeConverterParseArgs<T> parseArgs, string? text = null)
+    public void CreateTypeConverterParseArgs([UnscopedRef] out TypeConverterParseArgs<T> parseArgs, string? text = null, bool withDiagnostics = true)
     {
         parseArgs.Type = Type;
-        parseArgs.DiagnosticSink = DiagnosticSink;
-        parseArgs.ShouldIgnoreFailureDiagnostic = false;
-        parseArgs.ValueRange = ValueNode?.Range ?? ParentNode.Range;
-        parseArgs.TextAsString = text;
-        parseArgs.Property = Property;
-        parseArgs.ValueNode = ValueNode as IValueSourceNode;
-    }
-
-    /// <summary>
-    /// Creates <see cref="TypeConverterParseArgs{T}"/> to read from <see cref="ValueNode"/>.
-    /// </summary>
-    /// <param name="parseArgs">Arguments to pass to <see cref="ITypeConverter{T}.TryParse"/>.</param>
-    /// <param name="text">The text being read.</param>
-    public void CreateTypeConverterParseArgsWithoutDiagnostics([UnscopedRef] out TypeConverterParseArgs<T> parseArgs, string? text = null)
-    {
-        parseArgs.Type = Type;
-        parseArgs.DiagnosticSink = null;
+        parseArgs.DiagnosticSink = withDiagnostics ? DiagnosticSink : null;
         parseArgs.ShouldIgnoreFailureDiagnostic = false;
         parseArgs.ValueRange = ValueNode?.Range ?? ParentNode.Range;
         parseArgs.TextAsString = text;
@@ -299,28 +233,11 @@ public struct TypeParserArgs<T> : IDiagnosticProvider where T : IEquatable<T>
     /// </summary>
     /// <param name="parseArgs">Arguments to pass to <see cref="ITypeConverter{TElementType}.TryParse"/>.</param>
     /// <param name="text">The text being read.</param>
-    public void CreateTypeConverterParseArgs<TElementType>([UnscopedRef] out TypeConverterParseArgs<TElementType> parseArgs, IType<TElementType> type, string? text = null)
+    public void CreateTypeConverterParseArgs<TElementType>([UnscopedRef] out TypeConverterParseArgs<TElementType> parseArgs, IType<TElementType> type, string? text = null, bool withDiagnostics = true)
         where TElementType : IEquatable<TElementType>
     {
         parseArgs.Type = type;
-        parseArgs.DiagnosticSink = DiagnosticSink;
-        parseArgs.ShouldIgnoreFailureDiagnostic = false;
-        parseArgs.ValueRange = ValueNode?.Range ?? ParentNode.Range;
-        parseArgs.TextAsString = text;
-        parseArgs.Property = Property;
-        parseArgs.ValueNode = ValueNode as IValueSourceNode;
-    }
-
-    /// <summary>
-    /// Creates <see cref="TypeConverterParseArgs{TElementType}"/> to read from <see cref="ValueNode"/> as another type.
-    /// </summary>
-    /// <param name="parseArgs">Arguments to pass to <see cref="ITypeConverter{TElementType}.TryParse"/>.</param>
-    /// <param name="text">The text being read.</param>
-    public void CreateTypeConverterParseArgsWithoutDiagnostics<TElementType>([UnscopedRef] out TypeConverterParseArgs<TElementType> parseArgs, IType<TElementType> type, string? text = null)
-        where TElementType : IEquatable<TElementType>
-    {
-        parseArgs.Type = type;
-        parseArgs.DiagnosticSink = null;
+        parseArgs.DiagnosticSink = withDiagnostics ? DiagnosticSink : null;
         parseArgs.ShouldIgnoreFailureDiagnostic = false;
         parseArgs.ValueRange = ValueNode?.Range ?? ParentNode.Range;
         parseArgs.TextAsString = text;
@@ -342,6 +259,12 @@ public struct TypeParserArgs<T> : IDiagnosticProvider where T : IEquatable<T>
     public void RegisterFailureDiagnostic()
     {
         ShouldIgnoreFailureDiagnostic = true;
+    }
+
+    /// <inheritdoc />
+    public readonly ISourceFile? GetDefaultFile()
+    {
+        return ParentNode.File;
     }
 }
 

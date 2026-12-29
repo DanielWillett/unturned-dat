@@ -112,6 +112,46 @@
             {
                 "fileMatch": "*/content/304930/*/*/Config.json",
                 "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/level-config.json"
+            },
+            {
+                "fileMatch": "*/U3DS/Servers/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/legacy-play-config.json"
+            },
+            {
+                "fileMatch": "*/Unturned/Servers/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/legacy-play-config.json"
+            },
+            {
+                "fileMatch": "*/Unturned/Worlds/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/legacy-play-config.json"
+            },
+            {
+                "fileMatch": "*/Builds/Shared/Servers/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/legacy-play-config.json"
+            },
+            {
+                "fileMatch": "*/Builds/Shared/Worlds/*/Config.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/legacy-play-config.json"
+            },
+            {
+                "fileMatch": "*/U3DS/Servers/*/WorkshopDownloadConfig.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/server-workshop-download-config.json"
+            },
+            {
+                "fileMatch": "*/Unturned/Servers/*/WorkshopDownloadConfig.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/server-workshop-download-config.json"
+            },
+            {
+                "fileMatch": "*/Builds/Shared/Servers/*/WorkshopDownloadConfig.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/server-workshop-download-config.json"
+            },
+            {
+                "fileMatch": "*/Unturned/Preferences.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/client-preferences.json"
+            },
+            {
+                "fileMatch": "*/Builds/Shared/Preferences.json",
+                "url": "https://raw.githubusercontent.com/DanielWillett/unturned-dat/refs/heads/master/json-schemas/client-preferences.json"
             }
         ]
     },

@@ -64,6 +64,19 @@ public readonly struct OneOrMore<T> : IEquatable<OneOrMore<T>>, IEquatable<T>, I
         Values = array;
     }
 
+    /// <summary>
+    /// Creates a <see cref="OneOrMore{T}"/> but skips any duplication checks.
+    /// </summary>
+    public static OneOrMore<T> CreateUnsafe(T[] array)
+    {
+        return array.Length switch
+        {
+            0 => Null,
+            1 => new OneOrMore<T>(array[0]),
+            _ => new OneOrMore<T>(array)
+        };
+    }
+
     internal static OneOrMore<T> CreateUnsafe(T[] array, T? value)
     {
         return new OneOrMore<T>(array, value);

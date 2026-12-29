@@ -5,6 +5,7 @@ using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -177,17 +178,20 @@ public class ParserTest<T> : IDisposable, IDiagnosticSink, IReferencedPropertySi
     }
 
     /// <inheritdoc />
-    public void AcceptDiagnostic(DatDiagnosticMessage diagnostic)
+    public void AcceptDiagnostic(in DatDiagnosticMessage diagnostic)
     {
         _diagnostics.Add(diagnostic);
         Console.WriteLine($"Diagnostic: {diagnostic}.");
     }
 
     /// <inheritdoc />
-    public void AcceptReferencedProperty(IPropertySourceNode property)
+    public void AcceptReferencedProperty(PropertyNodeSpan property)
     {
-        _referencedProperties.Add(property);
-        Console.WriteLine($"Referenced property: {property.Key}.");
+        if (property.PropertyNode == null)
+            throw new ArgumentException("Given null PropertyNode.");
+
+        _referencedProperties.Add(property.PropertyNode);
+        Console.WriteLine($"Referenced property: {property.GetDebuggerDisplay()}.");
     }
 
     /// <inheritdoc />

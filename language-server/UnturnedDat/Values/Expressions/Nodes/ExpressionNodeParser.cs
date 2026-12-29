@@ -26,7 +26,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
 #if NET7_0_OR_GREATER
     private readonly ref TDataRefReadContext _dataRefContext;
 #else
-    private readonly TDataRefReadContext* _dataRefContext;
+    private TDataRefReadContext _dataRefContext;
 #endif
 
     public bool SimplifyConstantExpressions => (_flags & 1) != 0;
@@ -35,11 +35,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
     public ExpressionNodeParser(string expression,
         DatProperty owner,
         IParsingServices services,
-#if NET7_0_OR_GREATER
         ref TDataRefReadContext dataRefContext,
-#else
-        TDataRefReadContext* dataRefContext,
-#endif
         bool simplifyConstantExpressions = true)
     {
 #if NET7_0_OR_GREATER
@@ -56,11 +52,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
     public ExpressionNodeParser(ReadOnlySpan<char> expression,
         DatProperty owner,
         IParsingServices services,
-#if NET7_0_OR_GREATER
         ref TDataRefReadContext dataRefContext,
-#else
-        TDataRefReadContext* dataRefContext,
-#endif
         bool simplifyConstantExpressions = true)
     {
 #if NET7_0_OR_GREATER
@@ -77,11 +69,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
     public ExpressionNodeParser(ExpressionTokenizer tokenizer,
         DatProperty owner,
         IParsingServices services,
-#if NET7_0_OR_GREATER
         ref TDataRefReadContext dataRefContext,
-#else
-        TDataRefReadContext* dataRefContext,
-#endif
         bool simplifyConstantExpressions = true, bool leaveOpen = false)
     {
 #if NET7_0_OR_GREATER
@@ -276,12 +264,12 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
                 return propRef.CreateValue(_owner, _services);
             
             case ExpressionValueType.DataRef:
-                if (!DataRefs.TryReadDataRef(token.ContentAsString ?? span.ToString(), idealType, _owner, out IDataRef? dataRef,
-#if NET7_0_OR_GREATER
+                if (!DataRefs.TryReadDataRef(
+                        token.ContentAsString ?? span.ToString(),
+                        idealType,
+                        _owner,
+                        out IDataRef? dataRef,
                         ref _dataRefContext
-#else
-                        ref System.Runtime.CompilerServices.Unsafe.AsRef<TDataRefReadContext>(_dataRefContext)
-#endif
                     ))
                 {
                     throw new FormatException($"Failed to parse data-ref: \"{token.GetContent()}\".");
@@ -553,7 +541,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
                 FileEvaluationContext ctx = default;
 #endif
                 ExpressionEvaluator evaluator = new ExpressionEvaluator(expr);
-                if (evaluator.Evaluate<double, ExpressionSimplifier<TResult>>(ref v, concreteOnly: true, ref ctx) && v.Node != null)
+                if (evaluator.EvaluateUnsafe<double, ExpressionSimplifier<TResult>>(ref v, concreteOnly: true, ref ctx) && v.Node != null)
                     return v.Node;
 
                 return expr;
@@ -573,7 +561,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
             if (CommonTypes.TryGetDefaultValueType<TResult>() is { } resultType)
             {
                 v.Type = resultType;
-                if (!evaluator.Evaluate<TResult, ExpressionSimplifier<TResult>>(ref v, concreteOnly: true, ref ctx))
+                if (!evaluator.EvaluateUnsafe<TResult, ExpressionSimplifier<TResult>>(ref v, concreteOnly: true, ref ctx))
                     v.Node = null;
             }
         }
@@ -622,7 +610,7 @@ internal unsafe ref struct ExpressionNodeParser<TDataRefReadContext> : IDisposab
             FileEvaluationContext ctx = default;
 #endif
             ExpressionEvaluator evaluator = new ExpressionEvaluator((IFunctionExpressionNode)Node!);
-            if (!evaluator.Evaluate<double, ExpressionSimplifier<TResult>>(ref this, concreteOnly: true, ref ctx))
+            if (!evaluator.EvaluateUnsafe<double, ExpressionSimplifier<TResult>>(ref this, concreteOnly: true, ref ctx))
             {
                 Node = null;
             }

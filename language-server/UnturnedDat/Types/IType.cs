@@ -30,7 +30,7 @@ public interface IType : IPropertyType, IEquatable<IType?>
     /// <remarks>Used to create a generic context for a <see cref="IType{T}"/> implementation.</remarks>
     void Visit<TVisitor>(ref TVisitor visitor)
         where TVisitor : ITypeVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     ;

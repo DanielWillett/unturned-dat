@@ -26,7 +26,7 @@ public sealed class ThisDataRef : RootDataRef<ThisDataRef>
     protected override bool IsPropertyNameKeyword => true;
 
     /// <inheritdoc />
-    public override bool VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    public override bool VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         // NOTE: while we could return the 'this' object (created from DatCustomType),
         //       that could create an infinite loop when trying to resolve

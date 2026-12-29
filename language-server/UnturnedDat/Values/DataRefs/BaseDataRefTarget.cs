@@ -19,7 +19,7 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     public bool AcceptProperty<TProperty, TVisitor>(in TProperty property, ref TVisitor valueVisitor, ref FileEvaluationContext ctx)
         where TProperty : IDataRefProperty
         where TVisitor : IValueVisitor
-    #if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -120,7 +120,7 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     protected virtual bool AcceptUnknownProperty<TProperty, TVisitor>(in TProperty property, ref TVisitor valueVisitor, ref FileEvaluationContext ctx)
         where TProperty : IDataRefProperty
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -196,7 +196,7 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     /// <inheritdoc cref="IDataRefTarget.AcceptProperty"/>.
     protected virtual bool AcceptProperty<TVisitor>(in IndicesProperty property, ref FileEvaluationContext ctx, ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -239,7 +239,7 @@ public abstract class BaseDataRefTarget : IDataRefTarget
     /// <inheritdoc cref="IDataRefTarget.AcceptProperty"/>.
     protected virtual bool AcceptProperty<TVisitor>(in ComponentProperty property, ref FileEvaluationContext ctx, ref TVisitor visitor)
         where TVisitor : IValueVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {

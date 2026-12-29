@@ -9,7 +9,7 @@ using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -21,13 +21,13 @@ namespace UnturnedDat.LanguageServer.Handlers;
 internal class InlayHintsHandler : IInlayHintsHandler
 {
     private readonly IParsingServices _parsingServices;
-    private readonly IFileRelationalModelProvider _modelProvider;
+    private readonly ISemanticModelProvider _modelProvider;
     private readonly OpenedFileTracker _fileTracker;
     private readonly StartupWaitUtility _startupWait;
 
     public InlayHintsHandler(
         IParsingServices parsingServices,
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         OpenedFileTracker fileTracker,
         StartupWaitUtility startupWait)
     {
@@ -83,7 +83,7 @@ file class InlayHintVisitor : ResolvedPropertyNodeVisitor, ITypeVisitor, IEquata
 
     public InlayHintVisitor(
         List<InlayHint> hints,
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         IParsingServices parsingServices,
         FileRange? range = null) : base(modelProvider, parsingServices, range)
     {

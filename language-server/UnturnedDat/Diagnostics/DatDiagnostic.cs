@@ -24,7 +24,8 @@ public enum DatDiagnosticSeverity
 
 public record struct DatDiagnosticMessage
 {
-    public DatDiagnostic Diagnostic;
-    public FileRange Range;
+    public required DatDiagnostic Diagnostic;
+    public required FileRange Range;
     public string Message;
+    public ISourceFile? File;
 }

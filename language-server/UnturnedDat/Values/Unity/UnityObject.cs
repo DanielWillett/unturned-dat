@@ -258,13 +258,13 @@ public sealed class UnityObject : IValue<UnityObject>, IEquatable<UnityObject?>,
         throw new NotSupportedException();
     }
 
-    bool IValue.VisitConcreteValue<TVisitor>(ref TVisitor visitor)
+    bool IValue.VisitConcreteValueUnsafe<TVisitor>(ref TVisitor visitor)
     {
         visitor.Accept(Type, this);
         return true;
     }
 
-    bool IValue.VisitValue<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
+    bool IValue.VisitValueUnsafe<TVisitor>(ref TVisitor visitor, ref FileEvaluationContext ctx)
     {
         visitor.Accept(Type, this);
         return true;

@@ -9,6 +9,8 @@ namespace UnturnedDat.Data.Parsing;
 
 internal sealed class DateTimeTypeConverter : ITypeConverter<DateTime>
 {
+    internal const DateTimeStyles ParseStyle = DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal | DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.NoCurrentDateDefault;
+
     public IType<DateTime> DefaultType => DateTimeType.Instance;
 
     private static string GetFormat(in DateTime dt)
@@ -30,7 +32,7 @@ internal sealed class DateTimeTypeConverter : ITypeConverter<DateTime>
 
     public string Format(DateTime value, ref TypeConverterFormatArgs args)
     {
-        return value.ToString(GetFormat(in value));
+        return value.ToString(GetFormat(in value), CultureInfo.InvariantCulture);
     }
 
     public bool TryFormat(Span<char> output, DateTime value, out int size, ref TypeConverterFormatArgs args)
@@ -132,6 +134,13 @@ internal sealed class DateTimeTypeConverter : ITypeConverter<DateTime>
 
             case JsonValueKind.String:
                 if (json.TryGetDateTime(out DateTime dt))
+                {
+                    value = dt.ToUniversalTime();
+                    return true;
+                }
+
+                string str = json.GetString()!;
+                if (DateTime.TryParse(str, CultureInfo.InvariantCulture, ParseStyle, out dt))
                 {
                     value = dt;
                     return true;

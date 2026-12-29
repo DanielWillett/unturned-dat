@@ -155,6 +155,11 @@ public struct TypeConverterParseArgs<T> : IDiagnosticProvider where T : IEquatab
         ShouldIgnoreFailureDiagnostic = true;
     }
 
+    public readonly ISourceFile? GetDefaultFile()
+    {
+        return ValueNode?.File;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP2_1_OR_GREATER
     internal readonly ReadOnlySpan<char> StringOrSpan(ReadOnlySpan<char> text) => text;

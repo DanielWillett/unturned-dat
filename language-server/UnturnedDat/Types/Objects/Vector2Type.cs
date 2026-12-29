@@ -4,6 +4,7 @@ using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 
@@ -104,16 +105,13 @@ public sealed class Vector2Type : BaseVectorType<Vector2, Vector2Type>
 
         if (args.ReferencedPropertySink != null)
         {
+            int offset = args.GetDefaultBaseKeyOffset();
+
             IParentSourceNode? queryPropNode = args.ValueNode?.Parent;
             if (xProperty != null && queryPropNode != xProperty)
-                args.ReferencedPropertySink.AcceptReferencedProperty(xProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(xProperty, offset));
             if (yProperty != null && queryPropNode != yProperty)
-                args.ReferencedPropertySink.AcceptReferencedProperty(yProperty);
-
-            if (queryPropNode is IPropertySourceNode p && queryPropNode != xProperty && queryPropNode != yProperty)
-            {
-                args.ReferencedPropertySink.AcceptDereferencedProperty(p);
-            }
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(yProperty, offset));
         }
 
         hadOneComp = true;
@@ -162,7 +160,6 @@ public sealed class Vector2Type : BaseVectorType<Vector2, Vector2Type>
         else
         {
             success &= VectorTypes.TryParseArg(ref args, out value.X, xProperty);
-            args.ReferencedPropertySink?.AcceptReferencedProperty(xProperty);
         }
 
         if (yProperty == null)
@@ -173,7 +170,6 @@ public sealed class Vector2Type : BaseVectorType<Vector2, Vector2Type>
         else
         {
             success &= VectorTypes.TryParseArg(ref args, out value.Y, yProperty);
-            args.ReferencedPropertySink?.AcceptReferencedProperty(yProperty);
         }
 
         return success;

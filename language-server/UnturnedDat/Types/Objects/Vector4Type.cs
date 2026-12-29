@@ -4,6 +4,7 @@ using System.Text.Json;
 using UnturnedDat.Data.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 
@@ -132,20 +133,17 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
 
         if (args.ReferencedPropertySink != null)
         {
+            int offset = args.GetDefaultBaseKeyOffset();
+
             IParentSourceNode? queryPropNode = args.ValueNode?.Parent;
             if (xProperty != null && queryPropNode != xProperty)
-                args.ReferencedPropertySink.AcceptReferencedProperty(xProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(xProperty, offset));
             if (yProperty != null && queryPropNode != yProperty)
-                args.ReferencedPropertySink.AcceptReferencedProperty(yProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(yProperty, offset));
             if (zProperty != null && queryPropNode != zProperty)
-                args.ReferencedPropertySink.AcceptReferencedProperty(zProperty);
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(zProperty, offset));
             if (wProperty != null && queryPropNode != wProperty)
-                args.ReferencedPropertySink.AcceptReferencedProperty(wProperty);
-
-            if (queryPropNode is IPropertySourceNode p && queryPropNode != xProperty && queryPropNode != yProperty && queryPropNode != zProperty && queryPropNode != wProperty)
-            {
-                args.ReferencedPropertySink.AcceptDereferencedProperty(p);
-            }
+                args.ReferencedPropertySink.AcceptReferencedProperty(new PropertyNodeSpan(wProperty, offset));
         }
 
         hadOneComp = true;
@@ -219,7 +217,6 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         else
         {
             success &= VectorTypes.TryParseArg(ref args, out value.X, xProperty);
-            args.ReferencedPropertySink?.AcceptReferencedProperty(xProperty);
         }
 
         if (yProperty == null)
@@ -230,7 +227,6 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         else
         {
             success &= VectorTypes.TryParseArg(ref args, out value.Y, yProperty);
-            args.ReferencedPropertySink?.AcceptReferencedProperty(yProperty);
         }
 
         if (zProperty == null)
@@ -241,7 +237,6 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         else
         {
             success &= VectorTypes.TryParseArg(ref args, out value.Z, zProperty);
-            args.ReferencedPropertySink?.AcceptReferencedProperty(zProperty);
         }
 
         if (wProperty == null)
@@ -252,7 +247,6 @@ public sealed class Vector4Type : BaseVectorType<Vector4, Vector4Type>
         else
         {
             success &= VectorTypes.TryParseArg(ref args, out value.W, wProperty);
-            args.ReferencedPropertySink?.AcceptReferencedProperty(wProperty);
         }
 
         return success;

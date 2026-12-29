@@ -1,12 +1,4 @@
-﻿#if NET9_0_OR_GREATER
-
-// Note this requires .NET 9 because it relies on the 'allows ref struct' constraint.
-// Otherwise NET7_0_OR_GREATER would work.
-#define __USE_REF_STRUCTS
-
-#endif
-
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Types;
@@ -30,10 +22,30 @@ internal struct ExpressionEvaluator
         _arg = arg;
     }
 
-    public unsafe bool Evaluate<TIdealOut, TVisitor>(ref TVisitor resultVisitor, bool concreteOnly, ref FileEvaluationContext ctx)
+    public bool Evaluate<TIdealOut, TVisitor>(ref TVisitor resultVisitor, ref FileEvaluationContext ctx)
         where TIdealOut : IEquatable<TIdealOut>
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+    {
+        TVisitor fVisitor = resultVisitor;
+        bool r = EvaluateUnsafe<TIdealOut, TVisitor>(ref fVisitor, concreteOnly: false, ref ctx);
+        resultVisitor = fVisitor;
+        return r;
+    }
+
+    public bool EvaluateConcrete<TIdealOut, TVisitor>(ref TVisitor resultVisitor)
+        where TIdealOut : IEquatable<TIdealOut>
+        where TVisitor : IGenericVisitor
+    {
+        TVisitor fVisitor = resultVisitor;
+        bool r = EvaluateUnsafe<TIdealOut, TVisitor>(ref fVisitor, concreteOnly: true, ref Unsafe.NullRef<FileEvaluationContext>());
+        resultVisitor = fVisitor;
+        return r;
+    }
+
+    public unsafe bool EvaluateUnsafe<TIdealOut, TVisitor>(ref TVisitor resultVisitor, bool concreteOnly, ref FileEvaluationContext ctx)
+        where TIdealOut : IEquatable<TIdealOut>
+        where TVisitor : IGenericVisitor
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -53,21 +65,20 @@ internal struct ExpressionEvaluator
 #if __USE_REF_STRUCTS
         v.EvalCtx = ref ctx;
         v.Evaluator = ref this;
-        fixed (TVisitor* resultVisitorPtr = &resultVisitor)
-        {
-            v.ResultVisitor = resultVisitorPtr;
-            EvaluateArgument(ref v, concreteOnly, ref ctx);
-        }
 #else
+        v.EvalCtx = ctx;
+        v.Evaluator = this;
+#endif
+
         fixed (TVisitor* resultVisitorPtr = &resultVisitor)
-        fixed (FileEvaluationContext* ctxPtr = &ctx)
-        fixed (ExpressionEvaluator* e = &this)
         {
             v.ResultVisitor = resultVisitorPtr;
-            v.EvalCtx = ctxPtr;
-            v.Evaluator = e;
             EvaluateArgument(ref v, concreteOnly, ref ctx);
         }
+
+#if __USE_REF_STRUCTS
+        this = v.Evaluator;
+        ctx = v.EvalCtx;
 #endif
 
         return v.WasSuccessful;
@@ -75,7 +86,7 @@ internal struct ExpressionEvaluator
 
     private unsafe bool EvaluateArgument<TArgVisitor>(ref TArgVisitor argVisitor, bool concreteOnly, ref FileEvaluationContext ctx)
         where TArgVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -86,62 +97,76 @@ internal struct ExpressionEvaluator
                 if (idealType is NumericAnyType or null)
                 {
                     ExpressionEvaluator evaluator = new ExpressionEvaluator(function);
-                    return evaluator.Evaluate<double, TArgVisitor>(ref argVisitor, concreteOnly, ref ctx);
+                    return evaluator.EvaluateUnsafe<double, TArgVisitor>(ref argVisitor, concreteOnly, ref ctx);
                 }
 
-                TypeEvaluateVisitor<TArgVisitor> evalVisitor;
+#if __USE_REF_STRUCTS
+                scoped 
+#endif
+                    TypeEvaluateVisitor<TArgVisitor> evalVisitor;
                 evalVisitor.Function = function;
                 evalVisitor.ConcreteOnly = concreteOnly;
                 evalVisitor.Visited = false;
+#if __USE_REF_STRUCTS
+                evalVisitor.EvalCtx = ref ctx;
+#else
+                evalVisitor.EvalCtx = ctx;
+#endif
                 fixed (TArgVisitor* argVisitorPtr = &argVisitor)
-                fixed (FileEvaluationContext* c = &ctx)
                 {
                     evalVisitor.Visitor = argVisitorPtr;
-                    evalVisitor.EvalCtx = c;
                     idealType.Visit(ref evalVisitor);
                 }
+
+                ctx = evalVisitor.EvalCtx;
 
                 return evalVisitor.Visited;
 
             case IValueExpressionNode simpleValue:
                 return concreteOnly
-                    ? simpleValue.VisitConcreteValueGeneric(ref argVisitor)
-                    : simpleValue.VisitValueGeneric(ref argVisitor, ref ctx);
+                    ? simpleValue.VisitConcreteValueGenericUnsafe(ref argVisitor)
+                    : simpleValue.VisitValueGenericUnsafe(ref argVisitor, ref ctx);
 
             case IPropertyReferenceExpressionNode propRef:
                 if (concreteOnly)
                     return false;
 
-                return propRef.Value.VisitValueGeneric(ref argVisitor, ref ctx);
+                return propRef.Value.VisitValueGenericUnsafe(ref argVisitor, ref ctx);
 
             case IDataRefExpressionNode dataRef:
                 if (concreteOnly)
                     return false;
 
-                return dataRef.DataRef.VisitValueGeneric(ref argVisitor, ref ctx);
+                return dataRef.DataRef.VisitValueGenericUnsafe(ref argVisitor, ref ctx);
         }
 
         return false;
     }
 
-    private unsafe struct TypeEvaluateVisitor<TVisitor> : ITypeVisitor
+    private unsafe
+#if __USE_REF_STRUCTS
+        ref
+#endif
+        struct TypeEvaluateVisitor<TVisitor> : ITypeVisitor
         where TVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
         public IFunctionExpressionNode Function;
         public TVisitor* Visitor;
-        public FileEvaluationContext* EvalCtx;
+#if __USE_REF_STRUCTS
+        public ref FileEvaluationContext EvalCtx;
+#else
+        public FileEvaluationContext EvalCtx;
+#endif
         public bool ConcreteOnly;
         public bool Visited;
 
         public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
         {
-            ref FileEvaluationContext ctx = ref Unsafe.AsRef<FileEvaluationContext>(EvalCtx);
-
             ExpressionEvaluator evaluator = new ExpressionEvaluator(Function);
-            Visited = evaluator.Evaluate<TValue, TVisitor>(ref Unsafe.AsRef<TVisitor>(Visitor), ConcreteOnly, ref ctx);
+            Visited = evaluator.EvaluateUnsafe<TValue, TVisitor>(ref Unsafe.AsRef<TVisitor>(Visitor), ConcreteOnly, ref EvalCtx);
         }
     }
 
@@ -152,7 +177,7 @@ internal struct ExpressionEvaluator
         struct Arg0Eval<TIdealOut, TResultVisitor> : IGenericVisitor
         where TIdealOut : IEquatable<TIdealOut>
         where TResultVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -161,8 +186,8 @@ internal struct ExpressionEvaluator
         public ref ExpressionEvaluator Evaluator;
         public ref FileEvaluationContext EvalCtx;
 #else
-        public ExpressionEvaluator* Evaluator;
-        public FileEvaluationContext* EvalCtx;
+        public ExpressionEvaluator Evaluator;
+        public FileEvaluationContext EvalCtx;
 #endif
         public bool ConcreteOnly;
         public bool WasSuccessful;
@@ -181,15 +206,15 @@ internal struct ExpressionEvaluator
 #endif
             rv.ConcreteOnly = ConcreteOnly;
 
-#if __USE_REF_STRUCTS
             if (!Evaluator._root.Function.ReduceToKnownTypes
-#else
-            if (!Evaluator->_root.Function.ReduceToKnownTypes
-#endif
                 || MathMatrix.IsValidMathExpressionInputType<T>()
                 || !MathMatrix.TryReduce(value!, ref rv))
             {
                 rv.Accept(value);
+#if !__USE_REF_STRUCTS
+                Evaluator = rv.Evaluator;
+                EvalCtx = rv.EvalCtx;
+#endif
             }
 
             WasSuccessful = rv.WasSuccessful;
@@ -206,29 +231,24 @@ internal struct ExpressionEvaluator
             public ref ExpressionEvaluator Evaluator;
             public ref FileEvaluationContext EvalCtx;
 #else
-            public ExpressionEvaluator* Evaluator;
-            public FileEvaluationContext* EvalCtx;
+            public ExpressionEvaluator Evaluator;
+            public FileEvaluationContext EvalCtx;
 #endif
             public bool WasSuccessful;
             public bool ConcreteOnly;
 
             public void Accept<T>(T? value) where T : IEquatable<T>
             {
-#if __USE_REF_STRUCTS
                 if (Evaluator._root.Count == 1)
                 {
                     WasSuccessful = Evaluator._func.Evaluate<T, TIdealOut, TResultVisitor>(value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor));
                     return;
                 }
-#else
-                if (Evaluator->_root.Count == 1)
-                {
-                    WasSuccessful = Evaluator->_func.Evaluate<T, TIdealOut, TResultVisitor>(value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor));
-                    return;
-                }
-#endif
+
+                Evaluator._arg = 1;
 
                 Arg1Eval<T, TIdealOut, TResultVisitor> v;
+
 #if __USE_REF_STRUCTS
                 v.EvalCtx = ref EvalCtx;
                 v.Evaluator = ref Evaluator;
@@ -240,12 +260,11 @@ internal struct ExpressionEvaluator
                 v.WasSuccessful = false;
                 v.ConcreteOnly = ConcreteOnly;
                 v.Arg0 = value;
-#if __USE_REF_STRUCTS
-                Evaluator._arg = 1;
+
                 Evaluator.EvaluateArgument(ref v, ConcreteOnly, ref EvalCtx);
-#else
-                Evaluator->_arg = 1;
-                Evaluator->EvaluateArgument(ref v, ConcreteOnly, ref Unsafe.AsRef<FileEvaluationContext>(EvalCtx));
+#if !__USE_REF_STRUCTS
+                Evaluator = v.Evaluator;
+                EvalCtx = v.EvalCtx;
 #endif
                 WasSuccessful = v.WasSuccessful;
 
@@ -261,7 +280,7 @@ internal struct ExpressionEvaluator
         where TArg0 : IEquatable<TArg0>
         where TIdealOut : IEquatable<TIdealOut>
         where TResultVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -274,8 +293,8 @@ internal struct ExpressionEvaluator
         public ref ExpressionEvaluator Evaluator;
         public ref FileEvaluationContext EvalCtx;
 #else
-        public ExpressionEvaluator* Evaluator;
-        public FileEvaluationContext* EvalCtx;
+        public ExpressionEvaluator Evaluator;
+        public FileEvaluationContext EvalCtx;
 #endif
 
         public void Accept<T>(T? value) where T : IEquatable<T>
@@ -293,15 +312,15 @@ internal struct ExpressionEvaluator
             rv.ConcreteOnly = ConcreteOnly;
             rv.Arg0 = Arg0;
 
-#if __USE_REF_STRUCTS
             if (!Evaluator._root.Function.ReduceToKnownTypes
-#else
-            if (!Evaluator->_root.Function.ReduceToKnownTypes
-#endif
                 || MathMatrix.IsValidMathExpressionInputType<T>()
                 || !MathMatrix.TryReduce(value!, ref rv))
             {
                 rv.Accept(value);
+#if !__USE_REF_STRUCTS
+                Evaluator = rv.Evaluator;
+                EvalCtx = rv.EvalCtx;
+#endif
             }
 
             WasSuccessful = rv.WasSuccessful;
@@ -321,25 +340,21 @@ internal struct ExpressionEvaluator
             public ref ExpressionEvaluator Evaluator;
             public ref FileEvaluationContext EvalCtx;
 #else
-            public ExpressionEvaluator* Evaluator;
-            public FileEvaluationContext* EvalCtx;
+            public ExpressionEvaluator Evaluator;
+            public FileEvaluationContext EvalCtx;
 #endif
 
             public void Accept<T>(T? value) where T : IEquatable<T>
             {
-#if __USE_REF_STRUCTS
                 if (Evaluator._root.Count == 2)
                 {
-                    WasSuccessful = Evaluator._func.Evaluate<TArg0, T, TIdealOut, TResultVisitor>(Arg0!, value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor));
+                    WasSuccessful = Evaluator._func.Evaluate<TArg0, T, TIdealOut, TResultVisitor>(
+                        Arg0!, value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor)
+                    );
                     return;
                 }
-#else
-                if (Evaluator->_root.Count == 2)
-                {
-                    WasSuccessful = Evaluator->_func.Evaluate<TArg0, T, TIdealOut, TResultVisitor>(Arg0!, value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor));
-                    return;
-                }
-#endif
+
+                Evaluator._arg = 2;
 
                 Arg2Eval<TArg0, T, TIdealOut, TResultVisitor> v;
                 v.ResultVisitor = ResultVisitor;
@@ -351,12 +366,10 @@ internal struct ExpressionEvaluator
 #endif
                 v.Arg0 = Arg0;
                 v.Arg1 = value;
-#if __USE_REF_STRUCTS
-                Evaluator._arg = 2;
+
                 Evaluator.EvaluateArgument(ref v, ConcreteOnly, ref EvalCtx);
-#else
-                Evaluator->_arg = 2;
-                Evaluator->EvaluateArgument(ref v, ConcreteOnly, ref Unsafe.AsRef<FileEvaluationContext>(EvalCtx));
+#if !__USE_REF_STRUCTS
+                Evaluator = v.Evaluator;
 #endif
                 WasSuccessful = v.WasSuccessful;
             }
@@ -372,7 +385,7 @@ internal struct ExpressionEvaluator
         where TArg1 : IEquatable<TArg1>
         where TIdealOut : IEquatable<TIdealOut>
         where TResultVisitor : IGenericVisitor
-#if NET9_0_OR_GREATER
+#if __USE_REF_STRUCTS
         , allows ref struct
 #endif
     {
@@ -384,7 +397,7 @@ internal struct ExpressionEvaluator
 #if __USE_REF_STRUCTS
         public ref ExpressionEvaluator Evaluator;
 #else
-        public ExpressionEvaluator* Evaluator;
+        public ExpressionEvaluator Evaluator;
 #endif
 
         public void Accept<T>(T? value) where T : IEquatable<T>
@@ -400,15 +413,14 @@ internal struct ExpressionEvaluator
             rv.Arg0 = Arg0;
             rv.Arg1 = Arg1;
 
-#if __USE_REF_STRUCTS
             if (!Evaluator._root.Function.ReduceToKnownTypes
-#else
-            if (!Evaluator->_root.Function.ReduceToKnownTypes
-#endif
                 || MathMatrix.IsValidMathExpressionInputType<T>()
                 || !MathMatrix.TryReduce(value!, ref rv))
             {
                 rv.Accept(value);
+#if !__USE_REF_STRUCTS
+                Evaluator = rv.Evaluator;
+#endif
             }
 
             WasSuccessful = rv.WasSuccessful;
@@ -428,28 +440,17 @@ internal struct ExpressionEvaluator
 #if __USE_REF_STRUCTS
             public ref ExpressionEvaluator Evaluator;
 #else
-            public ExpressionEvaluator* Evaluator;
+            public ExpressionEvaluator Evaluator;
 #endif
 
             public void Accept<T>(T? value) where T : IEquatable<T>
             {
-#if __USE_REF_STRUCTS
-                if (Evaluator._root.Count == 3)
-                {
-                    WasSuccessful = Evaluator._func.Evaluate<TArg0, TArg1, T, TIdealOut, TResultVisitor>(Arg0!, Arg1!, value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor));
-                    return;
-                }
+                if (Evaluator._root.Count != 3)
+                    throw new FormatException($"Too many arguments supplied for function \"{Evaluator._func.FunctionName}\".");
 
-                throw new FormatException($"Too many arguments supplied for function \"{Evaluator._func.FunctionName}\".");
-#else
-                if (Evaluator->_root.Count == 3)
-                {
-                    WasSuccessful = Evaluator->_func.Evaluate<TArg0, TArg1, T, TIdealOut, TResultVisitor>(Arg0!, Arg1!, value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor));
-                    return;
-                }
-
-                throw new FormatException($"Too many arguments supplied for function \"{Evaluator->_func.FunctionName}\".");
-#endif
+                WasSuccessful = Evaluator._func.Evaluate<TArg0, TArg1, T, TIdealOut, TResultVisitor>(
+                    Arg0!, Arg1!, value!, ref Unsafe.AsRef<TResultVisitor>(ResultVisitor)
+                );
             }
         }
     }

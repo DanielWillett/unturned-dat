@@ -88,6 +88,15 @@ namespace UnturnedDat.Data.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Given range must be contained within the node..
+        /// </summary>
+        internal static string ArgumentException_PropertyNodeSpan_Contained {
+            get {
+                return ResourceManager.GetString("ArgumentException_PropertyNodeSpan_Contained", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unknown format argument. Expected either &apos;p&apos; (prefix) or nothing..
         /// </summary>
         internal static string ArgumentException_UnturnedVersion_UnknownFormatArgument {

@@ -235,7 +235,7 @@ public partial class OpenedFile : IMutableWorkspaceFile, IDiagnosticSink, IBundl
         }
     }
 
-    void IDiagnosticSink.AcceptDiagnostic(DatDiagnosticMessage diagnostic)
+    void IDiagnosticSink.AcceptDiagnostic(in DatDiagnosticMessage diagnostic)
     {
         ParseDiagnostics.Add(diagnostic);
     }

@@ -2,7 +2,7 @@
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Project;
-using UnturnedDat.Data.Properties;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 
@@ -27,7 +27,7 @@ internal class UnknownProperty : PerPropertyCodeFix<UnknownProperty.UnknownPrope
     }
 
     public UnknownProperty(
-        IFileRelationalModelProvider modelProvider,
+        ISemanticModelProvider modelProvider,
         IParsingServices parsingServices)
         : base(DatDiagnostics.UNT1025, modelProvider, parsingServices)
     {

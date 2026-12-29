@@ -31,7 +31,7 @@ public static class SourceWritingExtensions
             v.Node = null;
             v.Format = SourceNodeWritableFormat.Value;
 
-            value.VisitConcreteValue(ref v);
+            value.VisitConcreteValueUnsafe(ref v);
 
             format = v.Format;
 
