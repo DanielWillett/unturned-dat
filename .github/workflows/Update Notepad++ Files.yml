@@ -17,10 +17,10 @@ jobs:
 
     steps:
     - name: Checkout plugintemplate repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Checkout N++ repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         repository: notepad-plus-plus/notepad-plus-plus
         path: npp_repo
@@ -111,7 +111,7 @@ jobs:
         }
 
     - name: Commit any updates to the repo
-      uses: stefanzweifel/git-auto-commit-action@v5
+      uses: stefanzweifel/git-auto-commit-action@v7
       with:
         # GitHub will auto-link the upstream ref to the corresponding commit
         commit_message: Sync template with notepad-plus-plus/notepad-plus-plus@${{ steps.diff_step.outputs.HEAD_REF }}
