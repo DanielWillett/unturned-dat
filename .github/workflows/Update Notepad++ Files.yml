@@ -50,6 +50,7 @@ jobs:
             "extensions\\notepad++\\unturned-dat\\src\\Host\\Wordlist.h" = "npp_repo\\lexilla\\lexlib\\Wordlist.h"
             "extensions\\notepad++\\unturned-dat\\src\\Host\\Wordlist.cxx" = "npp_repo\\lexilla\\lexlib\\Wordlist.cxx"
             "extensions\\notepad++\\unturned-dat\\src\\Host\\OptionSet.h" = "npp_repo\\lexilla\\lexlib\\OptionSet.h"
+            "extensions\\notepad++\\unturned-dat\\src\\Host\\OptionSet.cxx" = "npp_repo\\lexilla\\lexlib\\OptionSet.cxx"
             "extensions\\notepad++\\unturned-dat\\src\\Host\\LexerModule.h" = "npp_repo\\lexilla\\lexlib\\LexerModule.h"
             "extensions\\notepad++\\unturned-dat\\src\\Host\\CharacterSet.h" = "npp_repo\\lexilla\\lexlib\\CharacterSet.h"
             "extensions\\notepad++\\unturned-dat\\src\\Host\\CharacterSet.cxx" = "npp_repo\\lexilla\\lexlib\\CharacterSet.cxx"
