@@ -36,6 +36,7 @@
     <ClInclude Include="..\src\Host\menuCmdID.h" />
     <ClInclude Include="..\src\Host\Notepad_plus_msgs.h" />
     <ClInclude Include="..\src\Host\OptionSet.h" />
+    <ClInclude Include="..\src\Host\OptionSet.cxx" />
     <ClInclude Include="..\src\Host\PropSetSimple.h" />
     <ClInclude Include="..\src\Host\SciLexer.h" />
     <ClInclude Include="..\src\Host\StyleContext.h" />

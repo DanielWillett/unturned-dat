@@ -69,6 +69,9 @@
     <ClInclude Include="..\src\Host\OptionSet.h">
       <Filter>Host\Lexilla\Lexlib</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\Host\OptionSet.cxx">
+      <Filter>Host\Lexilla\Lexlib</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\Host\SciLexer.h">
       <Filter>Host\Lexilla</Filter>
     </ClInclude>
