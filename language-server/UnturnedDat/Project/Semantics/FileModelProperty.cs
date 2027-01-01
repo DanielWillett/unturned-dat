@@ -85,4 +85,29 @@ public sealed class FileModelProperty
                 nodes.Add(node.PropertyNode);
         }
     }
+
+    /// <summary>
+    /// If <paramref name="node"/> is referenced by this property, find the span associated with its reference.
+    /// </summary>
+    public bool TryFindSpan(IPropertySourceNode node, out PropertyNodeSpan span)
+    {
+        PropertyNodeSpan prim = PrimaryPropertyNode;
+        if (node == prim.PropertyNode)
+        {
+            span = prim;
+            return true;
+        }
+
+        foreach (PropertyNodeSpan s in PropertyNodes)
+        {
+            if (node != s.PropertyNode)
+                continue;
+
+            span = s;
+            return true;
+        }
+
+        span = default;
+        return false;
+    }
 }

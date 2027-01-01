@@ -305,12 +305,12 @@ public enum TypeParserResult
     /// <summary>
     /// Failed to use default value because one wasn't defined.
     /// </summary>
-    UsedDefaultValueNoneAvailable,
+    MissingDefaultValue,
 
     /// <summary>
     /// Failed to use included default value because neither default value option was defined.
     /// </summary>
-    UsedIncludedDefaultValueNoneAvailable,
+    MissingIncludedDefaultValue,
 
     /// <summary>
     /// Parsed a value from the provided node.

@@ -53,7 +53,10 @@ internal class LspWorkspaceEnvironment : INotifyWhenClosedWorkspaceEnvironment, 
     public event Action<WorkspaceFolderTracker, LspProjectFile>? ProjectFileDeleted;
     public event Action<WorkspaceFolderTracker, string, LspProjectFile>? ProjectFileMoved;
     public event Action<WorkspaceFolderTracker, LspProjectFile>? ProjectFileCreated;
-
+    
+    /// <summary>
+    /// Lock <see cref="WorkspaceFoldersLock"/> while in use.
+    /// </summary>
     public IReadOnlyDictionary<DocumentUri, WorkspaceFolderTracker> WorkspaceFolders { get; }
     public Lock WorkspaceFoldersLock { get; } = new Lock();
 

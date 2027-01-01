@@ -59,6 +59,7 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
 
     public static ITypeFactory Factory => Instance;
 
+    protected override bool AllowMissingLegacyProperties => Kind is Vector3Kind.Position or Vector3Kind.Rotation;
 
     public Vector3Type() : this(Vector3Kind.Unspecified, VectorTypeOptions.Object | VectorTypeOptions.String) { }
 
@@ -142,7 +143,8 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (xProperty == null)
         {
             value.X = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, xKey);
+            if (args.DiagnosticSink != null)
+                EmitLegacyUNT1007(ref args, xKey, yProperty, zProperty);
         }
         else
         {
@@ -152,7 +154,8 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (yProperty == null)
         {
             value.Y = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, yKey);
+            if (args.DiagnosticSink != null)
+                EmitLegacyUNT1007(ref args, yKey, xProperty, zProperty);
         }
         else
         {
@@ -162,7 +165,8 @@ public sealed class Vector3Type : BaseVectorType<Vector3, Vector3Type>
         if (zProperty == null)
         {
             value.Z = 0;
-            args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, zKey);
+            if (args.DiagnosticSink != null)
+                EmitLegacyUNT1007(ref args, zKey, xProperty, yProperty);
         }
         else
         {

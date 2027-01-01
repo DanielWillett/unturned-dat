@@ -265,7 +265,7 @@ public class DatProperty : IDatSpecificationObject
         }
         else
         {
-            result = hasProperty ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable : TypeParserResult.UsedDefaultValueNoneAvailable;
+            result = hasProperty ? TypeParserResult.MissingIncludedDefaultValue : TypeParserResult.MissingDefaultValue;
         }
 
         value = null;
@@ -279,7 +279,7 @@ public class DatProperty : IDatSpecificationObject
         IValue? defaultValue = GetIncludedDefaultValue(hasProperty);
         if (defaultValue == null)
         {
-            result = hasProperty ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable : TypeParserResult.UsedDefaultValueNoneAvailable;
+            result = hasProperty ? TypeParserResult.MissingIncludedDefaultValue : TypeParserResult.MissingDefaultValue;
         }
         else if (defaultValue.TryGetValueAs(ref ctx, out value))
         {

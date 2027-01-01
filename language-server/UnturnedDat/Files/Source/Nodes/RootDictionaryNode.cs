@@ -16,8 +16,6 @@ internal class RootDictionaryNode : DictionaryNode, ISourceFile
     public OneOrMore<KeyValuePair<string, object?>> AdditionalProperties { get; }
 
     public IWorkspaceFile WorkspaceFile { get; internal set; }
-    public TfmLock TreeSync { get; }
-    public int FileVersion { get; private set; }
     public ImmutableArray<IPropertySourceNode> Properties { get; internal set; }
 
     public QualifiedType ActualType
@@ -84,12 +82,9 @@ internal class RootDictionaryNode : DictionaryNode, ISourceFile
     )
        : base(count, nodes, in properties)
     {
-        FileVersion = 1;
         WorkspaceFile = file;
         Database = database;
         AdditionalProperties = additionalProperties;
-
-        TreeSync = new TfmLock();
 
         ImmutableArray<IPropertySourceNode>.Builder builder = ImmutableArray.CreateBuilder<IPropertySourceNode>(count);
         for (int i = 0; i < nodes.Length; ++i)
@@ -108,6 +103,4 @@ internal class RootDictionaryNode : DictionaryNode, ISourceFile
     {
         base.SetParentInfo(file, parent);
     }
-
-    int ISourceFile.FileVersion { get => FileVersion; set => FileVersion = value; }
 }

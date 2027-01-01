@@ -1319,7 +1319,7 @@ public class ListType<TCountType, TElementType>
     {
         IValueSourceNode? valueNode = args.ValueNode as IValueSourceNode;
 
-        string newKey = CreateLegacyKey(singularPropertyName, index, out int extraCharsLength);
+        string newKey = CreateLegacyKey(singularPropertyName, index, out _);
         bool needsDefault, wasIncluded = false;
 
         if (!dictionaryNode.TryGetProperty(newKey, out IPropertySourceNode? property)
@@ -1351,8 +1351,10 @@ public class ListType<TCountType, TElementType>
             }
 
             // legacy list properties should be referenced
-            // elementParseArgs.ReferencedPropertySink = args.ReferencedPropertySink.ApplyOffset(extraCharsLength);
-            elementParseArgs.ReferencedPropertySink = args.ReferencedPropertySink;
+            elementParseArgs.ReferencedPropertySink =
+                _subType.TrimmingBehavior > PropertySearchTrimmingBehavior.ExactPropertyOnly
+                    ? args.ReferencedPropertySink.TakeOnlyPrefix(singularPropertyName.Length)
+                    : args.ReferencedPropertySink;
 
             if (_subType.Parser.TryParseSemanticOptional(ref elementParseArgs, ref ctx, out element, elements != null, out FileModelValue? modelValue))
             {
@@ -1392,7 +1394,7 @@ public class ListType<TCountType, TElementType>
         }
         else
         {
-            r = defaultValue == null ? wasIncluded ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable : TypeParserResult.UsedDefaultValueNoneAvailable : TypeParserResult.Failed;
+            r = defaultValue == null ? wasIncluded ? TypeParserResult.MissingIncludedDefaultValue : TypeParserResult.MissingDefaultValue : TypeParserResult.Failed;
         }
 
         elements?[index] = new FileModelListElement

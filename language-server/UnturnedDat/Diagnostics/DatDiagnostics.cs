@@ -73,7 +73,7 @@ public static class DatDiagnostics
     public static readonly DatDiagnostic UNT106 = new DatDiagnostic("UNT106", DatDiagnosticSeverity.Hint);
 
     /// <summary>
-    /// Code action only - generate a new GUID.
+    /// Non-warning displayed when a joint property is missing one of its components (like a legacy Vector3).
     /// </summary>
     public static readonly DatDiagnostic UNT107 = new DatDiagnostic("UNT107", DatDiagnosticSeverity.Hint);
 
@@ -92,6 +92,11 @@ public static class DatDiagnostics
     /// Displayed when a config value is set to <see langword="true"/> for a field using <c>[ConfigWarnIfTrue]</c>.
     /// </summary>
     public static readonly DatDiagnostic UNT110 = new DatDiagnostic("UNT110", DatDiagnosticSeverity.Hint);
+
+    /// <summary>
+    /// Code action only - generate a new GUID.
+    /// </summary>
+    public static readonly DatDiagnostic UNT111 = new DatDiagnostic("UNT111", DatDiagnosticSeverity.Hint);
 
     /* Warnings */
 

@@ -20,7 +20,7 @@ internal static class UpdateCheckerUtility
         using HttpClient httpClient = new HttpClient();
         using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, url);
         request.Headers.Add("Accept", "application/json;charset=utf-8");
-        request.Headers.Add("User-Agent", $"{GitHubSpecificationFileProvider.ThisProjectRepository}/{Assembly.GetExecutingAssembly().GetName().Version!.ToString(3)}"); // required for GitHub
+        request.Headers.Add("User-Agent", $"{GitHubSpecificationFileProvider.ThisProjectRepository} ({Assembly.GetExecutingAssembly().GetName().Version!.ToString(3)})"); // required for GitHub
         request.Version = HttpVersion.Version20;
         using HttpResponseMessage response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
 

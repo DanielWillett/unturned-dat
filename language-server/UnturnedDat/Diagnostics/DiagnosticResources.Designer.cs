@@ -637,6 +637,15 @@ namespace UnturnedDat.Data.Diagnostics {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Property &apos;{1}&apos; missing from legacy object &apos;{0}&apos;..
+        /// </summary>
+        public static string UNT107 {
+            get {
+                return ResourceManager.GetString("UNT107", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Generates a new GUID in the same format as the current one..
         /// </summary>
         public static string UNT107_CodeFix_Annotation_Desc {

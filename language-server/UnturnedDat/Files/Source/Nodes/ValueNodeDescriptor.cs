@@ -2,7 +2,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
-using UnturnedDat.Data.Utility;
 
 namespace UnturnedDat.Data.Files;
 
@@ -87,86 +86,68 @@ public readonly struct ValueNodeDescriptor
     /// Creates a node descriptor from a value node.
     /// </summary>
     /// <exception cref="ArgumentException"/>
-    public static ValueNodeDescriptor FromNode(ISourceNode node, bool lockTreeSync = true)
+    public static ValueNodeDescriptor FromNode(ISourceNode node)
     {
-        bool lockTaken = false;
-        TfmLock? @lock = null;
-        if (lockTreeSync)
+        if (node is not IAnyValueSourceNode value)
         {
-            @lock = node.File.TreeSync;
-            PlatformLockHelper.EnterLock(@lock, ref lockTaken);
+            if (node is IPropertySourceNode property)
+            {
+                return new ValueNodeDescriptor(0, property.Value, property, null);
+            }
+
+            throw new ArgumentException($"Invalid node type: {node.Type}.");
         }
-
-        try
+        else
         {
-            if (node is not IAnyValueSourceNode value)
+            if (value.Parent is IPropertySourceNode property)
             {
-                if (node is IPropertySourceNode property)
-                {
-                    return new ValueNodeDescriptor(0, property.Value, property, null);
-                }
-
-                throw new ArgumentException($"Invalid node type: {node.Type}.");
+                return new ValueNodeDescriptor(0, value, property, null);
             }
-            else
+
+            if (value.Parent is not IListSourceNode list)
+                throw new ArgumentException("Values should only be parented to lists and properties.");
+
+            int depth = 1;
+
+            // 63 is from the 6 bytes used for depth (2^6 - 1).
+            property = null!;
+            for (; depth <= 63; ++depth)
             {
-                if (value.Parent is IPropertySourceNode property)
+                if (list.Parent is IListSourceNode list2)
                 {
-                    return new ValueNodeDescriptor(0, value, property, null);
+                    list = list2;
                 }
-
-                if (value.Parent is not IListSourceNode list)
-                    throw new ArgumentException("Values should only be parented to lists and properties.");
-
-                int depth = 1;
-
-                // 63 is from the 6 bytes used for depth (2^6 - 1).
-                property = null!;
-                for (; depth <= 63; ++depth)
+                else if (list.Parent is IPropertySourceNode property2)
                 {
-                    if (list.Parent is IListSourceNode list2)
-                    {
-                        list = list2;
-                    }
-                    else if (list.Parent is IPropertySourceNode property2)
-                    {
-                        property = property2;
-                        break;
-                    }
-                    else if (ReferenceEquals(list.Parent, list.File))
-                    {
-                        break;
-                    }
+                    property = property2;
+                    break;
                 }
-
-                if (property == null)
+                else if (ReferenceEquals(list.Parent, list.File))
                 {
-                    throw new ArgumentException(
-                        "Values should only be parented to lists and properties, but a list value didn't have a property owner or had an out of range depth."
-                    );
+                    break;
                 }
-
-                int[]? indices = null;
-                if (depth != 1)
-                {
-                    indices = new int[depth];
-                    ISourceNode list2 = value;
-                    for (int i = 0; i < depth; ++i)
-                    {
-                        indices[indices.Length - i - 1] = list2.Index;
-                        list2 = list2.Parent;
-                    }
-                }
-
-                return new ValueNodeDescriptor((byte)(1 | (depth << 2)), value, property, indices);
             }
-        }
-        finally
-        {
-            if (lockTaken)
+
+            if (property == null)
             {
-                PlatformLockHelper.ExitLock(@lock!);
+                throw new ArgumentException(
+                    "Values should only be parented to lists and properties, but a list value didn't have a property owner or had an out of range depth."
+                );
             }
+
+            int[]? indices = null;
+            if (depth != 1)
+            {
+                indices = new int[depth];
+                ISourceNode list2 = value;
+                for (int i = 0; i < depth; ++i)
+                {
+                    indices[indices.Length - i - 1] = list2.Index;
+                    list2 = list2.Parent;
+                }
+            }
+
+            return new ValueNodeDescriptor((byte)(1 | (depth << 2)), value, property, indices);
         }
     }
 

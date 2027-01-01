@@ -255,6 +255,12 @@
                     "scope": "resource",
                     "markdownDescription": "Enables features that can read masterbundles and legacy bundles and run error checking on Unity objects. Can cause delays and large storage usage, especially with large bundles like the core bundle. Disable if you're low on storage or don't care about Unity asset error checking. You can also just change the `#unturnedDataFileLangserver.cacheLocation#` to another drive.",
                     "default": true
+                },
+                "unturnedDataFileLangserver.analyzeUnopenFiles": {
+                    "type": "boolean",
+                    "scope": "resource",
+                    "markdownDescription": "Whether or not to run diagnostic analysis (error checking) on unopened files in the workspace.",
+                    "default": true
                 }
             }
         },

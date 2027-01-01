@@ -1,3 +1,4 @@
+#if false
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
@@ -45,3 +46,4 @@ internal class DocumentDiagnosticHandler : DocumentDiagnosticHandlerBase
         };
     }
 }
+#endif

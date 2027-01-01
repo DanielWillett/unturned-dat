@@ -235,7 +235,7 @@ public static class TypeParsers
         bool hasProperty = args.ParentNode is IPropertySourceNode;
         if (args.Property == null)
         {
-            args.Result = hasProperty ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable : TypeParserResult.UsedDefaultValueNoneAvailable;
+            args.Result = hasProperty ? TypeParserResult.MissingIncludedDefaultValue : TypeParserResult.MissingDefaultValue;
             value = Optional<T>.Null;
             return false;
         }

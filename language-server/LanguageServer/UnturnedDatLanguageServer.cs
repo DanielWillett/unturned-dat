@@ -110,7 +110,7 @@ internal sealed class UnturnedDatLanguageServer
                 // .WithHandler<LspWorkspaceEnvironment>()
                 // todo: .WithHandler<GetAssetPropertyAddLocationHandler>()
                 // .WithHandler<CodeActionRequestHandler>()
-                //.WithHandler<DocumentDiagnosticHandler>()
+                // .WithHandler<DocumentDiagnosticHandler>()
                 .WithServerInfo(new ServerInfo
                 {
                     Name = "Unturned Data File Language Server",

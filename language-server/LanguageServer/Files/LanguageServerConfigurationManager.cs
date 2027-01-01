@@ -3,7 +3,6 @@
 // after a few seconds have passed with no changes
 #define CONFIG_DEBOUNCE
 
-using System.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
@@ -29,6 +28,7 @@ internal static class KnownOptions
     public const string KeywordStyle = "keywordStyle";
     public const string CheckForUpdates = "checkForUpdates";
     public const string EnableBundleFeatures = "enableBundleFeatures";
+    public const string AnalyzeUnopenFiles = "analyzeUnopenFiles";
 
 #if CONFIG_DEBOUNCE
     /// <summary>
@@ -42,7 +42,8 @@ internal static class KnownOptions
         GuidStyle,
         KeywordStyle,
         CheckForUpdates,
-        EnableBundleFeatures
+        EnableBundleFeatures,
+        AnalyzeUnopenFiles
     ];
 #endif
 }

@@ -133,7 +133,7 @@ internal class FileDiagnostics : IWorkspaceFile, IDiagnosticSink
 
         _externalDiagnostics = _externalDiagnostics.Add(kvp);
         _diagnostics.AddRange(diags);
-        _manager.PushDiagnostics(this, new Container<Diagnostic>(_diagnostics));
+        _manager.PushDiagnostics(this, GetCurrentDiagnostics());
     }
 
     internal void ClearExternalDiagnostics(FileDiagnostics fromFile)
@@ -233,7 +233,6 @@ internal class FileDiagnostics : IWorkspaceFile, IDiagnosticSink
         );
 
         lock (model.Lock)
-        lock (sourceFile.TreeSync)
         {
             model.RebuildLocked(sourceFile, false);
 
@@ -351,56 +350,42 @@ internal class FileDiagnostics : IWorkspaceFile, IDiagnosticSink
             FileDiagnostics assetDiagnostics = _manager.GetOrAddFile(TypeInfo.AssetPath, uri: null);
 
             ISourceFile? srcFile = assetDiagnostics.GetSourceFile();
-            bool hasAssetLock = false;
-            try
+            if (srcFile is not IAssetSourceFile assetSrcFile)
             {
-                if (srcFile is not IAssetSourceFile assetSrcFile)
-                {
-                    DateTime lastWriteTime;
+                DateTime lastWriteTime;
 
-                    do
+                do
+                {
+                    lastWriteTime = FileHelper.GetLastWriteTimeUTCSafe(TypeInfo.AssetPath, DateTime.MinValue);
+
+                    string? assetText;
+                    try
                     {
-                        lastWriteTime = FileHelper.GetLastWriteTimeUTCSafe(TypeInfo.AssetPath, DateTime.MinValue);
-
-                        string? assetText;
-                        try
-                        {
-                            assetText = File.ReadAllText(TypeInfo.AssetPath);
-                        }
-                        catch (SystemException)
-                        {
-                            goto otherFile;
-                        }
-
-                        using (SourceNodeTokenizer assetTokenizer = new SourceNodeTokenizer(
-                            assetText,
-                            SourceNodeTokenizerOptions.Default | SourceNodeTokenizerOptions.SkipLocalizationInAssets
-                        ))
-                        {
-                            SourceNodeTokenizer.RootInfo assetRootInfo = SourceNodeTokenizer.RootInfo.Asset(assetDiagnostics, _services.Database);
-                            srcFile = assetTokenizer.ReadRootDictionary(assetRootInfo);
-                        }
-
-                        TryAddLocalizationFiles(ref srcFile, TypeInfo.AssetPath);
-                        assetSrcFile = (IAssetSourceFile)srcFile;
-                        assetDiagnostics._cachedSourceFile = assetSrcFile;
-                        assetDiagnostics._sourceFileEffectiveDate = lastWriteTime;
+                        assetText = File.ReadAllText(TypeInfo.AssetPath);
                     }
-                    while (lastWriteTime != FileHelper.GetLastWriteTimeUTCSafe(TypeInfo.AssetPath, DateTime.MinValue));
-                }
-                else
-                {
-                    assetSrcFile.TreeSync.Enter();
-                    hasAssetLock = true;
-                }
+                    catch (SystemException)
+                    {
+                        goto otherFile;
+                    }
 
-                sourceFile = tokenizer.ReadRootDictionary(SourceNodeTokenizer.RootInfo.Localization(this, _services.Database, assetSrcFile));
+                    using (SourceNodeTokenizer assetTokenizer = new SourceNodeTokenizer(
+                        assetText,
+                        SourceNodeTokenizerOptions.Default | SourceNodeTokenizerOptions.SkipLocalizationInAssets
+                    ))
+                    {
+                        SourceNodeTokenizer.RootInfo assetRootInfo = SourceNodeTokenizer.RootInfo.Asset(assetDiagnostics, _services.Database);
+                        srcFile = assetTokenizer.ReadRootDictionary(assetRootInfo);
+                    }
+
+                    TryAddLocalizationFiles(ref srcFile, TypeInfo.AssetPath);
+                    assetSrcFile = (IAssetSourceFile)srcFile;
+                    assetDiagnostics._cachedSourceFile = assetSrcFile;
+                    assetDiagnostics._sourceFileEffectiveDate = lastWriteTime;
+                }
+                while (lastWriteTime != FileHelper.GetLastWriteTimeUTCSafe(TypeInfo.AssetPath, DateTime.MinValue));
             }
-            finally
-            {
-                if (hasAssetLock)
-                    srcFile!.TreeSync.Exit();
-            }
+
+            sourceFile = tokenizer.ReadRootDictionary(SourceNodeTokenizer.RootInfo.Localization(this, _services.Database, assetSrcFile));
         }
         else
         {
@@ -448,14 +433,14 @@ internal class FileDiagnostics : IWorkspaceFile, IDiagnosticSink
                 if (sourceFile == null)
                 {
                     _pendingLocalizationAssetFile = assetFile;
-                    IWorkspaceFile wsFile = new ReferencedWorkspaceFile(
+                    ReferencedWorkspaceFile wsFile = new ReferencedWorkspaceFile(
                         localFile,
                         _services.Database,
                         this,
                         File.ReadAllText(localFile),
                         static (file, state, text) =>
                         {
-                            using SourceNodeTokenizer assetTokenizer = new SourceNodeTokenizer(text, SourceNodeTokenizerOptions.Default);
+                            using SourceNodeTokenizer assetTokenizer = new SourceNodeTokenizer(text);
 
                             FileDiagnostics diags = (FileDiagnostics)state!;
                             return assetTokenizer.ReadRootDictionary(SourceNodeTokenizer.RootInfo.Localization(file, diags._services.Database, diags._pendingLocalizationAssetFile!));

@@ -170,21 +170,27 @@ public sealed class ColorType : BaseVectorType<Color, ColorType>
 
         if (rProperty == null || gProperty == null || bProperty == null || (AllowAlpha && aProperty == null))
         {
-            if (rProperty == null)
+            if (args.DiagnosticSink != null)
             {
-                args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, rKey);
-            }
-            if (gProperty == null)
-            {
-                args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, gKey);
-            }
-            if (bProperty == null)
-            {
-                args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, bKey);
-            }
-            if (AllowAlpha && aProperty == null)
-            {
-                args.DiagnosticSink?.UNT1007(ref args, args.ParentNode, aKey);
+                if (rProperty == null)
+                {
+                    EmitLegacyUNT1007(ref args, rKey, gProperty, bProperty, aProperty);
+                }
+
+                if (gProperty == null)
+                {
+                    EmitLegacyUNT1007(ref args, gKey, rProperty, bProperty, aProperty);
+                }
+
+                if (bProperty == null)
+                {
+                    EmitLegacyUNT1007(ref args, bKey, rProperty, gProperty, aProperty);
+                }
+
+                if (AllowAlpha && aProperty == null)
+                {
+                    EmitLegacyUNT1007(ref args, aKey, rProperty, gProperty, bProperty);
+                }
             }
 
             value = default;

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Utility;
@@ -63,6 +64,7 @@ internal static class SemanticParserExtensions
         /// <summary>
         /// Create a <see cref="FileModelValue"/> object from a type parsed, optionally calling <see cref="ISemanticTypeParser{T}.TryParseSemantic"/> if needed and <paramref name="useSemanticParser"/> is <see langword="true"/>.
         /// </summary>
+        [DebuggerStepThrough]
         public bool TryParseSemanticOptional(ref TypeParserArgs<T> args, ref FileEvaluationContext ctx, out Optional<T> value, bool useSemanticParser, out FileModelValue? model)
         {
             if (useSemanticParser && parser is ISemanticTypeParser<T> semanticTypeParser)

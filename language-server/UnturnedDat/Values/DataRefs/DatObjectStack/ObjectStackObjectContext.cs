@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using UnturnedDat.Data.Diagnostics;
@@ -31,7 +32,8 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
     private LightweightBitArray _propertyVisitedMap;
 
     private ImmutableArray<FileModelProperty?>.Builder? _propertyListBuilder;
-
+    private Stack<PooledList<PropertyNodeSpan>>? _propertySpanBuffer;
+    private PooledList<PropertyNodeSpan>? _propertySpanBufferCache;
 
     public DatCustomType Type { get; }
     public ObjectContextType ObjectContext { get; }
@@ -240,6 +242,11 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
                 properties = _propertyListBuilder.MoveToImmutableOrCopy();
                 _propertyListBuilder = null;
             }
+            if (_propertySpanBuffer != null)
+            {
+                StackPool<PooledList<PropertyNodeSpan>>.Return(_propertySpanBuffer);
+                _propertySpanBuffer = null;
+            }
         }
 
         // was legacy base property referenced? ex. was "Condition_0" referenced instead of just it's properties, like "Condition_0_ID"
@@ -302,8 +309,8 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
                     if (_parserArgs.Property == null)
                     {
                         _parserArgs.Result = useIncludedDefault
-                            ? TypeParserResult.UsedIncludedDefaultValueNoneAvailable
-                            : TypeParserResult.UsedDefaultValueNoneAvailable;
+                            ? TypeParserResult.MissingIncludedDefaultValue
+                            : TypeParserResult.MissingDefaultValue;
                         return;
                     }
 
@@ -420,6 +427,7 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
             bool foundProperty;
             IDictionarySourceNode? parentDictionary;
             IPropertySourceNode? propertyNode;
+            int propertySpanOffset = 0;
             if (Context == PropertyResolutionContext.Legacy)
             {
                 if (useAltContext)
@@ -435,8 +443,12 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
                 }
 
                 foundProperty = parentDictionary.TryGetProperty(property, ref ctx, out propertyNode, LegacyExpansionFilter.Legacy, _baseKey);
-                if (foundProperty && propertyNode == _parserArgs.ParentNode)
-                    _implicitlyReferencedParentNode = true;
+                if (foundProperty)
+                {
+                    propertySpanOffset = _parserArgs.GetBaseKeyOffset(propertyNode!.Key);
+                    if (propertyNode == _parserArgs.ParentNode)
+                        _implicitlyReferencedParentNode = true;
+                }
             }
             else
             {
@@ -487,13 +499,14 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
             _valueNode = propertyNode?.Value;
             _visitorUseAltContext = useAltContext;
             _visitorResult = TypeParserResult.Failed;
+            _visitorSpanOffset = propertySpanOffset;
 
             ObjectStackObjectContext visitor = this;
             propertyType.Visit(ref visitor);
 
             if (Context == PropertyResolutionContext.Legacy && foundProperty && _explicitlyReferencedParentNode is not false)
             {
-                _parserArgs.ReferencedPropertySink?.AcceptReferencedProperty(_parserArgs.CreateSubKeySpan(propertyNode!));
+                _parserArgs.ReferencedPropertySink?.AcceptReferencedProperty(new PropertyNodeSpan(propertyNode!, propertySpanOffset));
             }
 
             if (_visitorValue == null)
@@ -508,7 +521,7 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
 
             hasValue = _visitorResult
                 is TypeParserResult.Successful
-                or TypeParserResult.UsedIncludedDefaultValueNoneAvailable
+                or TypeParserResult.MissingIncludedDefaultValue
                 or TypeParserResult.UsedIncludedDefaultValue
                 or TypeParserResult.Failed;
 
@@ -528,9 +541,9 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
             _anyPassed = true;
 
             if (_visitorResult is TypeParserResult.UsedDefaultValue
-                or TypeParserResult.UsedDefaultValueNoneAvailable
+                or TypeParserResult.MissingDefaultValue
                 or TypeParserResult.UsedIncludedDefaultValue
-                or TypeParserResult.UsedIncludedDefaultValueNoneAvailable)
+                or TypeParserResult.MissingIncludedDefaultValue)
             {
                 return;
             }
@@ -707,6 +720,7 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
     private bool _visitorUseAltContext;
     private IValue? _visitorValue;
     private TypeParserResult _visitorResult;
+    private int _visitorSpanOffset;
 
     public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
     {
@@ -714,9 +728,9 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
         DatProperty property = _propertyMap[index];
 
         IReferencedPropertySink? propSink = null;
-        if (Context == PropertyResolutionContext.Legacy || type.TrimmingBehavior > PropertySearchTrimmingBehavior.CreatesSiblingPropertiesInSameFile)
+        if (Context == PropertyResolutionContext.Legacy)
         {
-            propSink = this;
+            propSink = this.TakeOnlyPrefix(_visitorSpanOffset, tee: _parserArgs.ReferencedPropertySink);
         }
 
         TypeParserArgs<TValue> parseArgs = new TypeParserArgs<TValue>
@@ -741,10 +755,25 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
             parseArgs.BaseKey = _baseKey;
         }
 
+        if (_propertyListBuilder != null)
+        {
+            _propertySpanBuffer ??= StackPool<PooledList<PropertyNodeSpan>>.Get(8);
+            if (_propertySpanBufferCache != null)
+            {
+                _propertySpanBuffer.Push(_propertySpanBufferCache);
+                _propertySpanBufferCache = null;
+            }
+            else
+            {
+                _propertySpanBuffer.Push(new PooledList<PropertyNodeSpan>(8));
+            }
+        }
+
         // note that TryParse can call this visitor again, so don't rely on any fields after this line
         bool result = type.Parser.TryParseSemanticOptional(ref parseArgs, ref ctx, out Optional<TValue> value, _propertyListBuilder != null, out FileModelValue? model);
         if (_propertyListBuilder != null && model != null)
         {
+            PooledList<PropertyNodeSpan> list = _propertySpanBuffer!.Peek();
             IPropertySourceNode? propNode = _parentNode as IPropertySourceNode;
             _propertyListBuilder[index] = new FileModelProperty
             {
@@ -752,12 +781,26 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
                 Position = ctx.RootPosition,
                 Property = property,
                 IsIncluded = propNode != null
-                             || parseArgs.Result is TypeParserResult.Successful or TypeParserResult.UsedIncludedDefaultValue or TypeParserResult.UsedIncludedDefaultValueNoneAvailable,
-                // todo
-                PropertyNodes = OneOrMore<PropertyNodeSpan>.Null,
-                PrimaryPropertyNode = PropertyNodeSpan.FullOrDefault(propNode)
+                             || parseArgs.Result is TypeParserResult.Successful
+                                                 or TypeParserResult.UsedIncludedDefaultValue
+                                                 or TypeParserResult.MissingIncludedDefaultValue,
+                PropertyNodes = OneOrMore<PropertyNodeSpan>.CreateUnsafe(list),
+                PrimaryPropertyNode = propNode == null
+                                          ? default
+                                          : new PropertyNodeSpan(propNode, _visitorSpanOffset)
             };
         }
+
+        if (_propertyListBuilder != null)
+        {
+            PooledList<PropertyNodeSpan> list = _propertySpanBuffer!.Pop();
+            if (_propertySpanBufferCache == null || list.Capacity > _propertySpanBufferCache.Capacity)
+            {
+                list.Clear();
+                _propertySpanBufferCache = list;
+            }
+        }
+
         if (!result)
         {
             return;
@@ -834,8 +877,14 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
         if (property == _parserArgs.ParentNode)
             _explicitlyReferencedParentNode = true;
 
-        _parserArgs.ReferencedPropertySink?.AcceptReferencedProperty(propertySpan);
+        // _parserArgs.ReferencedPropertySink?.AcceptReferencedProperty(propertySpan);
         ++_referenceCount;
+
+        if (_propertySpanBuffer is not { Count: > 0 })
+            return;
+
+        PooledList<PropertyNodeSpan> s = _propertySpanBuffer.Peek();
+        s.Add(propertySpan);
     }
 
     void IReferencedPropertySink.AcceptDereferencedProperty(IPropertySourceNode property)
@@ -843,7 +892,7 @@ internal sealed class ObjectStackObjectContext : ObjectStackContext, ITypeVisito
         if (property == _parserArgs.ParentNode)
             _explicitlyReferencedParentNode = false;
 
-        _parserArgs.ReferencedPropertySink?.AcceptDereferencedProperty(property);
+        // _parserArgs.ReferencedPropertySink?.AcceptDereferencedProperty(property);
     }
 
     #endregion

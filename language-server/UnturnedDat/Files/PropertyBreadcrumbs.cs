@@ -3,13 +3,10 @@ using System.Buffers;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Text;
-using UnturnedDat.Data.Parsing;
 using UnturnedDat.Data.Properties;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
-using UnturnedDat.Data.Values;
 
 namespace UnturnedDat.Data.Files;
 
@@ -123,6 +120,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// </summary>
     /// <param name="key">The key of a dictionary or name of a property.</param>
     /// <param name="index">Index of the list this key leads to, or -1.</param>
+    /// <param name="filter">Filter used to create nodes.</param>
     /// <returns>The new breadcrumbs.</returns>
     /// <exception cref="ArgumentNullException"/>
     public PropertyBreadcrumbs Combine(string key, int index = -1, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
@@ -138,6 +136,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// </summary>
     /// <param name="property">The property to evaluate next.</param>
     /// <param name="index">Index of the list this property evaluates to, or -1.</param>
+    /// <param name="filter">Filter used to create nodes.</param>
     /// <returns>The new breadcrumbs.</returns>
     /// <exception cref="ArgumentNullException"/>
     public PropertyBreadcrumbs Combine(DatProperty property, int index = -1, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
@@ -152,6 +151,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// Creates new breadcrumbs with the given list value index appended to the current breadcrumbs.
     /// </summary>
     /// <param name="index">Index within the previous value's list.</param>
+    /// <param name="filter">Filter used to create nodes.</param>
     /// <returns>The new breadcrumbs.</returns>
     public PropertyBreadcrumbs Combine(int index, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
@@ -165,7 +165,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// Creates new breadcrumbs with the given node appended to the current breadcrumbs.
     /// </summary>
     /// <param name="node">The property or list element to evaluate next.</param>
-    /// <param name="index">Index of the list this property evaluates to, or -1.</param>
+    /// <param name="filter">Filter used to create nodes.</param>
     /// <returns>The new breadcrumbs.</returns>
     /// <exception cref="ArgumentException"><paramref name="node"/> must be either a <see cref="IPropertySourceNode"/> or be the direct child of a list.</exception>
     /// <exception cref="ArgumentNullException"/>
@@ -232,6 +232,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <remarks>The value returned by this method needs to be further resolved using <see cref="ResolveFromPropertyRef"/> before it can function properly.</remarks>
     /// <param name="propertyRef">The input string to parse.</param>
     /// <param name="propertyName">The name of the property which is located at the returned breadcrumbs.</param>
+    /// <param name="filter">Filter used to create nodes.</param>
     /// <returns>The location of the described property.</returns>
     public static PropertyBreadcrumbs FromPropertyRef(ReadOnlySpan<char> propertyRef, out string propertyName, LegacyExpansionFilter filter = LegacyExpansionFilter.Modern)
     {
@@ -244,6 +245,7 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <remarks>The value returned by this method needs to be further resolved using <see cref="ResolveFromPropertyRef"/> before it can function properly.</remarks>
     /// <param name="propertyRef">The input string to parse.</param>
     /// <param name="propertyName">The name of the property which is located at the returned breadcrumbs.</param>
+    /// <param name="filter">Filter used to create nodes.</param>
     /// <returns>The location of the described property.</returns>
     public static PropertyBreadcrumbs FromPropertyRef(string propertyRef, out string propertyName, LegacyExpansionFilter filter = LegacyExpansionFilter.Either)
     {
@@ -563,86 +565,83 @@ public readonly struct PropertyBreadcrumbs : IEquatable<PropertyBreadcrumbs>
     /// <exception cref="ArgumentException"><paramref name="node"/> must be either a <see cref="IPropertySourceNode"/>, a <see cref="IDictionarySourceNode"/>, or the direct child of a list.</exception>
     public static PropertyBreadcrumbs FromNode(ISourceNode node)
     {
-        lock (node.File.TreeSync)
+        IParentSourceNode parentNode = node switch
         {
-            IParentSourceNode parentNode = node switch
-            {
-                IDictionarySourceNode d => d,
-                IListSourceNode l => l,
-                IValueSourceNode { Parent: IPropertySourceNode } v => v.Parent.Parent,
-                _ => node.Parent
-            };
+            IDictionarySourceNode d => d,
+            IListSourceNode l => l,
+            IValueSourceNode { Parent: IPropertySourceNode } v => v.Parent.Parent,
+            _ => node.Parent
+        };
 
-            // property is in root dictionary
-            if (ReferenceEquals(parentNode, node.File))
-            {
-                return Root;
-            }
-
-            IDictionarySourceNode? assetData = null, metadata = null;
-
-            // property is in "Asset" or "Metadata" sections
-            if (node.File is IAssetSourceFile assetFile)
-            {
-                assetData = assetFile.GetAssetDataDictionary();
-                metadata = assetFile.GetMetadataDictionary();
-                if (ReferenceEquals(parentNode, assetData) || ReferenceEquals(parentNode, metadata))
-                {
-                    return Root;
-                }
-            }
-
-            int parentCt = 0;
-            int sectionCt = 0;
-            for (ISourceNode? p = parentNode; p != null && !ReferenceEquals(p, assetData) && !ReferenceEquals(p, metadata); p = p.ParentOrNull)
-            {
-                ++parentCt;
-                if (p is IListSourceNode or IDictionarySourceNode { Parent: IPropertySourceNode })
-                    ++sectionCt;
-            }
-
-            if (parentCt == 0)
-            {
-                return Root;
-            }
-
-            PropertyBreadcrumbSection[] sections = new PropertyBreadcrumbSection[sectionCt];
-
-            int lastIndex = node.Index;
-            IParentSourceNode parent = parentNode;
-            for (int i = 0; i < parentCt; ++i)
-            {
-                switch (parent)
-                {
-                    case IListSourceNode list:
-                        if (list.Parent is IPropertySourceNode propertyNode)
-                        {
-                            sections[--sectionCt] = new PropertyBreadcrumbSection(propertyNode, LegacyExpansionFilter.Modern, lastIndex, propertyNode.Key);
-                        }
-                        else
-                        {
-                            sections[--sectionCt] = new PropertyBreadcrumbSection(list, LegacyExpansionFilter.Modern, lastIndex, null);
-                        }
-                        lastIndex = parent.Index;
-                        break;
-
-                    case IDictionarySourceNode dict:
-                        if (dict.Parent is IPropertySourceNode prop)
-                        {
-                            sections[--sectionCt] = new PropertyBreadcrumbSection(prop, LegacyExpansionFilter.Modern, prop.Key);
-                            lastIndex = -1;
-                            break;
-                        }
-
-                        lastIndex = dict.Index;
-                        break;
-                }
-
-                parent = parent.Parent;
-            }
-
-            return new PropertyBreadcrumbs(sections);
+        // property is in root dictionary
+        if (ReferenceEquals(parentNode, node.File))
+        {
+            return Root;
         }
+
+        IDictionarySourceNode? assetData = null, metadata = null;
+
+        // property is in "Asset" or "Metadata" sections
+        if (node.File is IAssetSourceFile assetFile)
+        {
+            assetData = assetFile.GetAssetDataDictionary();
+            metadata = assetFile.GetMetadataDictionary();
+            if (ReferenceEquals(parentNode, assetData) || ReferenceEquals(parentNode, metadata))
+            {
+                return Root;
+            }
+        }
+
+        int parentCt = 0;
+        int sectionCt = 0;
+        for (ISourceNode? p = parentNode; p != null && !ReferenceEquals(p, assetData) && !ReferenceEquals(p, metadata); p = p.ParentOrNull)
+        {
+            ++parentCt;
+            if (p is IListSourceNode or IDictionarySourceNode { Parent: IPropertySourceNode })
+                ++sectionCt;
+        }
+
+        if (parentCt == 0)
+        {
+            return Root;
+        }
+
+        PropertyBreadcrumbSection[] sections = new PropertyBreadcrumbSection[sectionCt];
+
+        int lastIndex = node.Index;
+        IParentSourceNode parent = parentNode;
+        for (int i = 0; i < parentCt; ++i)
+        {
+            switch (parent)
+            {
+                case IListSourceNode list:
+                    if (list.Parent is IPropertySourceNode propertyNode)
+                    {
+                        sections[--sectionCt] = new PropertyBreadcrumbSection(propertyNode, LegacyExpansionFilter.Modern, lastIndex, propertyNode.Key);
+                    }
+                    else
+                    {
+                        sections[--sectionCt] = new PropertyBreadcrumbSection(list, LegacyExpansionFilter.Modern, lastIndex, null);
+                    }
+                    lastIndex = parent.Index;
+                    break;
+
+                case IDictionarySourceNode dict:
+                    if (dict.Parent is IPropertySourceNode prop)
+                    {
+                        sections[--sectionCt] = new PropertyBreadcrumbSection(prop, LegacyExpansionFilter.Modern, prop.Key);
+                        lastIndex = -1;
+                        break;
+                    }
+
+                    lastIndex = dict.Index;
+                    break;
+            }
+
+            parent = parent.Parent;
+        }
+
+        return new PropertyBreadcrumbs(sections);
     }
     /*
     public unsafe bool TryVisitContext<TVisitor>(ref FileEvaluationContext ctx, ref TVisitor visitor, DatProperty? finalProperty)
@@ -1617,7 +1616,7 @@ public ref struct PropertyBreadcrumbsBuilder
     /// <summary>
     /// Append a property access to the builder.
     /// </summary>
-    /// <param name="propertyName">The name of a property to access.</param>
+    /// <param name="property">The property to access.</param>
     /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
     /// <returns>A reference to the original builder.</returns>
     [UnscopedRef]
@@ -1634,7 +1633,7 @@ public ref struct PropertyBreadcrumbsBuilder
     /// <summary>
     /// Append an indexed property access to the builder.
     /// </summary>
-    /// <param name="propertyName">The name of a property to access.</param>
+    /// <param name="property">The property to access.</param>
     /// <param name="index">The index within the given property's value to access.</param>
     /// <param name="context">Whether the property is accessed using the modern (dictionary) format or the legacy underscore format.</param>
     /// <returns>A reference to the original builder.</returns>

@@ -456,4 +456,7 @@
   <data name="UNT1030_RequiredAsset" xml:space="preserve">
     <value>Localization property '{0}' expected an asset file to be present alongside this localization file.</value>
   </data>
+  <data name="UNT107" xml:space="preserve">
+    <value>Property '{1}' missing from legacy object '{0}'.</value>
+  </data>
 </root>

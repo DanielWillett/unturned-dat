@@ -33,13 +33,10 @@ public class PropertyNode : AnySourceNode, IPropertySourceNode
                     return v;
             }
 
-            lock (File.TreeSync)
-            {
-                _value = ValueSource.GetNode(null) as IAnyValueSourceNode;
-                (_value as AnySourceNode)?.SetParentInfo(File, this);
-                _hasValue = true;
-                return _value;
-            }
+            _value = ValueSource.GetNode(null) as IAnyValueSourceNode;
+            (_value as AnySourceNode)?.SetParentInfo(File, this);
+            _hasValue = true;
+            return _value;
         }
     }
 
@@ -80,22 +77,9 @@ public class PropertyNode : AnySourceNode, IPropertySourceNode
         if (_value == null)
             return;
 
-        if (file != null)
+        if (_value is AnySourceNode n)
         {
-            lock (file.TreeSync)
-            {
-                if (_value is AnySourceNode n)
-                {
-                    n.SetParentInfo(file, this);
-                }
-            }
-        }
-        else
-        {
-            if (_value is AnySourceNode n)
-            {
-                n.SetParentInfo(null, this);
-            }
+            n.SetParentInfo(file, this);
         }
     }
 
@@ -103,13 +87,7 @@ public class PropertyNode : AnySourceNode, IPropertySourceNode
     {
         if (_hasValue)
         {
-            lock (File.TreeSync)
-            {
-                if (_hasValue)
-                {
-                    return _value?.Range ?? default;
-                }
-            }
+            return _value?.Range ?? default;
         }
 
         LazySource src = ValueSource;
@@ -137,27 +115,21 @@ public class PropertyNode : AnySourceNode, IPropertySourceNode
         // get the string value without necessarily instantiating the node
         if (_hasValue)
         {
-            lock (File.TreeSync)
+            if (_value is not IValueSourceNode n)
             {
-                if (_hasValue)
+                if (_value == null)
                 {
-                    if (_value is not IValueSourceNode n)
-                    {
-                        if (_value == null)
-                        {
-                            isQuoted = false;
-                            return null;
-                        }
-
-                        throw new InvalidOperationException("Expected value.");
-                    }
-
-                    (string value, isQuoted) = (n.Value, n.IsQuoted);
-                    _valueStringIsQuoted = isQuoted;
-                    _valueString = value;
-                    return value;
+                    isQuoted = false;
+                    return null;
                 }
+
+                throw new InvalidOperationException("Expected value.");
             }
+
+            (string value, isQuoted) = (n.Value, n.IsQuoted);
+            _valueStringIsQuoted = isQuoted;
+            _valueString = value;
+            return value;
         }
 
         LazySource src = ValueSource;
@@ -203,14 +175,8 @@ public class PropertyNode : AnySourceNode, IPropertySourceNode
             return KeyIsQuoted ? $"\"{Key}\"" : Key;
         }
 
-        IAnyValueSourceNode? v;
-        string key;
-        lock (File.TreeSync)
-        {
-            v = Value;
-            key = Key;
-        }
-
+        IAnyValueSourceNode? v = Value;
+        string key = Key;
         if (v == null)
             return KeyIsQuoted ? $"\"{key}\"" : key;
 

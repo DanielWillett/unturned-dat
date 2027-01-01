@@ -25,6 +25,7 @@ public readonly struct PropertyNodeSpan : IEquatable<PropertyNodeSpan>
     /// <summary>
     /// The last character's index in the property node's key. Inclusive.
     /// </summary>
+    /// <remarks>For an empty span, this may be <c><see cref="StartIndex"/> - 1</c>.</remarks>
     public readonly int EndIndex;
 
     /// <summary>
@@ -99,12 +100,18 @@ public readonly struct PropertyNodeSpan : IEquatable<PropertyNodeSpan>
         if (startIndex < 0)
             throw new ArgumentOutOfRangeException(nameof(startIndex), startIndex, null);
 
-        if (endIndex < -1)
+        if (endIndex < startIndex - 1)
             throw new ArgumentOutOfRangeException(nameof(endIndex), endIndex, null);
 
         string key = propertyNode.Key;
-        if (startIndex + endIndex >= key.Length)
+        if (startIndex == key.Length + 1)
+            --startIndex;
+        if (endIndex == key.Length + 1)
+            --endIndex;
+        if (startIndex >= key.Length)
             throw new ArgumentException(Properties.Resources.ArgumentException_PropertyNodeSpan_Contained, nameof(startIndex));
+        if (endIndex >= key.Length)
+            throw new ArgumentException(Properties.Resources.ArgumentException_PropertyNodeSpan_Contained, nameof(endIndex));
         
         PropertyNode = propertyNode;
         StartIndex = startIndex;
@@ -158,10 +165,27 @@ public readonly struct PropertyNodeSpan : IEquatable<PropertyNodeSpan>
         return node == null ? default : new PropertyNodeSpan(node);
     }
 
+    /// <summary>
+    /// Creates an empty <see cref="PropertyNodeSpan"/> that marks a position in the node
+    /// </summary>
+    public static PropertyNodeSpan Caret(IPropertySourceNode node, int position)
+    {
+        return new PropertyNodeSpan(node, position, position - 1);
+    }
+
     /// <inheritdoc />
     public bool Equals(PropertyNodeSpan other)
     {
         return Equals(in other);
+    }
+
+    /// <summary>
+    /// Determines whether or not this span contains another span.
+    /// They must have the same <see cref="PropertyNode"/> for this to return <see langword="true"/>.
+    /// </summary>
+    public bool Contains(PropertyNodeSpan other)
+    {
+        return other.PropertyNode == PropertyNode && StartIndex <= other.StartIndex && EndIndex >= other.EndIndex;
     }
 
     /// <inheritdoc />
@@ -170,7 +194,7 @@ public readonly struct PropertyNodeSpan : IEquatable<PropertyNodeSpan>
         return obj is PropertyNodeSpan span && Equals(in span);
     }
 
-    /// <inheritdoc cref="IEquatable{T}.Equals" />
+    /// <inheritdoc cref="IEquatable{T}.Equals(T)" />
     public bool Equals(in PropertyNodeSpan span)
     {
         if (PropertyNode == null)

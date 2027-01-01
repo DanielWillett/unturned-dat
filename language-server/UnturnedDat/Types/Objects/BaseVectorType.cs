@@ -27,6 +27,11 @@ public abstract class BaseVectorType<TVector, TSelf> :
 
     public override ITypeParser<TVector> Parser => this;
 
+    /// <summary>
+    /// Changes <see cref="EmitLegacyUNT1007"/> to emit a suggestion (UNT107) instead of a warning (UNT1007).
+    /// </summary>
+    protected virtual bool AllowMissingLegacyProperties => false;
+
     public override PropertySearchTrimmingBehavior TrimmingBehavior => (Options & VectorTypeOptions.Legacy) != 0
         ? PropertySearchTrimmingBehavior.CreatesOtherPropertiesInSameFileAtSameLevel
         : PropertySearchTrimmingBehavior.ExactPropertyOnly;
@@ -34,6 +39,24 @@ public abstract class BaseVectorType<TVector, TSelf> :
     protected BaseVectorType(VectorTypeOptions options)
     {
         Options = options;
+    }
+
+    protected void EmitLegacyUNT1007(ref TypeParserArgs<TVector> args, string propertyName, params IPropertySourceNode?[] nodes)
+    {
+        if (args.DiagnosticSink == null)
+            return;
+
+        for (int i = 0; i < nodes.Length; ++i)
+        {
+            if (nodes[i] is not { } node)
+                continue;
+
+            if (AllowMissingLegacyProperties)
+                args.DiagnosticSink.UNT107(ref args, node, propertyName, args.Property?.Key);
+            else
+                args.DiagnosticSink.UNT1007(ref args, node, propertyName, args.Property?.Key);
+            break;
+        }
     }
 
     private bool TryParseLegacy(
@@ -236,6 +259,9 @@ public abstract class BaseVectorType<TVector, TSelf> :
                 args.CreateTypeConverterParseArgs(out TypeConverterParseArgs<TVector> parseArgs, v.Value);
                 if (!TryParseFromString(v.Value, out parsed, args.ReferenceNode, ref parseArgs))
                 {
+                    if (args.MissingValueBehavior == TypeParserMissingValueBehavior.FallbackToDefaultValue)
+                        return TypeParsers.TryApplyMissingValueBehaviorToNullValue(ref args, ref ctx, out value);
+
                     sendNullMsg = false;
                     if (!args.ShouldIgnoreFailureDiagnostic)
                     {
@@ -274,6 +300,11 @@ public abstract class BaseVectorType<TVector, TSelf> :
                 value = parsed;
                 args.Result = TypeParserResult.Successful;
                 return true;
+        }
+
+        if (args.MissingValueBehavior == TypeParserMissingValueBehavior.FallbackToDefaultValue)
+        {
+            return TypeParsers.TryApplyMissingValueBehaviorToNullValue(ref args, ref ctx, out value);
         }
 
         args.Result = TypeParserResult.Failed;

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace UnturnedDat.Data.Utility;
@@ -73,7 +74,20 @@ public readonly struct OneOrMore<T> : IEquatable<OneOrMore<T>>, IEquatable<T>, I
         {
             0 => Null,
             1 => new OneOrMore<T>(array[0]),
-            _ => new OneOrMore<T>(array)
+            _ => new OneOrMore<T>(array, default)
+        };
+    }
+
+    /// <summary>
+    /// Creates a <see cref="OneOrMore{T}"/> but skips any duplication checks.
+    /// </summary>
+    public static OneOrMore<T> CreateUnsafe(IList<T> list)
+    {
+        return list.Count switch
+        {
+            0 => Null,
+            1 => new OneOrMore<T>(list[0]),
+            _ => new OneOrMore<T>(list.ToArray(), default)
         };
     }
 

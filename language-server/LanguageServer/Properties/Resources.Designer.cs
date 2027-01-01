@@ -196,6 +196,33 @@ namespace UnturnedDat.LanguageServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Analyzing project....
+        /// </summary>
+        internal static string Message_SolvingDiagnostics {
+            get {
+                return ResourceManager.GetString("Message_SolvingDiagnostics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Project analyzed..
+        /// </summary>
+        internal static string Message_SolvingDiagnostics_Complete {
+            get {
+                return ResourceManager.GetString("Message_SolvingDiagnostics_Complete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scanning all project files for errors....
+        /// </summary>
+        internal static string Message_SolvingDiagnostics_Desc {
+            get {
+                return ResourceManager.GetString("Message_SolvingDiagnostics_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to There&apos;s an update available for the Unturned Data Files extension: v{0}..
         /// </summary>
         internal static string Message_UpdateAvailable {

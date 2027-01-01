@@ -7,6 +7,7 @@ using System.Text;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -41,22 +42,26 @@ internal class HoverHandler : IHoverHandler
     public async Task<Hover?> Handle(HoverParams request, CancellationToken cancellationToken)
     {
         await _startupWait.WaitForStartupAsync();
+        
+        cancellationToken.ThrowIfCancellationRequested();
 
         if (!_evalFactory.TryCreate(
                 request.Position,
                 request.TextDocument.Uri,
                 out FileEvaluationContext ctx,
                 out DatProperty? property,
-                out IPropertySourceNode? propertyNode,
-                out ISourceNode? hoverNode
+                out PropertyNodeSpan span,
+                out ISourceNode? hoverNode,
+                out OpenedFile? file,
+                out FileModelValue? modelValue
             ) && hoverNode == null)
         {
             return null;
         }
 
-        HoverMarkdownBuilder builder = new HoverMarkdownBuilder(new StringBuilder(128), propertyNode);
+        HoverMarkdownBuilder builder = new HoverMarkdownBuilder(new StringBuilder(128), span.PropertyNode!);
 
-        FileRange range = hoverNode.Range;
+        FileRange range = span.IsDefaultOrEmpty ? default : span.ToFileRange(file!);
 
         if (property == null)
         {
@@ -74,17 +79,16 @@ internal class HoverHandler : IHoverHandler
             metadataVisitor.Property = property;
             metadataVisitor.IsOnValue = hoverNode is IAnyValueSourceNode;
             metadataVisitor.Appended = false;
-            metadataVisitor.PropertyNode = propertyNode;
-
-            property.VisitValueUnsafe(
-                ref metadataVisitor,
-                ref ctx,
-                missingValueBahvior: TypeParserMissingValueBehavior.FallbackToDefaultValue
-            );
+            metadataVisitor.PropertyNode = span.PropertyNode;
+            modelValue?.Value?.VisitValueUnsafe(ref metadataVisitor, ref ctx);
 
             if (!metadataVisitor.Appended)
             {
                 type.Visit(ref metadataVisitor);
+            }
+            if (!metadataVisitor.Appended)
+            {
+                builder.UnknownValue(property, type, ref ctx, hasValue: type is NullType);
             }
         }
 
@@ -354,7 +358,7 @@ public readonly struct HoverMarkdownBuilder
 
         _hov.AppendLine().AppendLine().Append('-', 3).AppendLine().AppendLine();
 
-        if (type != null)
+        if (type != null && type is not NullType)
         {
             _hov.Append("**").Append(type.DisplayName).Append("**").AppendLine().AppendLine()
                 .Append('-', 3).AppendLine().AppendLine();

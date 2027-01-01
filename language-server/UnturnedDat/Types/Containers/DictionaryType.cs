@@ -685,7 +685,7 @@ public class DictionaryType<TKeyType, TValueType>
                     allPassed = false;
                     defaultValue = default;
                     if (Options.DefaultValue == null)
-                        valueParseResult = TypeParserResult.UsedDefaultValueNoneAvailable;
+                        valueParseResult = TypeParserResult.MissingDefaultValue;
                 }
 
                 pair = new DictionaryPair<TValueType>(key, defaultValue);

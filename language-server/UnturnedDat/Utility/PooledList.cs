@@ -2,6 +2,7 @@
 using System.Buffers;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data;
 using System.Threading;
 
 namespace UnturnedDat.Data.Utility;
@@ -23,6 +24,8 @@ public class PooledList<T> : IList<T>, IReadOnlyList<T>, IList, IDisposable
 
     /// <inheritdoc cref="ICollection{T}.Count" />
     public int Count => _size;
+
+    public int Capacity => _items.Length;
 
     public PooledList() : this(0) { }
 

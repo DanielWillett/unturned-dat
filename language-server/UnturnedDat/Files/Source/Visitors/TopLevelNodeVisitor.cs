@@ -14,25 +14,19 @@ public abstract class TopLevelNodeVisitor : NodeVisitor, ISourceNodeVisitor
 
     void ISourceNodeDictionaryVisitor.AcceptDictionary(IDictionarySourceNode node)
     {
-        lock (node.File.TreeSync)
+        ImmutableArray<ISourceNode> nodes = node.Children;
+        for (int i = 0; i < nodes.Length; ++i)
         {
-            ImmutableArray<ISourceNode> nodes = node.Children;
-            for (int i = 0; i < nodes.Length; ++i)
-            {
-                AcceptAnyIntl(nodes[i]);
-            }
+            AcceptAnyIntl(nodes[i]);
         }
     }
 
     void ISourceNodeListVisitor.AcceptList(IListSourceNode node)
     {
-        lock (node.File.TreeSync)
+        ImmutableArray<ISourceNode> nodes = node.Children;
+        for (int i = 0; i < nodes.Length; ++i)
         {
-            ImmutableArray<ISourceNode> nodes = node.Children;
-            for (int i = 0; i < nodes.Length; ++i)
-            {
-                AcceptAnyIntl(nodes[i]);
-            }
+            AcceptAnyIntl(nodes[i]);
         }
     }
 
@@ -40,11 +34,8 @@ public abstract class TopLevelNodeVisitor : NodeVisitor, ISourceNodeVisitor
 
     void ISourceNodePropertyVisitor.AcceptProperty(IPropertySourceNode node)
     {
-        lock (node.File.TreeSync)
-        {
-            IAnyValueSourceNode? value = node.Value;
-            AcceptAnyValueIntl(value);
-        }
+        IAnyValueSourceNode? value = node.Value;
+        AcceptAnyValueIntl(value);
     }
 
     private void AcceptAnyIntl(ISourceNode? node)

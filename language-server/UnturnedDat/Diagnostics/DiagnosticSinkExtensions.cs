@@ -171,6 +171,37 @@ public static class DiagnosticSinkExtensions
         }
 
         /// <summary>
+        /// Reports a related property missing for a property (not as a warning).
+        /// </summary>
+        public void UNT107<TDiagnosticProvider>(
+            ref TDiagnosticProvider provider,
+            ISourceNode node,
+            string requiredPropertyName,
+            string? propertyName = null,
+            ISourceFile? file = null
+        ) where TDiagnosticProvider : struct, IDiagnosticProvider
+        {
+            FileRange range;
+            if (node is IPropertySourceNode psn)
+            {
+                range = psn.ValueKind == SourceValueType.Value ? psn.GetFullRange() : psn.Range;
+                provider.RegisterFailureDiagnostic();
+            }
+            else
+            {
+                range = provider.GetRangeAndRegisterDiagnostic();
+            }
+
+            diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
+            {
+                Diagnostic = DatDiagnostics.UNT107,
+                Message = string.Format(DiagnosticResources.UNT107, propertyName ?? NodePropertyName(node, ref provider), requiredPropertyName),
+                Range = range,
+                File = file ?? provider.GetDefaultFile()
+            });
+        }
+
+        /// <summary>
         /// Reports the usage of an object for a bundle reference.
         /// </summary>
         public void UNT108<TDiagnosticProvider>(
@@ -277,13 +308,14 @@ public static class DiagnosticSinkExtensions
             ref TDiagnosticProvider provider,
             ISourceNode node,
             string requiredPropertyName,
+            string? propertyName = null,
             ISourceFile? file = null
         ) where TDiagnosticProvider : struct, IDiagnosticProvider
         {
             FileRange range;
             if (node is IPropertySourceNode psn)
             {
-                range = psn.Range;
+                range = psn.ValueKind == SourceValueType.Value ? psn.GetFullRange() : psn.Range;
                 provider.RegisterFailureDiagnostic();
             }
             else
@@ -294,7 +326,7 @@ public static class DiagnosticSinkExtensions
             diagnosticSink.AcceptDiagnostic(new DatDiagnosticMessage
             {
                 Diagnostic = DatDiagnostics.UNT1007,
-                Message = string.Format(DiagnosticResources.UNT1007, NodePropertyName(node, ref provider), requiredPropertyName),
+                Message = string.Format(DiagnosticResources.UNT1007, propertyName ?? NodePropertyName(node, ref provider), requiredPropertyName),
                 Range = range,
                 File = file ?? provider.GetDefaultFile()
             });

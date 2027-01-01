@@ -1,9 +1,11 @@
-﻿using Microsoft.Extensions.FileSystemGlobbing;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.FileSystemGlobbing;
 using Microsoft.Extensions.FileSystemGlobbing.Abstractions;
 using Microsoft.Extensions.Logging;
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
 using OmniSharp.Extensions.LanguageServer.Protocol.Server;
+using OmniSharp.Extensions.LanguageServer.Protocol.Server.WorkDone;
 using System.Collections.Concurrent;
 using UnturnedDat.Data.Analyzers;
 using UnturnedDat.Data.Diagnostics;
@@ -13,20 +15,26 @@ using UnturnedDat.Data.Utility;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Handlers;
 using UnturnedDat.LanguageServer.Utility;
+// ReSharper disable InconsistentlySynchronizedField
 
 namespace UnturnedDat.LanguageServer.Diagnostics;
 
 /// <summary>
 /// Handles keeping track of active files and publishing diagnostics.
 /// </summary>
-internal class DiagnosticsManager : IDisposable
+internal class DiagnosticsManager : IDisposable, IObserver<IConfigurationSection>
 {
     private readonly OpenedFileTracker _fileTracker;
     private readonly UnturnedAssetFileSyncHandler _fileSync;
     private readonly LspWorkspaceEnvironment _workspaceEnvironment;
     private readonly ILanguageServerFacade _languageServer;
     private readonly StartupWaitUtility _startupWait;
+    private readonly ConcurrentQueue<DiagnosticsWorkItem> _priorityWorkQueue;
     private readonly ConcurrentQueue<DiagnosticsWorkItem> _workQueue;
+    private readonly Lazy<IServerWorkDoneManager> _workDoneManager;
+    private bool _isDisposed;
+    private IDisposable? _configObserverHandle;
+    private int _workQueueSize;
     private readonly Lock _workerThreadLock = new Lock();
     private Thread? _diagnosticProcessorThread;
     private bool _isWorkerThreadRunning;
@@ -42,6 +50,8 @@ internal class DiagnosticsManager : IDisposable
     internal GlobalAnalyzers Analyzers;
     internal ISemanticModelProvider ModelProvider;
 
+    public bool AnalyzeUnopenFiles { get; private set; }
+
     public DiagnosticsManager(
         OpenedFileTracker fileTracker,
         UnturnedAssetFileSyncHandler fileSync,
@@ -49,10 +59,13 @@ internal class DiagnosticsManager : IDisposable
         ISemanticModelProvider modelProvider,
         ILanguageServerFacade languageServer,
         IParsingServices parsingServices,
+        LanguageServerConfigurationManager configurationManager,
         StartupWaitUtility startupWait,
         ILogger<DiagnosticsManager> logger,
-        GlobalAnalyzers analyzers)
+        GlobalAnalyzers analyzers,
+        Lazy<IServerWorkDoneManager> workDoneManager)
     {
+        _priorityWorkQueue = new ConcurrentQueue<DiagnosticsWorkItem>();
         _workQueue = new ConcurrentQueue<DiagnosticsWorkItem>();
         _diagnostics = new ConcurrentDictionary<string, FileDiagnostics>(OSPathHelper.PathComparer);
 
@@ -66,24 +79,13 @@ internal class DiagnosticsManager : IDisposable
         _startupWait = startupWait;
         Logger = logger;
         Analyzers = analyzers;
+        _workDoneManager = workDoneManager;
 
-        _workspaceEnvironment.FileCreated += OnFileCreated;
-        _workspaceEnvironment.FileDeleted += OnFileDeleted;
-        _workspaceEnvironment.FileUpdated += OnFileUpdated;
-        _workspaceEnvironment.FileRenamed += OnFileRenamed;
-        _workspaceEnvironment.WorkspaceFolderAdded += OnWorkspaceFolderAdded;
-        _workspaceEnvironment.WorkspaceFolderRemoved += OnWorkspaceFolderRemoved;
         _fileSync.FileAdded += OnFileOpened;
         _fileSync.FileRemoved += OnFileClosed;
         _fileSync.ContentUpdated += OnContentUpdated;
 
-        lock (_workspaceEnvironment.WorkspaceFoldersLock)
-        {
-            foreach (WorkspaceFolderTracker folder in _workspaceEnvironment.WorkspaceFolders.Values)
-            {
-                OnWorkspaceFolderAdded(folder);
-            }
-        }
+        _configObserverHandle = configurationManager.Subscribe(this, KnownOptions.AnalyzeUnopenFiles);
 
         Task.Run(async () =>
         {
@@ -100,40 +102,166 @@ internal class DiagnosticsManager : IDisposable
         });
     }
 
+    void IObserver<IConfigurationSection>.OnCompleted() { }
+    void IObserver<IConfigurationSection>.OnError(Exception error) { }
+    void IObserver<IConfigurationSection>.OnNext(IConfigurationSection value)
+    {
+        AnalyzeUnopenFiles = value.GetValue(KnownOptions.AnalyzeUnopenFiles, true);
+        if (AnalyzeUnopenFiles)
+        {
+            lock (_workspaceEnvironment.WorkspaceFoldersLock)
+            {
+                if (_isDisposed)
+                    return;
+
+                _workspaceEnvironment.FileCreated += OnFileCreated;
+                _workspaceEnvironment.FileDeleted += OnFileDeleted;
+                _workspaceEnvironment.FileUpdated += OnFileUpdated;
+                _workspaceEnvironment.FileRenamed += OnFileRenamed;
+                _workspaceEnvironment.WorkspaceFolderAdded += OnWorkspaceFolderAdded;
+                _workspaceEnvironment.WorkspaceFolderRemoved += OnWorkspaceFolderRemoved;
+
+                foreach (WorkspaceFolderTracker folder in _workspaceEnvironment.WorkspaceFolders.Values)
+                {
+                    OnWorkspaceFolderAdded(folder);
+                }
+            }
+        }
+        else
+        {
+            List<string> folders;
+            lock (_workspaceEnvironment.WorkspaceFoldersLock)
+            {
+                if (_isDisposed)
+                    return;
+
+                _workspaceEnvironment.FileCreated -= OnFileCreated;
+                _workspaceEnvironment.FileDeleted -= OnFileDeleted;
+                _workspaceEnvironment.FileUpdated -= OnFileUpdated;
+                _workspaceEnvironment.FileRenamed -= OnFileRenamed;
+                _workspaceEnvironment.WorkspaceFolderAdded -= OnWorkspaceFolderAdded;
+                _workspaceEnvironment.WorkspaceFolderRemoved -= OnWorkspaceFolderRemoved;
+
+                _workQueue.Clear();
+
+                if (_diagnostics.IsEmpty)
+                    return;
+
+                folders = new List<string>(_workspaceEnvironment.WorkspaceFolders.Count);
+                foreach (WorkspaceFolderTracker folder in _workspaceEnvironment.WorkspaceFolders.Values)
+                {
+                    string filePath = folder.FilePath;
+
+                    if (Path.DirectorySeparatorChar != '/')
+                        filePath = filePath.Replace('/', Path.DirectorySeparatorChar);
+
+                    folders.Add(filePath);
+                    OnWorkspaceFolderRemoved(folder);
+                }
+            }
+
+            // requeue any files that are open in the workspace
+            (DiagnosticsManager @this, List<string> folders, bool found) state = (this, folders, false);
+            _fileSync.ForEachOpenFile(ref state, static (file, ref state) =>
+            {
+                string filePath = file.File;
+                bool needs = false;
+                foreach (string folder in state.folders)
+                {
+                    if (!OSPathHelper.Contains(folder, filePath))
+                        continue;
+
+                    needs = true;
+                    break;
+                }
+
+                if (needs)
+                {
+                    state.found = true;
+                    state.@this.EnqueueWorkItemNoThreadStart(new DiagnosticsWorkItem(filePath, type: DiagnosticsWorkItemType.Recalculate), false);
+                }
+                return true;
+            });
+        }
+    }
+
+    public void Dispose()
+    {
+        Interlocked.Exchange(ref _configObserverHandle, null)?.Dispose();
+
+        _fileSync.FileAdded -= OnFileOpened;
+        _fileSync.FileRemoved -= OnFileClosed;
+        _fileSync.ContentUpdated -= OnContentUpdated;
+
+        lock (_workspaceEnvironment.WorkspaceFoldersLock)
+        {
+            _isDisposed = true;
+            if (!AnalyzeUnopenFiles)
+                return;
+
+            _workspaceEnvironment.FileCreated -= OnFileCreated;
+            _workspaceEnvironment.FileDeleted -= OnFileDeleted;
+            _workspaceEnvironment.FileUpdated -= OnFileUpdated;
+            _workspaceEnvironment.FileRenamed -= OnFileRenamed;
+            _workspaceEnvironment.WorkspaceFolderAdded -= OnWorkspaceFolderAdded;
+            _workspaceEnvironment.WorkspaceFolderRemoved -= OnWorkspaceFolderRemoved;
+        }
+    }
+
     private void OnStartupFinished()
     {
         ConcurrentQueue<FileDiagnostics>? queue = Interlocked.Exchange(ref _startupQueue, null);
-        if (queue == null)
-            return;
-        
-        while (queue.TryDequeue(out FileDiagnostics? diag))
+        if (queue != null)
         {
-            try
+            while (queue.TryDequeue(out FileDiagnostics? diag))
             {
-                diag.Recalculate();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diag.FilePath);
+                try
+                {
+                    diag.Recalculate();
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogError(ex, "Error calculating diagnostics for \"{0}\".", diag.FilePath);
+                }
             }
         }
+
+        DiagnosticsManager state = this;
+        _fileSync.ForEachOpenFile(ref state, static (file, ref state) =>
+        {
+            state.GetOrAddFile(file.File, null).Recalculate();
+            return true;
+        });
     }
 
     private void OnFileOpened(OpenedFile obj)
     {
-        if (_diagnostics.TryGetValue(obj.File, out FileDiagnostics? file))
+        string filePath = obj.File;
+        if (Path.DirectorySeparatorChar != '/')
+            filePath = filePath.Replace('/', Path.DirectorySeparatorChar);
+
+        if (_diagnostics.TryGetValue(filePath, out FileDiagnostics? file))
         {
             file.SetOpenedFile(obj);
         }
-        ReclaculateDiagnostics(obj.File);
+        ReclaculateDiagnostics(filePath);
     }
 
     private void OnFileClosed(OpenedFile obj)
     {
-        foreach (FileDiagnostics file in _diagnostics.Values)
-        {
-            file.SetOpenedFile(null, obj);
-        }
+        string filePath = obj.File;
+        if (Path.DirectorySeparatorChar != '/')
+            filePath = filePath.Replace('/', Path.DirectorySeparatorChar);
+
+        if (!_diagnostics.TryGetValue(filePath, out FileDiagnostics? file))
+            return;
+
+        file.SetOpenedFile(null, obj);
+        if (AnalyzeUnopenFiles)
+            return;
+
+        file.Clear();
+        _diagnostics.Remove(filePath, out _);
     }
 
     public void PushDiagnostics(FileDiagnostics file, Container<Diagnostic> diagnostics)
@@ -159,23 +287,10 @@ internal class DiagnosticsManager : IDisposable
         };
     }
 
-    public void Dispose()
-    {
-        _workspaceEnvironment.FileCreated -= OnFileCreated;
-        _workspaceEnvironment.FileDeleted -= OnFileDeleted;
-        _workspaceEnvironment.FileUpdated -= OnFileUpdated;
-        _workspaceEnvironment.FileRenamed -= OnFileRenamed;
-        _workspaceEnvironment.WorkspaceFolderAdded -= OnWorkspaceFolderAdded;
-        _workspaceEnvironment.WorkspaceFolderRemoved -= OnWorkspaceFolderRemoved;
-        _fileSync.FileAdded -= OnFileOpened;
-        _fileSync.FileRemoved -= OnFileClosed;
-        _fileSync.ContentUpdated -= OnContentUpdated;
-    }
-
     public FileDiagnostics GetOrAddFile(string filePath, DocumentUri? uri)
     {
-        if (Path.DirectorySeparatorChar == '\\')
-            filePath = filePath.Replace('/', '\\');
+        if (Path.DirectorySeparatorChar != '/')
+            filePath = filePath.Replace('/', Path.DirectorySeparatorChar);
 
         if (_diagnostics.TryGetValue(filePath, out FileDiagnostics? d))
             return d;
@@ -222,8 +337,7 @@ internal class DiagnosticsManager : IDisposable
             await Task.Delay(500);
             if (version == obj.ChangeVersion)
             {
-                _workQueue.Enqueue(new DiagnosticsWorkItem(obj.File));
-                MaybeStartWorkerThread();
+                EnqueueWorkItem(new DiagnosticsWorkItem(obj.File), isPriority: true);
             }
         });
     }
@@ -286,10 +400,10 @@ internal class DiagnosticsManager : IDisposable
     {
         string filePath = obj.FilePath;
 
-        if (Path.DirectorySeparatorChar == '\\')
-            filePath = filePath.Replace('/', '\\');
+        if (Path.DirectorySeparatorChar != '/')
+            filePath = filePath.Replace('/', Path.DirectorySeparatorChar);
 
-        _workQueue.Enqueue(new DiagnosticsWorkItem(filePath, type: DiagnosticsWorkItemType.DiscoverAll));
+        EnqueueWorkItemNoThreadStart(new DiagnosticsWorkItem(filePath, type: DiagnosticsWorkItemType.DiscoverAll), isPriority: false);
         MaybeStartWorkerThread(forceRunOnWorkerThread: true);
     }
 
@@ -297,33 +411,42 @@ internal class DiagnosticsManager : IDisposable
     {
         string filePath = obj.FilePath;
 
-        if (Path.DirectorySeparatorChar == '\\')
-            filePath = filePath.Replace('/', '\\');
+        if (Path.DirectorySeparatorChar != '/')
+            filePath = filePath.Replace('/', Path.DirectorySeparatorChar);
 
-        _workQueue.Enqueue(new DiagnosticsWorkItem(filePath, type: DiagnosticsWorkItemType.DeleteAll));
+        EnqueueWorkItemNoThreadStart(new DiagnosticsWorkItem(filePath, type: DiagnosticsWorkItemType.DeleteAll), isPriority: false);
         MaybeStartWorkerThread(forceRunOnWorkerThread: true);
     }
 
     private void OnFileCreated(WorkspaceFolderTracker tracker, string fullPath)
     {
-        _workQueue.Enqueue(new DiagnosticsWorkItem(fullPath));
-        MaybeStartWorkerThread();
+        EnqueueWorkItem(new DiagnosticsWorkItem(fullPath), isPriority: true);
     }
 
     private void OnFileDeleted(WorkspaceFolderTracker tracker, string fullPath)
     {
-        _workQueue.Enqueue(new DiagnosticsWorkItem(fullPath, type: DiagnosticsWorkItemType.Delete));
+        EnqueueWorkItem(new DiagnosticsWorkItem(fullPath, type: DiagnosticsWorkItemType.Delete), isPriority: true);
     }
 
     private void OnFileUpdated(WorkspaceFolderTracker tracker, string fullPath)
     {
-        _workQueue.Enqueue(new DiagnosticsWorkItem(fullPath));
-        MaybeStartWorkerThread();
+        EnqueueWorkItem(new DiagnosticsWorkItem(fullPath), isPriority: true);
     }
 
     private void OnFileRenamed(WorkspaceFolderTracker tracker, string oldFullPath, string newFullPath)
     {
-        _workQueue.Enqueue(new DiagnosticsWorkItem(newFullPath, oldFullPath));
+        EnqueueWorkItem(new DiagnosticsWorkItem(newFullPath, oldFullPath), isPriority: true);
+    }
+
+    private void EnqueueWorkItemNoThreadStart(DiagnosticsWorkItem workItem, bool isPriority)
+    {
+        (isPriority ? _priorityWorkQueue : _workQueue).Enqueue(workItem);
+        Interlocked.Increment(ref _workQueueSize);
+    }
+
+    private void EnqueueWorkItem(DiagnosticsWorkItem workItem, bool isPriority)
+    {
+        EnqueueWorkItemNoThreadStart(workItem, isPriority);
         MaybeStartWorkerThread();
     }
 
@@ -350,16 +473,23 @@ internal class DiagnosticsManager : IDisposable
             {
                 // try to quickly process a small amout of items without spinning up a new thread
                 // only spin up a new thread when there are a lot of items added
-                if (_workQueue.Count <= maxInlineProcessCt && (DateTime.UtcNow - _lastInlineProcess).TotalSeconds > 0.05)
+                if (_priorityWorkQueue.Count + _workQueue.Count <= maxInlineProcessCt && (DateTime.UtcNow - _lastInlineProcess).TotalSeconds > 0.05)
                 {
                     _lastInlineProcess = DateTime.UtcNow;
                     _workerThreadLock.Exit();
                     exited = true;
 
-                    for (int ct = 0; _workQueue.Count + ct < maxInlineProcessCt && _workQueue.TryDequeue(out DiagnosticsWorkItem workItem); ++ct)
+                    int ct = 0;
+                    for (; _priorityWorkQueue.Count + ct < maxInlineProcessCt && _priorityWorkQueue.TryDequeue(out DiagnosticsWorkItem workItem); ++ct)
                     {
                         ProcessWorkItem(in workItem, false);
                     }
+                    for (; _workQueue.Count + ct < maxInlineProcessCt && _workQueue.TryDequeue(out DiagnosticsWorkItem workItem); ++ct)
+                    {
+                        ProcessWorkItem(in workItem, false);
+                    }
+
+                    _workQueueSize = _priorityWorkQueue.Count + _workQueue.Count;
                 }
             }
             finally
@@ -369,7 +499,7 @@ internal class DiagnosticsManager : IDisposable
             }
         }
 
-        if (_workQueue.Count == 0)
+        if (_workQueue.IsEmpty && _priorityWorkQueue.IsEmpty)
             return;
 
         _workerThreadLock.Enter();
@@ -390,16 +520,78 @@ internal class DiagnosticsManager : IDisposable
 
     private void WorkerThread()
     {
-        while (_workQueue.TryDequeue(out DiagnosticsWorkItem workItem))
+        IWorkDoneObserver? workDoneObserver = null;
+        Task<IWorkDoneObserver>? workDoneObserverTask = null;
+        int processed = 0;
+        int prevPercentage = 0;
+        int prevCount = 0;
+        while (_priorityWorkQueue.TryDequeue(out DiagnosticsWorkItem workItem) || _workQueue.TryDequeue(out workItem))
         {
+            ++processed;
+            if (workDoneObserver == null && workDoneObserverTask == null && _priorityWorkQueue.Count + _workQueue.Count > 16)
+            {
+                workDoneObserverTask = _workDoneManager.Value.Create(
+                    new ProgressToken(Guid.NewGuid().ToString()),
+                    new WorkDoneProgressBegin
+                    {
+                        Title = Properties.Resources.Message_SolvingDiagnostics,
+                        Message = Properties.Resources.Message_SolvingDiagnostics_Desc,
+                        Percentage = 0,
+                        Cancellable = false
+                    },
+                    onComplete: () => new WorkDoneProgressEnd
+                    {
+                        Message = Properties.Resources.Message_SolvingDiagnostics_Complete
+                    }
+                );
+            }
+
+            if (workDoneObserver == null && workDoneObserverTask is { IsCompleted: true })
+            {
+                workDoneObserver = workDoneObserverTask.Result;
+                workDoneObserverTask = null;
+            }
+
+            if (workDoneObserver != null)
+            {
+                int percentage = (int)Math.Round(Math.Clamp(processed / (double)Math.Max(0, _workQueueSize), 0, 1) * 100);
+
+                if (percentage != prevPercentage || processed - prevCount > 5)
+                {
+                    workDoneObserver.OnNext(new WorkDoneProgressReport
+                    {
+                        Cancellable = false,
+                        Percentage = percentage,
+                        Message = "(" + processed + " / " + _workQueueSize + ")"
+                    });
+                    prevPercentage = percentage;
+                }
+            }
+
             ProcessWorkItem(in workItem, true);
         }
 
+        if (workDoneObserver != null)
+        {
+            workDoneObserver.OnCompleted();
+            workDoneObserver.Dispose();
+        }
+
+        if (workDoneObserverTask != null)
+        {
+            _ = workDoneObserverTask.ContinueWith(a =>
+            {
+                a.Result.OnCompleted();
+                a.Result.Dispose();
+            }, TaskScheduler.Default);
+        }
+
+        _workQueueSize = 0;
         _workerThreadLock.Enter();
         _isWorkerThreadRunning = false;
         _workerThreadLock.Exit();
 
-        if (_workQueue.Count > 0 && _diagnosticProcessorThread == null)
+        if (!(_workQueue.IsEmpty && _priorityWorkQueue.IsEmpty) && _diagnosticProcessorThread == null)
         {
             MaybeStartWorkerThread();
         }
@@ -440,6 +632,7 @@ internal class DiagnosticsManager : IDisposable
             foreach (FilePatternMatch file in result.Files)
             {
                 _workQueue.Enqueue(new DiagnosticsWorkItem(Path.Combine(workItem.FilePath, file.Path)));
+                Interlocked.Increment(ref _workQueueSize);
             }
 
             if (!isInWorkerThread)

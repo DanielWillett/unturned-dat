@@ -22,7 +22,6 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
     private List<PropertyNodeSpan>? _referencedProperties;
     private ImmutableArray<DatDiagnosticMessage>.Builder? _diagnostics;
     private IPropertySourceNode? _currentProperty;
-    private int _generation = -1;
     private volatile ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>>? _propertyMap;
 
     private ImmutableArray<FileModelProperty?>.Builder? _workingProperties;
@@ -106,14 +105,9 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
         lock (Lock)
         {
             SourceFile = newFile;
-
-            lock (newFile.TreeSync)
-            {
-                FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, newFile, AssetDatPropertyPosition.Root);
-                FileType = ctx.FileType.Information;
-                RebuildFromRootIntl(newFile, ref ctx);
-                _generation = newFile.FileVersion;
-            }
+            FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, newFile);
+            FileType = ctx.FileType.Information;
+            RebuildFromRootIntl(newFile, ref ctx);
         }
     }
 
@@ -122,54 +116,41 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
     /// </summary>
     public void Rebuild(ISourceFile maybeNewFile, bool force)
     {
-        bool doFullRebuild = false;
         lock (Lock)
         {
             ISourceFile file = SourceFile;
-            if (maybeNewFile != file)
+            if (maybeNewFile != file || Properties.IsDefault || FileType == null)
             {
-                doFullRebuild = true;
+                file = maybeNewFile;
+                SourceFile = maybeNewFile;
             }
-            else
+            else if (!force)
             {
-                lock (file.TreeSync)
-                {
-                    if (!force && file.FileVersion == _generation)
-                    {
-                        return;
-                    }
-
-                    FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, file, AssetDatPropertyPosition.Root);
-                    FileType = ctx.FileType.Information;
-                    RebuildFromRootIntl(file, ref ctx);
-                    _generation = file.FileVersion;
-                }
+                return;
             }
-        }
 
-        if (doFullRebuild)
-        {
-            Rebuild(maybeNewFile);
+            FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, file);
+            FileType = ctx.FileType.Information;
+            RebuildFromRootIntl(file, ref ctx);
         }
     }
 
     /// <summary>
     /// Replaces the source file and rebuilds the property list, or if its the same file checks if it needs updating, rebuilding it if so.
     /// </summary>
-    /// <remarks>Callers should have already locked <see cref="ISourceFile.TreeSync"/> and <see cref="Lock"/>.</remarks>
+    /// <remarks>Callers should have already locked <see cref="Lock"/>.</remarks>
     public void RebuildLocked(ISourceFile maybeNewFile, bool force)
     {
         ISourceFile file = SourceFile;
-        if (!force && maybeNewFile == file && file.FileVersion == _generation)
+        if (!force && maybeNewFile == file)
         {
             return;
         }
 
         SourceFile = maybeNewFile;
-        FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, maybeNewFile, AssetDatPropertyPosition.Root);
+        FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, maybeNewFile);
         FileType = ctx.FileType.Information;
         RebuildFromRootIntl(file, ref ctx);
-        _generation = maybeNewFile.FileVersion;
     }
 
     private void RebuildFromRootIntl(ISourceFile file, ref FileEvaluationContext ctx)
@@ -179,6 +160,7 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
         _workingProperties.Count = properties.Count;
         _referencedProperties?.Clear();
         _diagnostics?.Clear();
+        _propertyMap = null;
 
         if (file is IAssetSourceFile assetFile)
         {
@@ -265,7 +247,7 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
                 if (defaultValue == null)
                 {
                     value = null;
-                    result = TypeParserResult.UsedDefaultValueNoneAvailable;
+                    result = TypeParserResult.MissingDefaultValue;
                 }
                 else if (defaultValue.TryCreateConcreteValue(ref ctx, out value))
                 {
@@ -328,7 +310,7 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
 
             _workingProperties![i] = new FileModelProperty
             {
-                IsIncluded = v.Result is TypeParserResult.Successful or TypeParserResult.UsedIncludedDefaultValue or TypeParserResult.UsedIncludedDefaultValueNoneAvailable,
+                IsIncluded = v.Result is TypeParserResult.Successful or TypeParserResult.UsedIncludedDefaultValue or TypeParserResult.MissingIncludedDefaultValue,
                 Value = v.Value ?? new FileModelNonSemanticValue
                 {
                     Value = null,
@@ -408,24 +390,22 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
     /// <param name="node">A node of the property to find.</param>
     /// <param name="propertyModel">The semantic property model.</param>
     /// <returns>Whether or not a property could be found.</returns>
-    public bool TryGetRootPropertyFromNode(IPropertySourceNode node, [NotNullWhen(true)] out FileModelProperty? propertyModel)
+    public bool TryGetRootPropertyFromNode(PropertyNodeSpan node, [NotNullWhen(true)] out FileModelProperty? propertyModel)
     {
-        ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>> map = GetPropertyMap();
-
-        if (!map.TryGetValue(node, out OneOrMore<FileModelProperty> propertyModels) || propertyModels.IsNull)
+        if (node.PropertyNode == null)
         {
             propertyModel = null;
             return false;
         }
 
-        propertyModel = propertyModels.First();
-        return true;
+        ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>> map = GetPropertyMap();
+        return FindPropertyByNodeMap(map, node, out propertyModel);
     }
 
-    /// <inheritdoc cref="TryGetPropertyFromNode(PropertyBreadcrumbs,IPropertySourceNode,FileModelValue?,out FileModelProperty?)"/>
+    /// <inheritdoc cref="TryGetPropertyFromNode(PropertyBreadcrumbs,PropertyNodeSpan,FileModelValue?,out FileModelProperty?)"/>
     public bool TryGetPropertyFromNode(
         PropertyBreadcrumbs breadcrumbs,
-        IPropertySourceNode node,
+        PropertyNodeSpan node,
         [NotNullWhen(true)] out FileModelProperty? property)
     {
         return TryGetPropertyFromNode(breadcrumbs, node, null, out property);
@@ -441,11 +421,14 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
     /// <returns>Whether or not a property could be found.</returns>
     public bool TryGetPropertyFromNode(
         PropertyBreadcrumbs breadcrumbs,
-        IPropertySourceNode node,
+        PropertyNodeSpan node,
         FileModelValue? startingValue,
         [NotNullWhen(true)] out FileModelProperty? propertyModel)
     {
         propertyModel = null;
+
+        if (node.PropertyNode == null)
+            return false;
 
         FileModelValue? modelValue = startingValue;
         IValue? valueFallback = startingValue?.Value;
@@ -464,14 +447,7 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
             if (valueFallback == null)
             {
                 ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>> map = GetOrCreatePropertyMapLocked();
-                if (!map.TryGetValue(node, out OneOrMore<FileModelProperty> propertyModels) || propertyModels.IsNull)
-                {
-                    propertyModel = null;
-                    return false;
-                }
-
-                propertyModel = propertyModels.First();
-                return true;
+                return FindPropertyByNodeMap(map, node, out propertyModel);
             }
 
             return modelValue switch
@@ -514,9 +490,9 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
     /// Attempt to get a property's semantic model from it's property node.
     /// </summary>
     /// <param name="breadcrumbs">The breadcrumbs to the property's root position.</param>
-    /// <param name="node">A node of the property to find.</param>
+    /// <param name="property">The <see cref="DatProperty"/> value from the spec.</param>
     /// <param name="startingValue">Optional starting position for the breadcrumbs.</param>
-    /// <param name="property">The semantic property model.</param>
+    /// <param name="propertyModel">The semantic property model.</param>
     /// <returns>Whether or not a value could be determined.</returns>
     public bool TryGetPropertyFromSpec(
         PropertyBreadcrumbs breadcrumbs,
@@ -882,14 +858,16 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
         return false;
     }
 
-    private static bool FindPropertyByNode(ImmutableArray<FileModelProperty?> props, IPropertySourceNode node, [NotNullWhen(true)] out FileModelProperty? property)
+    private static bool FindPropertyByNode(ImmutableArray<FileModelProperty?> props, PropertyNodeSpan span, [NotNullWhen(true)] out FileModelProperty? property)
     {
+        IPropertySourceNode node = span.PropertyNode!;
         foreach (FileModelProperty? p in props)
         {
             if (p == null)
                 continue;
 
-            if (p.PrimaryPropertyNode.PropertyNode != node)
+            PropertyNodeSpan prim = p.PrimaryPropertyNode;
+            if (prim.PropertyNode != node || !prim.Contains(span))
                 continue;
 
             property = p;
@@ -903,7 +881,7 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
 
             foreach (PropertyNodeSpan n in p.PropertyNodes)
             {
-                if (n.PropertyNode != node)
+                if (n.PropertyNode != node || !n.Contains(span))
                     continue;
 
                 property = p;
@@ -913,6 +891,32 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
 
         property = null;
         return false;
+    }
+
+    private static bool FindPropertyByNodeMap(
+        ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>> map,
+        PropertyNodeSpan node,
+        [NotNullWhen(true)] out FileModelProperty? propertyModel)
+    {
+        if (!map.TryGetValue(node.PropertyNode!, out OneOrMore<FileModelProperty> propertyModels) || propertyModels.IsNull)
+        {
+            propertyModel = null;
+            return false;
+        }
+
+        foreach (FileModelProperty prop in propertyModels)
+        {
+            if (!prop.TryFindSpan(node.PropertyNode!, out PropertyNodeSpan span) || !span.Contains(node))
+            {
+                continue;
+            }
+
+            propertyModel = prop;
+            return true;
+        }
+
+        propertyModel = propertyModels.First();
+        return true;
     }
 
     private bool FindPropertyBySpec(FileModelObjectValue objectValue, DatProperty spec, [NotNullWhen(true)] out FileModelProperty? property)
@@ -943,19 +947,8 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
 
         foreach (FileModelProperty? property in props)
         {
-            if (property == null)
-                continue;
-
-            if (property.PrimaryPropertyNode.PropertyNode != null)
-            {
-                AddOrUpdate(bldr, property.PrimaryPropertyNode.PropertyNode, property);
-            }
-
-            foreach (PropertyNodeSpan node in property.PropertyNodes)
-            {
-                if (node.PropertyNode != null)
-                    AddOrUpdate(bldr, node.PropertyNode, property);
-            }
+            if (property != null)
+                IndexProperty(property, bldr);
         }
 
         // add properties from the other context if it's possible those could be involved.
@@ -985,19 +978,8 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
             {
                 foreach (FileModelProperty? property in otherContextModel.Properties)
                 {
-                    if (property == null)
-                        continue;
-
-                    if (property.PrimaryPropertyNode.PropertyNode != null)
-                    {
-                        AddOrUpdate(bldr, property.PrimaryPropertyNode.PropertyNode, property);
-                    }
-
-                    foreach (PropertyNodeSpan node in property.PropertyNodes)
-                    {
-                        if (node.PropertyNode != null)
-                            AddOrUpdate(bldr, node.PropertyNode, property);
-                    }
+                    if (property != null)
+                        IndexProperty(property, bldr);
                 }
             }
         }
@@ -1019,6 +1001,45 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
             else
             {
                 bldr.Add(node, new OneOrMore<FileModelProperty>(propModel));
+            }
+        }
+
+        static void IndexProperty(FileModelProperty property, ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>>.Builder bldr)
+        {
+            if (property.PrimaryPropertyNode.PropertyNode != null)
+            {
+                AddOrUpdate(bldr, property.PrimaryPropertyNode.PropertyNode, property);
+            }
+
+            foreach (PropertyNodeSpan node in property.PropertyNodes)
+            {
+                if (node.PropertyNode != null)
+                    AddOrUpdate(bldr, node.PropertyNode, property);
+            }
+
+            IndexValue(property.Value, bldr);
+        }
+
+        static void IndexValue(FileModelValue? value, ImmutableDictionary<IPropertySourceNode, OneOrMore<FileModelProperty>>.Builder bldr)
+        {
+            switch (value)
+            {
+                case FileModelObjectValue { Context: PropertyResolutionContext.Legacy } obj:
+                    foreach (FileModelProperty? prop in obj.Properties)
+                    {
+                        if (prop != null)
+                            IndexProperty(prop, bldr);
+                    }
+
+                    break;
+
+                case FileModelListValue { Context: PropertyResolutionContext.Legacy } list:
+                    foreach (FileModelListElement elem in list.Elements)
+                    {
+                        IndexValue(elem.Value, bldr);
+                    }
+
+                    break;
             }
         }
     }

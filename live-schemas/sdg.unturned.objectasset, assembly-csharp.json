@@ -2213,7 +2213,7 @@
             "Type":
             {
                 "Type": "Vector3",
-                "Kind": "Scale",
+                "Kind": "Position",
                 "Mode": "String, Legacy, Object"
             },
             "DefaultValue": "(0,0,0)",

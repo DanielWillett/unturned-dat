@@ -1,6 +1,8 @@
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
+using System.Net;
 using UnturnedDat.Data;
 using UnturnedDat.Data.Files;
+using UnturnedDat.Data.Project.Semantics;
 using UnturnedDat.Data.Spec;
 using UnturnedDat.Data.Types;
 using UnturnedDat.Data.Utility;
@@ -8,7 +10,7 @@ using Range = OmniSharp.Extensions.LanguageServer.Protocol.Models.Range;
 
 namespace UnturnedDat.LanguageServer.Files;
 
-public static class OmniSharpAssetSpecExtensionsExtensions
+public static class OmniSharpAssetSpecExtensions
 {
     public static FilePosition ToFilePosition(this Position position)
     {
@@ -36,6 +38,22 @@ public static class OmniSharpAssetSpecExtensionsExtensions
         v.Kind = SymbolKind.Class;
         type.Visit(ref v);
         return v.Kind;
+    }
+
+    public static FileRange ToFileRange(this PropertyNodeSpan span, OpenedFile file)
+    {
+        IPropertySourceNode? pn = span.PropertyNode;
+        if (pn == null)
+            throw new ArgumentException("Node not assigned.", nameof(span));
+
+        int firstIndex = pn.FirstCharacterIndex + (pn.KeyIsQuoted ? 1 : 0);
+        int startIndex = firstIndex + span.StartIndex;
+        int finalIndex = firstIndex + span.EndIndex;
+
+        FilePosition startPos = file.GetPosition(startIndex, false);
+        FilePosition finalPos = file.GetPosition(finalIndex, false);
+
+        return new FileRange(startPos.Line, startPos.Character, finalPos.Line, finalPos.Character);
     }
 
     private struct SymbolKindVisitor : ITypeVisitor

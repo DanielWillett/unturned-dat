@@ -1570,10 +1570,7 @@ public partial class DiscoveredDatFile : IEquatable<DiscoveredDatFile>, IDisposa
         LocalizationEffectiveDate = FileHelper.GetLastWriteTimeUTCSafe(localPath, DateTime.MinValue);
 
         ISourceFile srcFile = openedFile.SourceFile;
-        lock (srcFile.TreeSync)
-        {
-            FriendlyName = srcFile.TryGetPropertyValue("Name", out IValueSourceNode? valueNode) ? valueNode.Value : null;
-        }
+        FriendlyName = srcFile.TryGetPropertyValue("Name", out IValueSourceNode? valueNode) ? valueNode.Value : null;
     }
 
     internal void UpdateLocalizationFile()

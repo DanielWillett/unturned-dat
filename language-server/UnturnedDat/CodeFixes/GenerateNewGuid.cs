@@ -29,7 +29,7 @@ internal class GenerateNewGuid : PerPropertyCodeFix<GenerateNewGuid.GenerateNewG
     public GenerateNewGuid(
         ISemanticModelProvider modelProvider,
         IParsingServices parsingServices)
-        : base(DatDiagnostics.UNT107, modelProvider, parsingServices)
+        : base(DatDiagnostics.UNT111, modelProvider, parsingServices)
     {
         _parsingServices = parsingServices;
         ValidTypes = [ GuidType.Instance ];

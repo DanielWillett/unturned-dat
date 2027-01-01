@@ -6,7 +6,7 @@ using UnturnedDat.Data.Utility;
 namespace UnturnedDat.Data.Files;
 
 /// <summary>
-/// The root dictionary of a file.
+/// The root dictionary of an immutable file.
 /// </summary>
 public interface ISourceFile : IDictionarySourceNode, IAdditionalPropertyProvider
 {
@@ -14,17 +14,6 @@ public interface ISourceFile : IDictionarySourceNode, IAdditionalPropertyProvide
     /// The file this root source node is from.
     /// </summary>
     IWorkspaceFile WorkspaceFile { get; }
-
-    /// <summary>
-    /// Object to lock on when traversing the file tree.
-    /// </summary>
-    /// <remarks>Uses <see cref="T:System.Threading.Lock"/> on .NET 9 and later.</remarks>
-    TfmLock TreeSync { get; }
-
-    /// <summary>
-    /// A value that's incremented every time this <see cref="ISourceFile"/> instance is updated.
-    /// </summary>
-    int FileVersion { get; internal set; }
 
     /// <summary>
     /// List of properties at the root level.

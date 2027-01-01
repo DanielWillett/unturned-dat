@@ -135,135 +135,132 @@ internal class RootAssetNodeSkippedLocalization : RootDictionaryNode, IAssetSour
 
     internal void LoadMetadata()
     {
-        lock (TreeSync)
+        if (_hasMetadata)
+            return;
+
+        bool isErrored = false;
+        Guid? guid = null;
+        ushort? id = null;
+        AssetCategoryValue? category = null;
+        QualifiedOrAliasedType? type = null;
+        QualifiedType? actualType = null;
+
+        IValueSourceNode? guidProp, typeProp;
+        Guid parsedGuid;
+        IDictionarySourceNode? metadata = this.GetMetadataDictionary();
+        if (metadata != null)
         {
-            if (_hasMetadata)
-                return;
-
-            bool isErrored = false;
-            Guid? guid = null;
-            ushort? id = null;
-            AssetCategoryValue? category = null;
-            QualifiedOrAliasedType? type = null;
-            QualifiedType? actualType = null;
-
-            IValueSourceNode? guidProp, typeProp;
-            Guid parsedGuid;
-            IDictionarySourceNode? metadata = this.GetMetadataDictionary();
-            if (metadata != null)
+            if (metadata.TryGetPropertyValue("GUID", out guidProp))
             {
-                if (metadata.TryGetPropertyValue("GUID", out guidProp))
-                {
-                    if (!KnownTypeValueHelper.TryParseGuid(guidProp.Value, out parsedGuid) || parsedGuid == System.Guid.Empty)
-                    {
-                        isErrored = true;
-                    }
-                    else
-                    {
-                        guid = parsedGuid;
-                    }
-                }
-                else
+                if (!KnownTypeValueHelper.TryParseGuid(guidProp.Value, out parsedGuid) || parsedGuid == System.Guid.Empty)
                 {
                     isErrored = true;
                 }
-
-                if (metadata.TryGetPropertyValue("Type", out typeProp))
+                else
                 {
-                    if (!KnownTypeValueHelper.TryParseType(typeProp.Value, out QualifiedType parsedType))
-                    {
-                        isErrored = true;
-                    }
-                    else
-                    {
-                        type = QualifiedOrAliasedType.FromType(parsedType);
-                        actualType = parsedType;
-                    }
+                    guid = parsedGuid;
                 }
-            }
-            else if (!this.TryGetPropertyValue("GUID", out guidProp)
-                     || !KnownTypeValueHelper.TryParseGuid(guidProp.Value, out parsedGuid)
-                     || parsedGuid == System.Guid.Empty)
-            {
-                isErrored = true;
             }
             else
             {
-                guid = parsedGuid;
+                isErrored = true;
             }
 
-            IDictionarySourceNode assetData = this.AssetData;
-            if (this.TryGetAdditionalProperty(Comment.TypeAdditionalProperty, out string? str) && str != null)
+            if (metadata.TryGetPropertyValue("Type", out typeProp))
             {
-                QualifiedType parsedType = new QualifiedType(str, true);
-                actualType = parsedType;
-                type = QualifiedOrAliasedType.FromType(parsedType);
-            }
-
-            if (!type.HasValue)
-            {
-                if (!assetData.TryGetPropertyValue("Type", out typeProp) || string.IsNullOrWhiteSpace(typeProp.Value))
+                if (!KnownTypeValueHelper.TryParseType(typeProp.Value, out QualifiedType parsedType))
                 {
                     isErrored = true;
                 }
-                else if (Database!.Information.AssetAliases.TryGetValue(typeProp.Value, out QualifiedType parsedActualType))
-                {
-                    actualType = parsedActualType;
-                    type = QualifiedOrAliasedType.FromAlias(typeProp.Value);
-                }
                 else
                 {
-                    parsedActualType = new QualifiedType(typeProp.Value, isCaseInsensitive: true);
-                    actualType = parsedActualType;
-                    type = QualifiedOrAliasedType.FromType(parsedActualType);
+                    type = QualifiedOrAliasedType.FromType(parsedType);
+                    actualType = parsedType;
                 }
             }
-
-            if (assetData.TryGetPropertyValue("ID", out IValueSourceNode? idProp))
-            {
-                if (KnownTypeValueHelper.TryParseUInt16(idProp.Value, out ushort parsedId))
-                {
-                    id = parsedId;
-                }
-            }
-
-            if (actualType.HasValue)
-            {
-                category = AssetCategoryValue.None;
-                if (actualType.Equals("SDG.Unturned.RedirectorAsset, Assembly-CSharp"))
-                {
-                    if (assetData.TryGetPropertyValue("AssetCategory", out IValueSourceNode? assetCategoryProp)
-                        && AssetCategory.TryParse(assetCategoryProp.Value, out int index))
-                    {
-                        category = new AssetCategoryValue(index);
-                    }
-                }
-                else if (Database!.Information.AssetCategories.TryGetValue(actualType.Value, out string? catStr))
-                {
-                    category = new AssetCategoryValue(catStr);
-                }
-                else
-                {
-                    InverseTypeHierarchy parentTypes = Database.Information.GetParentTypes(actualType.Value);
-                    for (int i = parentTypes.ParentTypes.Length - 1; i >= 0; --i)
-                    {
-                        if (!Database.Information.AssetCategories.TryGetValue(parentTypes.ParentTypes[i], out catStr))
-                            continue;
-
-                        category = new AssetCategoryValue(catStr);
-                        break;
-                    }
-                }
-            }
-
-            _guid = guid;
-            _id = id;
-            _category = category.GetValueOrDefault(AssetCategoryValue.None);
-            _assetType = type.GetValueOrDefault();
-            _actualType = actualType.GetValueOrDefault(QualifiedType.None);
-            _isErrored = isErrored;
-            _hasMetadata = true;
         }
+        else if (!this.TryGetPropertyValue("GUID", out guidProp)
+                 || !KnownTypeValueHelper.TryParseGuid(guidProp.Value, out parsedGuid)
+                 || parsedGuid == System.Guid.Empty)
+        {
+            isErrored = true;
+        }
+        else
+        {
+            guid = parsedGuid;
+        }
+
+        IDictionarySourceNode assetData = this.AssetData;
+        if (this.TryGetAdditionalProperty(Comment.TypeAdditionalProperty, out string? str) && str != null)
+        {
+            QualifiedType parsedType = new QualifiedType(str, true);
+            actualType = parsedType;
+            type = QualifiedOrAliasedType.FromType(parsedType);
+        }
+
+        if (!type.HasValue)
+        {
+            if (!assetData.TryGetPropertyValue("Type", out typeProp) || string.IsNullOrWhiteSpace(typeProp.Value))
+            {
+                isErrored = true;
+            }
+            else if (Database!.Information.AssetAliases.TryGetValue(typeProp.Value, out QualifiedType parsedActualType))
+            {
+                actualType = parsedActualType;
+                type = QualifiedOrAliasedType.FromAlias(typeProp.Value);
+            }
+            else
+            {
+                parsedActualType = new QualifiedType(typeProp.Value, isCaseInsensitive: true);
+                actualType = parsedActualType;
+                type = QualifiedOrAliasedType.FromType(parsedActualType);
+            }
+        }
+
+        if (assetData.TryGetPropertyValue("ID", out IValueSourceNode? idProp))
+        {
+            if (KnownTypeValueHelper.TryParseUInt16(idProp.Value, out ushort parsedId))
+            {
+                id = parsedId;
+            }
+        }
+
+        if (actualType.HasValue)
+        {
+            category = AssetCategoryValue.None;
+            if (actualType.Equals("SDG.Unturned.RedirectorAsset, Assembly-CSharp"))
+            {
+                if (assetData.TryGetPropertyValue("AssetCategory", out IValueSourceNode? assetCategoryProp)
+                    && AssetCategory.TryParse(assetCategoryProp.Value, out int index))
+                {
+                    category = new AssetCategoryValue(index);
+                }
+            }
+            else if (Database!.Information.AssetCategories.TryGetValue(actualType.Value, out string? catStr))
+            {
+                category = new AssetCategoryValue(catStr);
+            }
+            else
+            {
+                InverseTypeHierarchy parentTypes = Database.Information.GetParentTypes(actualType.Value);
+                for (int i = parentTypes.ParentTypes.Length - 1; i >= 0; --i)
+                {
+                    if (!Database.Information.AssetCategories.TryGetValue(parentTypes.ParentTypes[i], out catStr))
+                        continue;
+
+                    category = new AssetCategoryValue(catStr);
+                    break;
+                }
+            }
+        }
+
+        _guid = guid;
+        _id = id;
+        _category = category.GetValueOrDefault(AssetCategoryValue.None);
+        _assetType = type.GetValueOrDefault();
+        _actualType = actualType.GetValueOrDefault(QualifiedType.None);
+        _isErrored = isErrored;
+        _hasMetadata = true;
     }
 }
 

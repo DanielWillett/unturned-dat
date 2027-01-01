@@ -132,7 +132,7 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
             FileModel model = _modelProvider.GetSemanticModel(sourceFile, propertyContext);
             if (breadcrumbs.IsRoot)
             {
-                if (!model.TryGetRootPropertyFromNode(node, out FileModelProperty? info) || info.Property == null || info.Value.Value?.GetValueType() is not { } type)
+                if (!model.TryGetRootPropertyFromNode(new PropertyNodeSpan(node), out FileModelProperty? info) || info.Property == null || info.Value.Value?.GetValueType() is not { } type)
                 {
                     if (propertyContext == SpecPropertyContext.Localization && sourceFile is ILocalizationSourceFile lclSrcFile)
                     {
@@ -178,7 +178,7 @@ public abstract class ResolvedPropertyNodeVisitor : OrderedNodeVisitor
             }
             else
             {
-                if (!model.TryGetPropertyFromNode(breadcrumbs, node, out FileModelProperty? property) || property.Property == null)
+                if (!model.TryGetPropertyFromNode(breadcrumbs, new PropertyNodeSpan(node), out FileModelProperty? property) || property.Property == null)
                 {
                     if (propertyContext == SpecPropertyContext.Localization && sourceFile is ILocalizationSourceFile lclSrcFile)
                     {

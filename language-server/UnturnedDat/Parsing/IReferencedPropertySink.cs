@@ -44,13 +44,12 @@ public interface IReferencedPropertySink
 public static class ReferencedPropertySinkExtensions
 {
     /// <summary>
-    /// Creates a new <see cref="IReferencedPropertySink"/> that applies a character offset to any calls to <see cref="IReferencedPropertySink.AcceptReferencedProperty"/>.
+    /// Creates a new <see cref="IReferencedPropertySink"/> that maps calls to <see cref="IReferencedPropertySink.AcceptReferencedProperty"/> to only use a prefix of the property.
     /// </summary>
-    /// <remarks>This effect will only be applied to spans that stretch the entire property.</remarks>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="length"/> is negative.</exception>
     [return: NotNullIfNotNull(nameof(sink))]
-    public static IReferencedPropertySink? ApplyOffset(this IReferencedPropertySink? sink, int offset)
+    public static IReferencedPropertySink? TakeOnlyPrefix(this IReferencedPropertySink? sink, int length, IReferencedPropertySink? tee = null)
     {
-        return OffsetPropertySinkWrapper.Create(sink, offset);
+        return PrefixPropertySinkWrapper.Create(sink, length, tee);
     }
 }

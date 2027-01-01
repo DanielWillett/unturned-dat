@@ -225,6 +225,7 @@
         {
             "Key": "Uniform_Scale",
             "Type": "Boolean",
+            "Description": "Indicates that @Min_Scale and @Max_Scale use a uniform scale for X, Y, and Z, which can enable some rendering optimizations.",
             "DefaultValue": false,
             "Docs": "https://docs.smartlydressedgames.com/en/stable/assets/foliage-asset.html",
             "Variable": "UniformScale",

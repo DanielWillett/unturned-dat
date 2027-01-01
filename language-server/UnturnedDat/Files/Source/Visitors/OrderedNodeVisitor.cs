@@ -27,22 +27,16 @@ public abstract class OrderedNodeVisitor : NodeVisitor, ISourceNodeVisitor
 
     void ISourceNodeDictionaryVisitor.AcceptDictionary(IDictionarySourceNode node)
     {
-        lock (node.File.TreeSync)
-        {
-            AcceptDictionary(node);
-            StepThroughContainerIntl(node);
-            AcceptEndDictionary(node);
-        }
+        AcceptDictionary(node);
+        StepThroughContainerIntl(node);
+        AcceptEndDictionary(node);
     }
 
     void ISourceNodeListVisitor.AcceptList(IListSourceNode node)
     {
-        lock (node.File.TreeSync)
-        {
-            AcceptList(node);
-            StepThroughContainerIntl(node);
-            AcceptEndList(node);
-        }
+        AcceptList(node);
+        StepThroughContainerIntl(node);
+        AcceptEndList(node);
     }
 
     void ISourceNodeValueVisitor.AcceptValue(IValueSourceNode node)
@@ -52,24 +46,21 @@ public abstract class OrderedNodeVisitor : NodeVisitor, ISourceNodeVisitor
 
     void ISourceNodePropertyVisitor.AcceptProperty(IPropertySourceNode node)
     {
-        lock (node.File.TreeSync)
+        AcceptProperty(node);
+        switch (node.Value)
         {
-            AcceptProperty(node);
-            switch (node.Value)
-            {
-                case IAnyChildrenSourceNode listOrDict:
-                    StepThroughContainerIntl(listOrDict);
-                    break;
+            case IAnyChildrenSourceNode listOrDict:
+                StepThroughContainerIntl(listOrDict);
+                break;
 
-                case IValueSourceNode value:
-                    Token.ThrowIfCancellationRequested();
-                    Comment = value as ICommentSourceNode;
-                    AcceptValue(value);
-                    break;
-            }
-
-            AcceptEndProperty(node);
+            case IValueSourceNode value:
+                Token.ThrowIfCancellationRequested();
+                Comment = value as ICommentSourceNode;
+                AcceptValue(value);
+                break;
         }
+
+        AcceptEndProperty(node);
     }
 
     private void StepThroughContainerIntl(IAnyChildrenSourceNode listOrDict)

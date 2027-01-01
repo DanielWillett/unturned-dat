@@ -177,4 +177,13 @@
   <data name="Hover_InconclusiveValue" xml:space="preserve">
     <value>This value wasn't able to be accurately determined. It's value likely depends on bundle contents.</value>
   </data>
+  <data name="Message_SolvingDiagnostics" xml:space="preserve">
+    <value>Analyzing project...</value>
+  </data>
+  <data name="Message_SolvingDiagnostics_Complete" xml:space="preserve">
+    <value>Project analyzed.</value>
+  </data>
+  <data name="Message_SolvingDiagnostics_Desc" xml:space="preserve">
+    <value>Scanning all project files for errors...</value>
+  </data>
 </root>
