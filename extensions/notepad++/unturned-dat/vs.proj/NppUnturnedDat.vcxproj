@@ -36,7 +36,6 @@
     <ClInclude Include="..\src\Host\menuCmdID.h" />
     <ClInclude Include="..\src\Host\Notepad_plus_msgs.h" />
     <ClInclude Include="..\src\Host\OptionSet.h" />
-    <ClInclude Include="..\src\Host\OptionSet.cxx" />
     <ClInclude Include="..\src\Host\PropSetSimple.h" />
     <ClInclude Include="..\src\Host\SciLexer.h" />
     <ClInclude Include="..\src\Host\StyleContext.h" />
@@ -53,6 +52,7 @@
     <ClCompile Include="..\src\Host\CharacterSet.cxx" />
     <ClCompile Include="..\src\Host\DefaultLexer.cxx" />
     <ClCompile Include="..\src\Host\LexAccessor.cxx" />
+    <ClCompile Include="..\src\Host\OptionSet.cxx" />
     <ClCompile Include="..\src\Host\PropSetSimple.cxx" />
     <ClCompile Include="..\src\Host\StyleContext.cxx" />
     <ClCompile Include="..\src\Host\WordList.cxx" />

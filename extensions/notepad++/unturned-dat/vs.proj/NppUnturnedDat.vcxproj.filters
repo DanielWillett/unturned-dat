@@ -27,6 +27,9 @@
     <ClCompile Include="..\src\Host\PropSetSimple.cxx">
       <Filter>Host\Lexilla\Lexlib</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\Host\OptionSet.cxx">
+      <Filter>Host\Lexilla\Lexlib</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\src\PluginDefinition.h" />
@@ -67,9 +70,6 @@
       <Filter>Lexer</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Host\OptionSet.h">
-      <Filter>Host\Lexilla\Lexlib</Filter>
-    </ClInclude>
-    <ClInclude Include="..\src\Host\OptionSet.cxx">
       <Filter>Host\Lexilla\Lexlib</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Host\SciLexer.h">
