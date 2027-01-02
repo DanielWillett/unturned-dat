@@ -597,4 +597,7 @@
   <data name="ArgumentException_PropertyNodeSpan_Contained" xml:space="preserve">
     <value>Given range must be contained within the node.</value>
   </data>
+  <data name="InlayHint_MultipleAssets" xml:space="preserve">
+    <value>{0} assets</value>
+  </data>
 </root>

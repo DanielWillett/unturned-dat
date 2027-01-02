@@ -211,13 +211,17 @@ public sealed class LegacyAssetReferenceType :
 
     #endregion
 
-    public bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<ushort> metadata)
+    public bool PopulateMetadata(
+        IAnyValueSourceNode? node,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<ushort> metadata,
+        ValueMetadataIncludes includes)
     {
         if (!metadata.Value.HasValue || !this.TryGetTargetCategory(ctx.Services.Database, out AssetCategoryValue targetCategory))
             return false;
 
         GuidOrId id = new GuidOrId(metadata.Value.Value, targetCategory);
-        return AssetReferenceHelper.PopulateMetadata(id, ref ctx, metadata);
+        return AssetReferenceHelper.PopulateMetadata(id, ref ctx, metadata, includes);
     }
 
     protected override bool Equals(LegacyAssetReferenceType other)

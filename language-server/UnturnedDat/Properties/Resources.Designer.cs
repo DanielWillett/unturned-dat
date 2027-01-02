@@ -349,6 +349,15 @@ namespace UnturnedDat.Data.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} assets.
+        /// </summary>
+        internal static string InlayHint_MultipleAssets {
+            get {
+                return ResourceManager.GetString("InlayHint_MultipleAssets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid count type: &apos;{0}&apos;. Expected an integer type..
         /// </summary>
         internal static string InvalidOperationException_InvalidCountType {

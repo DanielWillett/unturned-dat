@@ -16,7 +16,7 @@ namespace UnturnedDat.Data.Project.Semantics;
 /// <summary>
 /// A semantic model for an Unturned data file.
 /// </summary>
-public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
+public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink, IFileModelWithProperties
 {
     private readonly IParsingServices _parsingServices;
     private List<PropertyNodeSpan>? _referencedProperties;
@@ -1064,4 +1064,6 @@ public sealed class FileModel : IReferencedPropertySink, IDiagnosticSink
         _diagnostics ??= ImmutableArray.CreateBuilder<DatDiagnosticMessage>(16);
         _diagnostics.Add(diagnostic);
     }
+
+    PropertyResolutionContext IFileModelWithProperties.Context => PropertyResolutionContext.Unknown;
 }

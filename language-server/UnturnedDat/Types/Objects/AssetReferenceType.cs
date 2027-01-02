@@ -283,13 +283,17 @@ public sealed class AssetReferenceType :
 
     #endregion
 
-    public bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<Guid> metadata)
+    public bool PopulateMetadata(
+        IAnyValueSourceNode? node,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<Guid> metadata,
+        ValueMetadataIncludes includes)
     {
         if (!metadata.Value.HasValue)
             return false;
 
         GuidOrId id = new GuidOrId(metadata.Value.Value);
-        return AssetReferenceHelper.PopulateMetadata(id, ref ctx, metadata);
+        return AssetReferenceHelper.PopulateMetadata(id, ref ctx, metadata, includes);
     }
 
     protected override bool Equals(AssetReferenceType other)

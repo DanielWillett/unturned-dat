@@ -22,6 +22,7 @@ namespace UnturnedDat.Data.Spec;
 /// A subclass of <see cref="DatType"/> which defines a specific set of values or a set of flags which can be combined (or'd) into a bitwise value.
 /// </summary>
 public class DatEnumType : DatType,
+    IType<DatEnumValue>,
     ITypeConverter<DatEnumValue>,
     IDatTypeWithStringParseableType<DatEnumValue>,
     IDisposable,
@@ -345,7 +346,11 @@ public class DatEnumType : DatType,
     private protected override string FullName => $"{Owner.TypeName.GetFullTypeName()}/{TypeName.GetFullTypeName()}";
 
     /// <inheritdoc />
-    public bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<DatEnumValue> metadata)
+    public bool PopulateMetadata(
+        IAnyValueSourceNode? node,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<DatEnumValue> metadata,
+        ValueMetadataIncludes includes)
     {
         if (!metadata.Value.HasValue)
         {
@@ -354,14 +359,26 @@ public class DatEnumType : DatType,
 
         DatEnumValue value = metadata.Value.Value;
 
-        metadata.DisplayName = value.Casing;
-        metadata.DeclaringType = TypeName;
-        metadata.Variable = value.Value;
-        metadata.Description = value.Description;
-        metadata.Version = value.Version == UnturnedVersion.Zero ? Version : value.Version;
-        metadata.Docs = value.Docs ?? Docs;
-        metadata.IsDeprecated = value.Deprecated;
-        metadata.CorrespondingType = value.CorrespondingType;
+        if ((includes & ValueMetadataIncludes.Details) != 0)
+        {
+            metadata.DisplayName = value.Casing;
+            metadata.DeclaringType = TypeName;
+            metadata.Variable = value.Value;
+            metadata.Description = value.Description;
+            metadata.Version = value.Version == UnturnedVersion.Zero ? Version : value.Version;
+            metadata.LinkUri = value.Docs ?? Docs;
+            metadata.IsDeprecated = value.Deprecated;
+            metadata.CorrespondingType = value.CorrespondingType;
+        }
+
+        if ((includes & ValueMetadataIncludes.InlayHint) != 0 && !metadata.CorrespondingType.IsNull)
+        {
+            metadata.InlayHint = new InlayHintMetadata
+            {
+                Text = metadata.CorrespondingType.GetTypeName()
+            };
+        }
+
         return true;
     }
 

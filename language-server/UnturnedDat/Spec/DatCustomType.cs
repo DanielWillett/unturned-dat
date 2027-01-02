@@ -21,7 +21,11 @@ namespace UnturnedDat.Data.Spec;
 /// <summary>
 /// A type referenced by a file type.
 /// </summary>
-public class DatCustomType : DatTypeWithProperties, IType<DatObjectValue>, ISemanticTypeParser<DatObjectValue>, IDatTypeWithStringParseableType<DatObjectValue>, IDisposable
+public class DatCustomType : DatTypeWithProperties,
+    IType<DatObjectValue>,
+    ISemanticTypeParser<DatObjectValue>,
+    IDatTypeWithStringParseableType<DatObjectValue>,
+    IDisposable
 {
     internal readonly IParsingServices Services;
     internal bool StringParserNoFallback;

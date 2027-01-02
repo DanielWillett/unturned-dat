@@ -52,3 +52,36 @@ public enum SemanticModelOptions
     /// </summary>
     Default = None
 }
+
+/// <summary>
+/// Extensions for implementations of <see cref="ISemanticModelProvider"/>.
+/// </summary>
+public static class SemanticModelProviderExtensions
+{
+    extension(ISemanticModelProvider provider)
+    {
+        /// <inheritdoc cref="ISemanticModelProvider.GetSemanticModel"/>
+        public FileModel GetSemanticModel(ISourceFile file, SemanticModelOptions options = SemanticModelOptions.Default)
+        {
+            SpecPropertyContext context = file is ILocalizationSourceFile
+                                              ? SpecPropertyContext.Localization
+                                              : SpecPropertyContext.Property;
+
+            return provider.GetSemanticModel(file, context, options);
+        }
+
+        /// <inheritdoc cref="ISemanticModelProvider.TryGetSemanticModel"/>
+        public bool TryGetSemanticModel(
+            ISourceFile file,
+            [NotNullWhen(true)] out FileModel? model,
+            SemanticModelOptions options = SemanticModelOptions.Default
+        )
+        {
+            SpecPropertyContext context = file is ILocalizationSourceFile
+                                              ? SpecPropertyContext.Localization
+                                              : SpecPropertyContext.Property;
+
+            return provider.TryGetSemanticModel(file, context, out model, options);
+        }
+    }
+}

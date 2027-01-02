@@ -14,7 +14,7 @@ using UnturnedDat.Data.Values;
 namespace UnturnedDat.Data.Parsing;
 
 [StringParseableType]
-internal class BlueprintItemTypeConverter : ITypeConverter<DatObjectValue>
+internal class BlueprintItemTypeConverter : ITypeConverter<DatObjectValue>, IValueMetadataProviderType<DatObjectValue>
 {
     private readonly DatCustomType _type;
     private readonly DatProperty _idProperty;
@@ -150,6 +150,35 @@ internal class BlueprintItemTypeConverter : ITypeConverter<DatObjectValue>
     public bool TryReadJson(in JsonElement json, out Optional<DatObjectValue> value, ref TypeConverterParseArgs<DatObjectValue> args)
     {
         value = Optional<DatObjectValue>.Null;
+        return false;
+    }
+
+    public bool PopulateMetadata(
+        IAnyValueSourceNode? node,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<DatObjectValue> metadata,
+        ValueMetadataIncludes includes)
+    {
+        if (!metadata.Value.HasValue)
+            return false;
+
+        DatObjectValue objValue = metadata.Value.Value;
+
+        ImmutableArray<DatObjectPropertyValue> props = objValue.Properties;
+        foreach (DatObjectPropertyValue value in props)
+        {
+            if (!string.Equals(value.Property.Key, "ID", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (!value.Value.TryGetConcreteValueAs(out Optional<GuidOrId> id)
+                || !id.HasValue)
+            {
+                return false;
+            }
+
+            return AssetReferenceHelper.PopulateMetadata(id.Value, ref ctx, metadata, includes);
+        }
+
         return false;
     }
 }

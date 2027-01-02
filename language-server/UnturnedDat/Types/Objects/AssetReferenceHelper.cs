@@ -140,8 +140,12 @@ internal static class AssetReferenceHelper
         return category;
     }
 
-    internal static bool PopulateMetadata<TValue>(GuidOrId guidOrId, ref FileEvaluationContext ctx, ValueMetadata<TValue> metadata)
-        where TValue : IEquatable<TValue>
+    internal static bool PopulateMetadata<TValue>(
+        GuidOrId guidOrId,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<TValue> metadata,
+        ValueMetadataIncludes includes
+    ) where TValue : IEquatable<TValue>
     {
         OneOrMore<DiscoveredDatFile> files = ctx.Services.Installation.FindFile(guidOrId);
         if (files.Length != 1)
@@ -149,16 +153,56 @@ internal static class AssetReferenceHelper
             return false;
         }
 
-        DiscoveredDatFile file = files[0];
-        string displayName = file.GetDisplayName();
+        switch (files.Length)
+        {
+            case 0:
+                if ((includes & ValueMetadataIncludes.InlayHint) == 0)
+                {
+                    return false;
+                }
 
-        string fileUri = new Uri(file.FilePath).AbsoluteUri;
+                metadata.InlayHint = new InlayHintMetadata
+                {
+                    Text = "???"
+                };
+                break;
 
-        metadata.DisplayName = displayName;
-        metadata.DeclaringType = file.Type;
-        metadata.Description = ReferenceEquals(displayName, file.AssetName) ? null : file.AssetName;
-        metadata.Docs = fileUri;
-        metadata.LinkName = Path.GetFileName(file.FilePath);
+            case 1:
+                DiscoveredDatFile file = files[0];
+                string displayName = file.GetDisplayName();
+                string fileUri = new Uri(file.FilePath).AbsoluteUri;
+                if ((includes & ValueMetadataIncludes.Details) != 0)
+                {
+                    metadata.DisplayName = displayName;
+                    metadata.DeclaringType = file.Type;
+                    metadata.Description = ReferenceEquals(displayName, file.AssetName) ? null : file.AssetName;
+                    metadata.LinkUri = fileUri;
+                    metadata.LinkName = Path.GetFileName(file.FilePath);
+                }
+                if ((includes & ValueMetadataIncludes.InlayHint) != 0)
+                {
+                    metadata.InlayHint = new InlayHintMetadata
+                    {
+                        Text = file.AssetName,
+                        MarkdownDescription = OSPathHelper.PathsEqual(ctx.File.WorkspaceFile.File, file.FilePath)
+                                                  ? null
+                                                  : $"[{displayName}](" + new Uri(file.FilePath).AbsoluteUri + ")"
+                    };
+                }
+                break;
+
+            default:
+                if ((includes & ValueMetadataIncludes.InlayHint) == 0)
+                {
+                    return false;
+                }
+
+                metadata.InlayHint = new InlayHintMetadata
+                {
+                    Text = string.Format(Properties.Resources.InlayHint_MultipleAssets, files.Length)
+                };
+                break;
+        }
         return true;
     }
 }

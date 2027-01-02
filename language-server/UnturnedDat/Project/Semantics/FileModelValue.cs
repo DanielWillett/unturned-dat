@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
@@ -43,6 +44,39 @@ public closed class FileModelValue
     /// If there is a single node representing the value, the node of that value.
     /// </summary>
     public required IAnyValueSourceNode? ValueNode { get; init; }
+
+    /// <summary>
+    /// Gets the parent's source node, if possible.
+    /// </summary>
+    public IParentSourceNode? GetParentNode()
+    {
+        switch (Parent)
+        {
+            case FileModelListElement element:
+                return (element.Parent as FileModelListValue)?.ValueNode as IParentSourceNode;
+
+            case FileModelValue value:
+                return value.ValueNode as IParentSourceNode;
+
+            case FileModel model:
+                return model.SourceFile;
+
+            case FileModelProperty property:
+                if (property.PrimaryPropertyNode.PropertyNode is { } node)
+                    return node;
+
+                foreach (PropertyNodeSpan span in property.PropertyNodes)
+                {
+                    if (span.PropertyNode != null)
+                        return span.PropertyNode.Parent;
+                }
+
+                return null;
+
+            default:
+                return null;
+        }
+    }
 }
 
 /// <summary>
@@ -61,7 +95,7 @@ public class FileModelNonSemanticValue : FileModelValue
 /// A value parsed as a <see cref="DatCustomType"/>
 /// </summary>
 [DebuggerDisplay("Included: {IsIncluded,nq}, Value: {Value}, Type: {Type}, Properties: {Properties.Length}")]
-public sealed class FileModelObjectValue : FileModelValue
+public sealed class FileModelObjectValue : FileModelValue, IFileModelWithProperties
 {
     /// <inheritdoc cref="FileModelValue.Value"/>
     public DatObjectValue? ObjectValue => (DatObjectValue?)Value;
@@ -189,6 +223,7 @@ public sealed class FileModelListElement
     /// <summary>
     /// The value of this element.
     /// </summary>
+    [field: MaybeNull]
     public required FileModelValue Value
     {
         get;
@@ -198,8 +233,8 @@ public sealed class FileModelListElement
                 throw new ArgumentNullException(nameof(value));
 
             FileModelValue? oldValue = Interlocked.Exchange(ref field, value);
-            if (oldValue != value && oldValue != null)
-                Interlocked.CompareExchange(ref oldValue.Parent, null, this);
+            if (oldValue != null && oldValue != value)
+                Interlocked.CompareExchange(ref oldValue!.Parent, null, this);
 
             value.Parent = this;
         }
@@ -210,24 +245,24 @@ public sealed class FileModelListElement
 /// A value parsed as a <see cref="IDictionaryType"/>
 /// </summary>
 [DebuggerDisplay("Included: {IsIncluded,nq}, Value: {Value}, Type: {Type}, Properties: {Properties.Length}")]
-public sealed class FileModelDictionaryValue : FileModelValue
+public sealed class FileModelDictionaryValue : FileModelValue, IFileModelWithProperties
 {
     /// <summary>
-    /// The type of list this was parsed as.
+    /// The type of dictionary this was parsed as.
     /// </summary>
     public required IDictionaryType Type { get; init; }
 
-    /// <summary>
-    /// The context this object was parsed with.
-    /// </summary>
+    /// <inheritdoc/>
     public required PropertyResolutionContext Context { get; init; }
 
     /// <summary>
-    /// Array of properties indexed parallel to <see cref="DatObjectValue.Properties"/>.
+    /// Array of properties indexed parallel to <see cref="DatTypeWithProperties.AllPropertiesMap"/>.
     /// </summary>
     public required ImmutableArray<FileModelProperty> Properties
     {
+#pragma warning disable CS8613 // Nullability of reference types in return type doesn't match implicitly implemented member.
         get;
+#pragma warning restore CS8613
         init
         {
             if (value.IsDefault)
@@ -254,4 +289,20 @@ public sealed class FileModelDictionaryValue : FileModelValue
             }
         }
     }
+}
+
+/// <summary>
+/// Interface common to <see cref="FileModel"/>, <see cref="FileModelDictionaryValue"/>, and <see cref="FileModelObjectValue"/>.
+/// </summary>
+public interface IFileModelWithProperties
+{
+    /// <summary>
+    /// The context this object was parsed with.
+    /// </summary>
+    PropertyResolutionContext Context { get; }
+
+    /// <summary>
+    /// Array of properties indexed parallel to <see cref="DatTypeWithProperties.AllPropertiesMap"/>.
+    /// </summary>
+    ImmutableArray<FileModelProperty?> Properties { get; }
 }

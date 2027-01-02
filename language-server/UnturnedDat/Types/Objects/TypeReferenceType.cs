@@ -444,8 +444,8 @@ public sealed class TypeReferenceType :
     public bool PopulateMetadata(
         IAnyValueSourceNode? node,
         ref FileEvaluationContext ctx,
-        ValueMetadata<QualifiedType> metadata
-    )
+        ValueMetadata<QualifiedType> metadata,
+        ValueMetadataIncludes includes)
     {
         if (node is not IValueSourceNode valueNode || !ShouldParseEnum(ref ctx))
             return false;
@@ -462,7 +462,7 @@ public sealed class TypeReferenceType :
         }
 
         ValueMetadata<DatEnumValue> metadata2 = new ValueMetadata<DatEnumValue>(value.Owner, value);
-        bool populate = valueHoverProvider.PopulateMetadata(node, ref ctx, metadata2);
+        bool populate = valueHoverProvider.PopulateMetadata(node, ref ctx, metadata2, includes);
         if (!populate)
             return false;
 

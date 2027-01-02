@@ -162,6 +162,7 @@ internal class HoverHandler : IHoverHandler
                         value,
                         PropertyNode?.Value,
                         ref Context,
+                        ValueMetadataIncludes.Details,
                         out bool metadataIsPopulated
                     );
                     if (metadataIsPopulated)
@@ -212,6 +213,7 @@ internal class HoverHandler : IHoverHandler
                     new Optional<TValue>(pair.Value),
                     ValueNode,
                     ref Context,
+                    ValueMetadataIncludes.Details,
                     out bool metadataIsPopulated
                 );
 
@@ -308,6 +310,7 @@ internal class HoverHandler : IHoverHandler
                 value,
                 null,
                 ref Context,
+                ValueMetadataIncludes.Details,
                 out bool metadataIsPopulated
             );
 
@@ -440,10 +443,10 @@ public readonly struct HoverMarkdownBuilder
                 .Append('-', 3).AppendLine().AppendLine();
         }
 
-        if (!string.IsNullOrEmpty(result.Docs))
+        if (!string.IsNullOrEmpty(result.LinkUri))
         {
             _hov.Append("[").Append(result.LinkName ?? Properties.Resources.Hover_UnturnedDocumentationLinkName).Append("](")
-                .Append(result.Docs).Append(')').AppendLine();
+                .Append(result.LinkUri).Append(')').AppendLine();
 
             if (prop.Version != null && prop.Version.TryEvaluateValue(out Optional<UnturnedVersion> version, ref ctx) && version.HasValue)
             {

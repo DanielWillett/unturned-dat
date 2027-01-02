@@ -74,7 +74,11 @@ public sealed class ActionKeyType : PrimitiveType<string, ActionKeyType>, ITypeP
     }
 
     /// <inheritdoc />
-    public bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<string> metadata)
+    public bool PopulateMetadata(
+        IAnyValueSourceNode? node,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<string> metadata,
+        ValueMetadataIncludes includes)
     {
         if (!metadata.Value.HasValue
             || ctx.Services.Database.ValidActionButtons == null
@@ -83,9 +87,12 @@ public sealed class ActionKeyType : PrimitiveType<string, ActionKeyType>, ITypeP
             return false;
         }
 
-        metadata.DisplayName = buttonInfo.ButtonValue;
-        metadata.Description = buttonInfo.TooltipValue;
-        metadata.Variable = buttonInfo.Key;
+        if ((includes & ValueMetadataIncludes.Details) != 0)
+        {
+            metadata.DisplayName = buttonInfo.ButtonValue;
+            metadata.Description = buttonInfo.TooltipValue;
+            metadata.Variable = buttonInfo.Key;
+        }
         return true;
     }
 }

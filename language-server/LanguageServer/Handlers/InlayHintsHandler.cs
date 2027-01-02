@@ -1,18 +1,12 @@
-
 using OmniSharp.Extensions.LanguageServer.Protocol;
 using OmniSharp.Extensions.LanguageServer.Protocol.Client.Capabilities;
 using OmniSharp.Extensions.LanguageServer.Protocol.Document;
 using OmniSharp.Extensions.LanguageServer.Protocol.Models;
-using System.Runtime.CompilerServices;
-using System.Text;
-using UnturnedDat.Data;
+using System.Collections.Immutable;
 using UnturnedDat.Data.Files;
 using UnturnedDat.Data.Parsing;
-using UnturnedDat.Data.Project;
 using UnturnedDat.Data.Project.Semantics;
-using UnturnedDat.Data.Spec;
-using UnturnedDat.Data.Types;
-using UnturnedDat.Data.Utility;
+using UnturnedDat.Data.Values;
 using UnturnedDat.LanguageServer.Files;
 using UnturnedDat.LanguageServer.Utility;
 
@@ -37,9 +31,49 @@ internal class InlayHintsHandler : IInlayHintsHandler
         _startupWait = startupWait;
     }
 
+    internal static InlayHint CreateHint(ISourceFile sourceFile, InlayHintMetadata metadata, FileModelValue value)
+    {
+        FilePosition position = metadata.Position.IsInvalid ? GetDefaultPosition(sourceFile, value) : metadata.Position;
+        return new InlayHint
+        {
+            Label = new StringOrInlayHintLabelParts(metadata.Text),
+            Position = position.IsInvalid ? null! : position.ToPosition(),
+            PaddingLeft = true,
+            PaddingRight = true,
+            Tooltip = metadata.MarkdownDescription != null
+                          ? new StringOrMarkupContent(
+                                new MarkupContent { Value = metadata.MarkdownDescription, Kind = MarkupKind.Markdown }
+                            )
+                          : metadata.Description != null ? new StringOrMarkupContent(metadata.Description) : null
+        };
+    }
+
+    private static FilePosition GetDefaultPosition(ISourceFile sourceFile, FileModelValue value)
+    {
+        IPropertySourceNode? propertyNode = value.GetParentNode() as IPropertySourceNode;
+        propertyNode ??= value.ValueNode?.Parent as IPropertySourceNode;
+        
+        if (propertyNode != null)
+        {
+            FileRange range = propertyNode.Range;
+            OpenedFile file = (OpenedFile)sourceFile.WorkspaceFile;
+            int lineLen = file.GetLineLength(range.End.Line);
+            return new FilePosition(range.End.Line, lineLen + 1);
+        }
+
+        if (value.ValueNode != null)
+        {
+            FilePosition pos = value.ValueNode.Range.End;
+            return new FilePosition(pos.Line, pos.Character + 1);
+        }
+
+        return default;
+    }
+
     public async Task<InlayHintContainer?> Handle(InlayHintParams request, CancellationToken cancellationToken)
     {
         await _startupWait.WaitForStartupAsync();
+
         cancellationToken.ThrowIfCancellationRequested();
 
         if (!_fileTracker.TryGetFile(request.TextDocument.Uri, out OpenedFile? file))
@@ -47,15 +81,17 @@ internal class InlayHintsHandler : IInlayHintsHandler
             return new InlayHintContainer();
         }
 
+        ISourceFile sourceFile = file.SourceFile;
+
+        FileModel model = _modelProvider.GetSemanticModel(sourceFile);
         List<InlayHint> hints = new List<InlayHint>(4);
 
-        ISourceFile sourceFile = file.SourceFile;
-        InlayHintVisitor visitor = new InlayHintVisitor(hints, _modelProvider, _parsingServices, request.Range?.ToFileRange());
-        sourceFile.Visit(ref visitor);
+        FileEvaluationContext ctx = new FileEvaluationContext(_parsingServices, sourceFile);
+
+        BuildHints(model, hints, ref ctx);
 
         return new InlayHintContainer(hints);
     }
-
 
     InlayHintRegistrationOptions IRegistration<InlayHintRegistrationOptions, InlayHintClientCapabilities>.GetRegistrationOptions(
         InlayHintClientCapabilities capability, ClientCapabilities clientCapabilities)
@@ -67,195 +103,69 @@ internal class InlayHintsHandler : IInlayHintsHandler
             WorkDoneProgress = false
         };
     }
-}
 
-file class InlayHintVisitor : ResolvedPropertyNodeVisitor, ITypeVisitor, IEquatableArrayVisitor
-{
-    private readonly IParsingServices _parsingServices;
-    private readonly List<InlayHint> _hints;
-
-    private OneOrMore<DiscoveredDatFile> _files = OneOrMore<DiscoveredDatFile>.Null;
-    private IPropertySourceNode? _property;
-    private StringBuilder? _tooltipBuilder;
-    private IAssetReferenceType? _type;
-
-    private bool _isList;
-
-    public InlayHintVisitor(
-        List<InlayHint> hints,
-        ISemanticModelProvider modelProvider,
-        IParsingServices parsingServices,
-        FileRange? range = null) : base(modelProvider, parsingServices, range)
+    private static void BuildHints(IFileModelWithProperties model, List<InlayHint> hints, ref FileEvaluationContext ctx)
     {
-        _parsingServices = parsingServices;
-        _hints = hints;
-        VisitDuplicateProperties = true;
-    }
-
-    protected override void AcceptResolvedProperty(
-        DatProperty property,
-        IType propertyType,
-        ref FileEvaluationContext ctx,
-        IPropertySourceNode node)
-    {
-        IAssetReferenceType? assetRefType = propertyType as IAssetReferenceType;
-        _isList = false;
-        if (assetRefType == null && propertyType is IListType { ElementType: IAssetReferenceType assetRefElement })
-        {
-            if (node.ValueKind != SourceValueType.List)
-                return;
-
-            assetRefType = assetRefElement;
-            _isList = true;
-        }
-
-        if (assetRefType == null)
+        ImmutableArray<FileModelProperty?> props = model.Properties;
+        if (props.IsDefaultOrEmpty)
             return;
 
-        _type = assetRefType;
-
-        InlayHintVisitor @this = this;
-        @this._files = OneOrMore<DiscoveredDatFile>.Null;
-        @this._property = node;
-        propertyType.Visit(ref @this);
-
-        if (_isList)
-            return;
-
-        if (@this != this)
+        foreach (FileModelProperty? prop in props)
         {
-            _files = @this._files;
-        }
-
-        FilePosition endPos = node.ValueKind == SourceValueType.Value
-                                  ? node.GetValueRange().End
-                                  : node.Range.End;
-
-        Position pos = new Position(endPos.Line - 1, endPos.Character);
-
-        CreateHints(pos);
-    }
-
-    public void Accept<TValue>(IType<TValue> type) where TValue : IEquatable<TValue>
-    {
-        TypeParserArgs<TValue> args = new TypeParserArgs<TValue>
-        {
-            Type = type,
-            ParentNode = _property!,
-            ValueNode = _property!.Value,
-            MissingValueBehavior = TypeParserMissingValueBehavior.ErrorIfValueOrPropertyNotProvided
-        };
-
-        FileEvaluationContext ctx = new FileEvaluationContext(
-            _parsingServices,
-            _property.File,
-            _property.GetRootPosition()
-         );
-
-        if (!type.Parser.TryParse(ref args, ref ctx, out Optional<TValue> value)
-            || !value.HasValue)
-        {
-            return;
-        }
-
-        if (_isList && value.Value is IEquatableArray<TValue> equatableArray)
-        {
-            InlayHintVisitor @this = this;
-            equatableArray.Visit(ref @this);
-            return;
-        }
-
-        ResolveFiles(value.Value);
-    }
-
-    public void Accept<T>(EquatableArray<T> array) where T : IEquatable<T>
-    {
-        if (_property?.Value is not IListSourceNode listNode)
-            return;
-
-        int ct = Math.Min(array.Array.Length, listNode.Count);
-        for (int i = 0; i < ct; ++i)
-        {
-            if (!listNode.TryGetElement(i, out IAnyValueSourceNode? valueNode))
+            if (prop == null)
                 continue;
 
-            _files = OneOrMore<DiscoveredDatFile>.Null;
-            ResolveFiles(array.Array[i]);
-
-            FilePosition endPos = valueNode.Range.End;
-            CreateHints(new Position(endPos.Line - 1, endPos.Character));
+            BuildHintsForValue(prop.Value, hints, ref ctx);
         }
     }
 
-    private void ResolveFiles<TValue>(TValue value)
+    private static void BuildHintsForValue(FileModelValue value, List<InlayHint> hints, ref FileEvaluationContext ctx)
     {
-        if (typeof(TValue) == typeof(Guid))
-        {
-            Guid guid = Unsafe.As<TValue, Guid>(ref Unsafe.AsRef(in value));
-            _files = _parsingServices.Installation.FindFile(guid);
-        }
-        else if (typeof(TValue) == typeof(ushort))
-        {
-            ushort id = Unsafe.As<TValue, ushort>(ref Unsafe.AsRef(in value));
-            int c = _parsingServices.Database.Information.GetAssetCategory(_type!.BaseTypes);
-            if (c == 0)
-                return;
+        if (value.Value == null)
+            return;
 
-            _files = _parsingServices.Installation.FindFile(id, new AssetCategoryValue(c));
-        }
-        else if (typeof(TValue) == typeof(GuidOrId))
-        {
-            GuidOrId guidOrId = Unsafe.As<TValue, GuidOrId>(ref Unsafe.AsRef(in value));
-            _files = _parsingServices.Installation.FindFile(guidOrId);
-        }
-    }
+        InlayHintVisitor v;
+        v.Hint = null;
 
-    private void CreateHints(Position pos)
-    {
-        switch (_files.Length)
+        // todo
+        ctx.RootBreadcrumbs = value.ValueNode != null ? PropertyBreadcrumbs.FromNode(value.ValueNode) : PropertyBreadcrumbs.Root;
+        
+        if (value.Value.TryVisitMetadataUnsafe(ref v, value.ValueNode, ref ctx, ValueMetadataIncludes.InlayHint, out bool isPopulated)
+            && isPopulated)
         {
-            case 0:
-                _hints.Add(new InlayHint
-                {
-                    Label = new StringOrInlayHintLabelParts("???"),
-                    Position = pos,
-                    PaddingLeft = true,
-                    Tooltip = new StringOrMarkupContent("There is no known asset with this ID.")
-                });
+            if (v.Hint != null)
+            {
+                InlayHint hint = CreateHint(ctx.File, v.Hint, value);
+                if (hint.Position != null)
+                    hints.Add(hint);
+            }
+
+            return;
+        }
+
+        switch (value)
+        {
+            case IFileModelWithProperties propModel:
+                BuildHints(propModel, hints, ref ctx);
                 break;
 
-            case 1:
-            case > 1 when _files.All(x => string.Equals(x.AssetName, _files[0].AssetName, StringComparison.Ordinal) && x.Type.Equals(_files[0].Type)):
-                DiscoveredDatFile f = _files[0];
-                _hints.Add(new InlayHint
+            case FileModelListValue listValue:
+                foreach (FileModelListElement elem in listValue.Elements)
                 {
-                    Label = new StringOrInlayHintLabelParts(f.FriendlyName ?? f.AssetName),
-                    Position = pos,
-                    PaddingLeft = true,
-                    Tooltip = new StringOrMarkupContent(f.Type.GetTypeName()),
-                    Data = f.Guid.ToString("D")
-                });
-                break;
-
-            default:
-                _tooltipBuilder ??= new StringBuilder(32);
-                _tooltipBuilder.Clear();
-                foreach (DiscoveredDatFile file in _files)
-                {
-                    if (_tooltipBuilder.Length != 0)
-                        _tooltipBuilder.Append(", ");
-
-                    _tooltipBuilder.Append(file.FriendlyName ?? file.AssetName);
+                    BuildHintsForValue(elem.Value, hints, ref ctx);
                 }
 
-                _hints.Add(new InlayHint
-                {
-                    Label = new StringOrInlayHintLabelParts(_files.Length + " assets"),
-                    Position = pos,
-                    PaddingLeft = true,
-                    Tooltip = new StringOrMarkupContent(_tooltipBuilder.ToString())
-                });
                 break;
+        }
+    }
+
+    private struct InlayHintVisitor : IValueMetadataVisitor
+    {
+        public InlayHintMetadata? Hint;
+
+        public void Accept<T>(ValueMetadata<T> metadata, bool metadataIsPopulated) where T : IEquatable<T>
+        {
+            Hint = metadata.InlayHint;
         }
     }
 }

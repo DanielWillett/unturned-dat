@@ -131,14 +131,14 @@ public interface IAssetReferenceType : IType
 /// A type that provides <see cref="ValueMetadata{TValue}"/> for its values.
 /// </summary>
 /// <typeparam name="TValue">The types of values that are parsed from this type.</typeparam>
-public interface IValueMetadataProviderType<TValue> : IType<TValue>
+public interface IValueMetadataProviderType<TValue>
     where TValue : IEquatable<TValue>
 {
     /// <summary>
     /// Attempt to populate a <see cref="ValueMetadata{TValue}"/> object for a value.
     /// </summary>
     /// <returns>Whether or not the metadata was populated.</returns>
-    bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<TValue> metadata);
+    bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<TValue> metadata, ValueMetadataIncludes includes);
 }
 
 /// <summary>

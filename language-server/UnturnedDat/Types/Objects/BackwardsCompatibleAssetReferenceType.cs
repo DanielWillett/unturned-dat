@@ -401,9 +401,13 @@ public sealed class BackwardsCompatibleAssetReferenceType :
         return other.Kind == Kind && other._baseTypes.Equals(_baseTypes) && other.SupportsThis == SupportsThis && other.PreventSelfReference == PreventSelfReference;
     }
 
-    public bool PopulateMetadata(IAnyValueSourceNode? node, ref FileEvaluationContext ctx, ValueMetadata<GuidOrId> metadata)
+    public bool PopulateMetadata(
+        IAnyValueSourceNode? node,
+        ref FileEvaluationContext ctx,
+        ValueMetadata<GuidOrId> metadata,
+        ValueMetadataIncludes includes)
     {
-        return metadata.Value.HasValue && AssetReferenceHelper.PopulateMetadata(metadata.Value.Value, ref ctx, metadata);
+        return metadata.Value.HasValue && AssetReferenceHelper.PopulateMetadata(metadata.Value.Value, ref ctx, metadata, includes);
     }
 
     public override int GetHashCode()
